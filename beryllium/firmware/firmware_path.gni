@@ -1,0 +1,42 @@
+# Copyright (c) 2023 Diemit <598757652@qq.com>
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+firmware_files = [
+  "qca/crbtfw21.tlv",
+  "qca/crnv21.bin",
+  "regulatory.db.p7s",
+  "qcom/sdm845/beryllium/adsp.mbn",
+  "qcom/sdm845/beryllium/adspr.jsn",
+  "qcom/sdm845/beryllium/venus.mbn",
+  "qcom/sdm845/beryllium/modemr.jsn",
+  "qcom/sdm845/beryllium/modemuw.jsn",
+  "qcom/sdm845/beryllium/mba.mbn",
+  "qcom/sdm845/beryllium/ipa_fws.mbn",
+  "qcom/sdm845/beryllium/cdspr.jsn",
+  "qcom/sdm845/beryllium/adspua.jsn",
+  "qcom/sdm845/beryllium/cdsp.mbn",
+  "qcom/sdm845/beryllium/modem.mbn",
+  "qcom/sdm845/beryllium/wlanmdsp.mbn",
+  "tas2559_uCDSP.bin",
+  "ath10k/WCN3990/hw1.0/notice.txt_wlanmdsp",
+  "ath10k/WCN3990/hw1.0/firmware-5.bin",
+  "ath10k/WCN3990/hw1.0/board-2.bin",
+  "ath10k/WCN3990/hw1.0/wlanmdsp.mbn",
+  "regulatory.db",
+  ]
+
+firmware_boot_files = [
+  "qcom/a630_sqe.fw",
+  "qcom/a630_gmu.bin",
+  "qcom/sdm845/beryllium/a630_zap.mbn",
+  ]

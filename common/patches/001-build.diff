@@ -1,0 +1,29 @@
+diff --git a/compile_standard_whitelist.json b/compile_standard_whitelist.json
+index db4d288..6f64c01 100644
+--- a/compile_standard_whitelist.json
++++ b/compile_standard_whitelist.json
+@@ -137,6 +137,24 @@
+         "//device/soc/rockchip/rk3568/hardware/omx_il/core:libOMX_Core",
+         "//device/soc/rockchip/rk3568/hardware/omx_il/osal:RkOMX_OSAL",
+         "//drivers/hdf_core/adapter/build/test_common:libhdf_test_common",
++        "//device/soc/opc/bcm2711/hardware/display:display_composer_vendor",
++        "//device/soc/opc/bcm2711/hardware/display:libdisplay_buffer_vdi_impl",
++        "//device/soc/opc/bcm2711/hardware/display:libdisplay_buffer_vendor",
++        "//device/soc/opc/bcm2711/hardware/display:libdisplay_composer_vdi_impl",
++        "//device/soc/opc/msm8998/hardware/display:display_composer_vendor",
++        "//device/soc/opc/msm8998/hardware/display:libdisplay_buffer_vdi_impl",
++        "//device/soc/opc/msm8998/hardware/display:libdisplay_buffer_vendor",
++        "//device/soc/opc/msm8998/hardware/display:libdisplay_composer_vdi_impl",
++        "//device/soc/opc/sdm845/hardware/display:display_composer_vendor",
++        "//device/soc/opc/sdm845/hardware/display:libdisplay_buffer_vdi_impl",
++        "//device/soc/opc/sdm845/hardware/display:libdisplay_buffer_vendor",
++        "//device/soc/opc/sdm845/hardware/display:libdisplay_composer_vdi_impl",
++        "//device/soc/opc/rk3588/hardware/codec:libcodec_oem_interface",
++        "//device/soc/opc/rk3588/hardware/display:display_composer_vendor",
++        "//device/soc/opc/rk3588/hardware/display:display_gfx",
++        "//device/soc/opc/rk3588/hardware/display:libdisplay_buffer_vdi_impl",
++        "//device/soc/opc/rk3588/hardware/display:libdisplay_buffer_vendor",
++        "//device/soc/opc/rk3588/hardware/display:libdisplay_composer_vdi_impl",
+         "//drivers/hdf_core/adapter/uhdf/manager:hdf_core",
+         "//drivers/hdf_core/adapter/uhdf/posix:hdf_posix_osal",
+         "//drivers/hdf_core/adapter/uhdf2/hdi:libhdi",

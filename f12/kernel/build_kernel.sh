@@ -1,0 +1,56 @@
+#!/bin/bash
+# Copyright (c) 2023 Diemit <598757652@qq.com>
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -e
+
+PROJECT_ROOT=$(cd $(dirname $0);cd ../../../../../; pwd)
+PRODUCT_PATH=vendor/opc/f12
+KERNEL_VERSION=linux-5.10-f12
+DEFCONFIG_FILE=f12_oh_defconfig
+OUT_PKG_DIR=${PROJECT_ROOT}/out/f12/packages/phone/images
+
+OUT_DIR=${PROJECT_ROOT}/out
+KERNEL_SOURCE=${PROJECT_ROOT}/kernel/linux/${KERNEL_VERSION}
+KERNEL_SRC_TMP_PATH=${OUT_DIR}/kernel/src_tmp/${KERNEL_VERSION}
+KERNEL_OBJ_TMP_PATH=${OUT_DIR}/kernel/OBJ/${KERNEL_VERSION}
+DEVICE_DIR=${PROJECT_ROOT}/device/board/opc/f12
+KERNEL_CONFIG_FILE=${DEVICE_DIR}/kernel/configs/${DEFCONFIG_FILE}
+
+rm -rf ${KERNEL_SRC_TMP_PATH}
+mkdir -p ${KERNEL_SRC_TMP_PATH}
+
+rm -rf ${KERNEL_OBJ_TMP_PATH}
+mkdir -p ${KERNEL_OBJ_TMP_PATH}
+
+export KBUILD_OUTPUT=${KERNEL_SRC_TMP_PATH}
+
+echo "cp kernel source"
+cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
+
+cd ${KERNEL_SRC_TMP_PATH}
+
+cp -rf ${DEVICE_DIR}/kernel/make*.sh ${KERNEL_SRC_TMP_PATH}/
+#config
+cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/arm64/configs/${DEFCONFIG_FILE}
+
+./make-ohos.sh f12 enable_ramdisk
+
+mkdir -p ${OUT_PKG_DIR}
+
+cp ${KERNEL_SRC_TMP_PATH}/boot_linux.img ${OUT_PKG_DIR}
+cp ${KERNEL_SRC_TMP_PATH}/resource.img ${OUT_PKG_DIR}/resource.img
+cp ${DEVICE_DIR}/loader/parameter.txt ${OUT_PKG_DIR}/parameter.txt
+cp ${DEVICE_DIR}/loader/MiniLoaderAll.bin ${OUT_PKG_DIR}/MiniLoaderAll.bin
+cp ${DEVICE_DIR}/loader/uboot.img ${OUT_PKG_DIR}/uboot.img
+cp ${DEVICE_DIR}/loader/config.cfg ${OUT_PKG_DIR}/config.cfg
