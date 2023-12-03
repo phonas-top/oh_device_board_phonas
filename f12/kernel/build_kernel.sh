@@ -33,7 +33,7 @@ mkdir -p ${KERNEL_SRC_TMP_PATH}
 rm -rf ${KERNEL_OBJ_TMP_PATH}
 mkdir -p ${KERNEL_OBJ_TMP_PATH}
 
-export KBUILD_OUTPUT=${KERNEL_SRC_TMP_PATH}
+export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
 
 echo "cp kernel source"
 cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
@@ -49,7 +49,7 @@ cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/arm64/configs/${DEFCONF
 mkdir -p ${OUT_PKG_DIR}
 
 cp ${KERNEL_SRC_TMP_PATH}/boot_linux.img ${OUT_PKG_DIR}
-cp ${KERNEL_SRC_TMP_PATH}/resource.img ${OUT_PKG_DIR}/resource.img
+cp ${KBUILD_OUTPUT}/resource.img ${OUT_PKG_DIR}/resource.img
 cp ${DEVICE_DIR}/loader/parameter.txt ${OUT_PKG_DIR}/parameter.txt
 cp ${DEVICE_DIR}/loader/MiniLoaderAll.bin ${OUT_PKG_DIR}/MiniLoaderAll.bin
 cp ${DEVICE_DIR}/loader/uboot.img ${OUT_PKG_DIR}/uboot.img
