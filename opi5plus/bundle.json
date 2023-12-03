@@ -29,7 +29,8 @@
       },
       "build": {
         "sub_component": [
-          "//device/board/opc/opi5plus:opi5plus_group"
+          "//device/board/opc/opi5plus:opi5plus_group",
+          "//third_party/alsa-utils:alsa-utils"
         ]
       }
     }
