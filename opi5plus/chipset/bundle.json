@@ -17,6 +17,8 @@
           "hdf_core",
           "drivers_interface_display",
           "drivers_interface_camera",
+          "drivers_peripheral_display",
+          "init",
           "hitrace",
           "ipc",
           "graphic_chipsetsdk",
