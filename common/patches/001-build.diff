@@ -1,37 +1,14 @@
-diff --git a/compile_standard_whitelist.json b/compile_standard_whitelist.json
-index db4d288..faa87e7 100644
---- a/compile_standard_whitelist.json
-+++ b/compile_standard_whitelist.json
-@@ -137,6 +137,32 @@
-         "//device/soc/rockchip/rk3568/hardware/omx_il/core:libOMX_Core",
-         "//device/soc/rockchip/rk3568/hardware/omx_il/osal:RkOMX_OSAL",
-         "//drivers/hdf_core/adapter/build/test_common:libhdf_test_common",
-+        "//device/soc/opc/bcm2711/hardware/display:display_composer_vendor",
-+        "//device/soc/opc/bcm2711/hardware/display:libdisplay_buffer_vdi_impl",
-+        "//device/soc/opc/bcm2711/hardware/display:libdisplay_buffer_vendor",
-+        "//device/soc/opc/bcm2711/hardware/display:libdisplay_composer_vdi_impl",
-+        "//device/soc/opc/msm8998/hardware/display:display_composer_vendor",
-+        "//device/soc/opc/msm8998/hardware/display:libdisplay_buffer_vdi_impl",
-+        "//device/soc/opc/msm8998/hardware/display:libdisplay_buffer_vendor",
-+        "//device/soc/opc/msm8998/hardware/display:libdisplay_composer_vdi_impl",
-+        "//device/soc/opc/sdm845/hardware/display:display_composer_vendor",
-+        "//device/soc/opc/sdm845/hardware/display:libdisplay_buffer_vdi_impl",
-+        "//device/soc/opc/sdm845/hardware/display:libdisplay_buffer_vendor",
-+        "//device/soc/opc/sdm845/hardware/display:libdisplay_composer_vdi_impl",
-+        "//device/soc/opc/rk3588/hardware/codec:libcodec_oem_interface",
-+        "//device/soc/opc/rk3588/hardware/display:display_composer_vendor",
-+        "//device/soc/opc/rk3588/hardware/display:display_gfx",
-+        "//device/soc/opc/rk3588/hardware/display:libdisplay_buffer_vdi_impl",
-+        "//device/soc/opc/rk3588/hardware/display:libdisplay_buffer_vendor",
-+        "//device/soc/opc/rk3588/hardware/display:libdisplay_composer_vdi_impl",
-+        "//device/soc/opc/rk3588/hardware/mpp/mpp/legacy:librockchip_vpu",
-+        "//device/soc/opc/rk3588/hardware/mpp/mpp/legacy:rockchip_vpu_src",
-+        "//device/soc/opc/rk3588/hardware/omx_il/component/common:RkOMX_Basecomponent",
-+        "//device/soc/opc/rk3588/hardware/omx_il/component/common:libRkOMX_Resourcemanager",
-+        "//device/soc/opc/rk3588/hardware/omx_il/component/video/dec:libomxvpu_dec",
-+        "//device/soc/opc/rk3588/hardware/omx_il/component/video/enc:libomxvpu_enc",
-+        "//device/soc/opc/rk3588/hardware/omx_il/core:libOMX_Core",
-+        "//device/soc/opc/rk3588/hardware/omx_il/osal:RkOMX_OSAL",
-         "//drivers/hdf_core/adapter/uhdf/manager:hdf_core",
-         "//drivers/hdf_core/adapter/uhdf/posix:hdf_posix_osal",
-         "//drivers/hdf_core/adapter/uhdf2/hdi:libhdi",
+diff --git a/subsystem_config.json b/subsystem_config.json
+index caa2a2e..f00471e 100644
+--- a/subsystem_config.json
++++ b/subsystem_config.json
+@@ -210,5 +210,9 @@
+   "advertising": {
+     "path": "domains/cloud",
+     "name": "advertising"
++  },
++  "opc_soc_products": {
++    "path": "device/soc/opc",
++    "name": "opc_soc_products"
+   }
+ }
