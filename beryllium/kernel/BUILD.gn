@@ -14,8 +14,9 @@
 import("//build/config/clang/clang.gni")
 import("//build/ohos.gni")
 import("//build/ohos/kernel/kernel.gni")
+import("../modules/modules_path.gni")
 
-linux_kernel_version = "linux-6.4"
+linux_kernel_version = "linux-6.3"
 kernel_source_dir = "//kernel/linux/$linux_kernel_version"
 
 # 判断内核编译类型
@@ -60,6 +61,8 @@ action("beryllium_build_kernel") {
     product_path = "vendor/$product_company/$product_name"
 
     outputs = [ "$root_build_dir/packages/phone/images/$kernel_image" ]
+
+    outputs += modules_files
 
     args = [
       rebase_path("//"),

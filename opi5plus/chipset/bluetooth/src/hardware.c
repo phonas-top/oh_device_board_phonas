@@ -54,13 +54,13 @@
 ******************************************************************************/
 
 #ifndef BTHW_DBG
-#define BTHW_DBG FALSE
+#define BTHW_DBG TRUE
 #endif
 
 #if (BTHW_DBG == TRUE)
 #define BTHWDBG(param, ...)         \
 {                               \
-    HILOGD(param, ##__VA_ARGS__); \
+    HILOGI(param, ##__VA_ARGS__); \
 }
 #else
 #define BTHWDBG(param, ...)         \
@@ -164,18 +164,8 @@ typedef struct {
 
 /* low power mode parameters */
 typedef struct {
-    uint8_t sleep_mode;                     /* 0(disable),1(UART),9(H5) */
     uint8_t host_stack_idle_threshold;      /* Unit scale 300ms/25ms */
-    uint8_t host_controller_idle_threshold; /* Unit scale 300ms/25ms */
     uint8_t bt_wake_polarity;               /* 0=Active Low, 1= Active High */
-    uint8_t host_wake_polarity;             /* 0=Active Low, 1= Active High */
-    uint8_t allow_host_sleep_during_sco;
-    uint8_t combine_sleep_mode_and_lpm;
-    uint8_t enable_uart_txd_tri_state; /* UART_TXD Tri-State */
-    uint8_t sleep_guard_time;          /* sleep guard time in 12.5ms */
-    uint8_t wakeup_guard_time;         /* wakeup guard time in 12.5ms */
-    uint8_t txd_config;                /* TXD is high in sleep state */
-    uint8_t pulsed_host_wake;          /* pulsed host wake if mode = 1 */
 } bt_lpm_param_t;
 
 /* Firmware re-launch settlement time */
@@ -183,14 +173,6 @@ typedef struct {
     const char *chipset_name;
     const uint32_t delay_time;
 } fw_settlement_entry_t;
-
-#if (FW_AUTO_DETECTION == TRUE)
-/* AMPAK FW auto detection table */
-typedef struct {
-    char *chip_id;
-    char *updated_chip_id;
-} fw_auto_detection_entry_t;
-#endif
 
 /******************************************************************************
 **  Externs
@@ -212,18 +194,8 @@ static int wbs_sample_rate = SCO_WBS_SAMPLE_RATE;
 static bt_hw_cfg_cb_t hw_cfg_cb;
 
 static bt_lpm_param_t lpm_param = {
-    LPM_SLEEP_MODE,
     LPM_IDLE_THRESHOLD,
-    LPM_HC_IDLE_THRESHOLD,
     LPM_BT_WAKE_POLARITY,
-    LPM_HOST_WAKE_POLARITY,
-    LPM_ALLOW_HOST_SLEEP_DURING_SCO,
-    LPM_COMBINE_SLEEP_MODE_AND_LPM,
-    LPM_ENABLE_UART_TXD_TRI_STATE,
-    0, /* not applicable */
-    0, /* not applicable */
-    0, /* not applicable */
-    LPM_PULSED_HOST_WAKE
 };
 
 /* need to update the bt_sco_i2spcm_param as well
@@ -280,26 +252,6 @@ static uint8_t sco_bus_interface = SCO_INTERFACE_PCM;
 #define INVALID_SCO_CLOCK_RATE 0xFF
 static uint8_t sco_bus_clock_rate = INVALID_SCO_CLOCK_RATE;
 static uint8_t sco_bus_wbs_clock_rate = INVALID_SCO_CLOCK_RATE;
-
-#if (FW_AUTO_DETECTION == TRUE)
-#define FW_TABLE_VERSION "v1.1 20161117"
-static const fw_auto_detection_entry_t fw_auto_detection_table[] = {
-    {"4343A0", "BCM43438A0"},     // AP6212
-    {"BCM43430A1", "BCM43438A1"}, // AP6212A
-    {"BCM20702A", "BCM20710A1"},  // AP6210B
-    {"BCM4335C0", "BCM4339A0"},   // AP6335
-    {"BCM4330B1", "BCM40183B2"},  // AP6330
-    {"BCM4324B3", "BCM43241B4"},  // AP62X2
-    {"BCM4350C0", "BCM4354A1"},   // AP6354
-    {"BCM4354A2", "BCM4356A2"},   // AP6356
-    {"BCM4345C0", "BCM4345C0"},   // AP6255
-    {"BCM4345C5", "BCM4345C5"},   // AP6256
-    {"BCM43430B0", "BCM4343B0"},  // AP6236
-    {"BCM4359C0", "BCM4359C0"},   // AP6359
-    {"BCM4349B1", "BCM4359B1"},   // AP6359
-    {NULL, NULL}
-};
-#endif
 
 /******************************************************************************
 **  Static functions
@@ -605,13 +557,11 @@ void hw_sco_config(void);
 void hw_config_cback(void *p_mem)
 {
     HC_BT_HDR *p_evt_buf = (HC_BT_HDR *)p_mem;
-    char *p_name, *p_tmp;
     uint8_t *p, status;
     uint16_t opcode;
     HC_BT_HDR *p_buf = NULL;
     ssize_t xmit_bytes = 0;
     int i;
-    int delay = 100;
 #if (USE_CONTROLLER_BDADDR == TRUE)
     const uint8_t null_bdaddr[BD_ADDR_LEN] = {0, 0, 0, 0, 0, 0};
 #endif
@@ -677,8 +627,9 @@ void hw_config_cback(void *p_mem)
                 BTHWDBG("Chipset %s", hw_cfg_cb.local_chip_name);
 #endif
             {
-                // /system/lib/firmware/brcm
-                p_name = FW_PATCHFILE_LOCATION "BCM4345C0.hcd";
+                // /vendor/etc/firmware
+                char *p_name;
+                p_name = FW_PATCHFILE_LOCATION "BCM4362A2.hcd";
                 if ((hw_cfg_cb.fw_fd = open(p_name, O_RDONLY)) == -1) {
                     HILOGE("vendor lib preload failed to open [%s]", p_name);
                 } else {
@@ -739,6 +690,7 @@ void hw_config_cback(void *p_mem)
                 /* Check if we need to pause a few hundred milliseconds
                 * before sending down any HCI command.
                 */
+                int delay = 0;
                 delay = look_up_fw_settlement_delay();
                 HILOGI("Setting fw settlement delay to %d ", delay);
                 ms_delay(delay);
@@ -812,6 +764,8 @@ void hw_config_cback(void *p_mem)
 
 #if (USE_CONTROLLER_BDADDR == TRUE)
             case HW_CFG_READ_BD_ADDR:
+            {
+                char *p_tmp;
                 p_tmp = (char *)(p_evt_buf + 1) +
                         HCI_EVT_CMD_CMPL_LOCAL_BDADDR_ARRAY;
                 HILOGI("entering HW_CFG_READ_BD_ADDR");
@@ -826,6 +780,7 @@ void hw_config_cback(void *p_mem)
                            *(p_tmp + 5), *(p_tmp + 4), *(p_tmp + 3),
                            *(p_tmp + 2), *(p_tmp + 1), *p_tmp);
                 }
+            }
 
                 HILOGI("vendor lib fwcfg completed");
                 bt_vendor_cbacks->dealloc(p_buf);
@@ -888,6 +843,7 @@ void hw_lpm_ctrl_cback(void *p_mem)
 
     if (*((uint8_t *)(p_evt_buf + 1) + HCI_EVT_CMD_CMPL_STATUS_RET_BYTE) == 0) {
         status = BTC_OP_RESULT_SUCCESS;
+		HILOGI("%d", status);
     }
 
     if (bt_vendor_cbacks) {
@@ -904,7 +860,6 @@ static void hw_sco_i2spcm_proc_interface_param(void)
 {
     bt_op_result_t status = BTC_OP_RESULT_FAIL;
     uint8_t ret = FALSE;
-    uint8_t *p;
     HC_BT_HDR *p_buf = NULL;
 
     /* Ask a new buffer to hold WRITE_SCO_PCM_INT_PARAM command */
@@ -917,7 +872,7 @@ static void hw_sco_i2spcm_proc_interface_param(void)
         p_buf->offset = 0;
         p_buf->layer_specific = 0;
         p_buf->len = HCI_CMD_PREAMBLE_SIZE + SCO_PCM_PARAM_SIZE;
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t *p = (uint8_t *)(p_buf + 1);
 
         /* do we need this VSC for I2S??? */
         UINT16_TO_STREAM(p, HCI_VSC_WRITE_SCO_PCM_INT_PARAM);
@@ -937,7 +892,6 @@ static void hw_sco_i2spcm_proc_int_param(void)
 {
     bt_op_result_t status = BTC_OP_RESULT_FAIL;
     uint8_t ret = FALSE;
-    uint8_t *p;
     HC_BT_HDR *p_buf = NULL;
     
     /* Ask a new buffer to hold WRITE_PCM_DATA_FORMAT_PARAM command */
@@ -950,7 +904,7 @@ static void hw_sco_i2spcm_proc_int_param(void)
         p_buf->layer_specific = 0;
         p_buf->len = HCI_CMD_PREAMBLE_SIZE + PCM_DATA_FORMAT_PARAM_SIZE;
 
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t *p = (uint8_t *)(p_buf + 1);
         UINT16_TO_STREAM(p, HCI_VSC_WRITE_PCM_DATA_FORMAT_PARAM);
         *p++ = PCM_DATA_FORMAT_PARAM_SIZE;
         memcpy_s(p, &bt_pcm_data_fmt_param, PCM_DATA_FORMAT_PARAM_SIZE);
@@ -1057,7 +1011,6 @@ static void hw_set_CVSD_codec_cback(void *p_mem)
 void hw_config_start(void)
 {
     HC_BT_HDR *p_buf = NULL;
-    uint8_t *p;
 
     hw_cfg_cb.state = 0;
     hw_cfg_cb.fw_fd = -1;
@@ -1077,7 +1030,7 @@ void hw_config_start(void)
         p_buf->layer_specific = 0;
         p_buf->len = HCI_CMD_PREAMBLE_SIZE;
 
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t *p = (uint8_t *)(p_buf + 1);
         UINT16_TO_STREAM(p, HCI_RESET);
         *p = 0;
 
@@ -1104,7 +1057,6 @@ uint8_t hw_lpm_enable(uint8_t turn_on)
 {
     HILOGD("entering hw_lpm_enable11");
     HC_BT_HDR *p_buf = NULL;
-    uint8_t *p;
     uint8_t ret = FALSE;
 
     if (bt_vendor_cbacks)
@@ -1118,7 +1070,7 @@ uint8_t hw_lpm_enable(uint8_t turn_on)
         p_buf->layer_specific = 0;
         p_buf->len = HCI_CMD_PREAMBLE_SIZE + LPM_CMD_PARAM_SIZE;
 
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t *p = (uint8_t *)(p_buf + 1);
         UINT16_TO_STREAM(p, HCI_VSC_WRITE_SLEEP_MODE);
         *p++ = LPM_CMD_PARAM_SIZE; /* parameter length */
 
@@ -1130,12 +1082,12 @@ uint8_t hw_lpm_enable(uint8_t turn_on)
             upio_set(UPIO_LPM_MODE, UPIO_DEASSERT, 0);
         }
 
-        if ((ret = bt_vendor_cbacks->xmit_cb(HCI_VSC_WRITE_SLEEP_MODE, p_buf)) <= 0) {
+        if ((ret = bt_vendor_cbacks->xmit_cb(HCI_VSC_WRITE_SLEEP_MODE, p_buf)) == FALSE) {
             bt_vendor_cbacks->dealloc(p_buf);
         }
     }
 
-    if ((ret <= 0) && bt_vendor_cbacks) {
+    if ((ret == 0) && bt_vendor_cbacks) {
         // bt_vendor_cbacks->lpm_cb(BT_VND_OP_RESULT_FAIL);
     }
     HILOGD("hw_lpm_enable ret:%d", ret);
@@ -1265,7 +1217,6 @@ static void hw_sco_i2spcm_config_from_command(void *p_mem, uint16_t codec)
 static void hw_sco_i2spcm_config(uint16_t codec)
 {
     HC_BT_HDR *p_buf = NULL;
-    uint8_t *p, ret;
     uint16_t cmd_u16 = HCI_CMD_PREAMBLE_SIZE + SCO_I2SPCM_PARAM_SIZE;
 
     if (bt_vendor_cbacks) {
@@ -1277,8 +1228,8 @@ static void hw_sco_i2spcm_config(uint16_t codec)
         p_buf->offset = 0;
         p_buf->layer_specific = 0;
         p_buf->len = cmd_u16;
-
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t ret;
+        uint8_t *p = (uint8_t *)(p_buf + 1);
 
         UINT16_TO_STREAM(p, HCI_VSC_WRITE_I2SPCM_INTERFACE_PARAM);
         *p++ = SCO_I2SPCM_PARAM_SIZE;
@@ -1303,7 +1254,7 @@ static void hw_sco_i2spcm_config(uint16_t codec)
             bt_sco_i2spcm_param[SCO_I2SPCM_PARAM_IF_SAMPLE_RATE],
             bt_sco_i2spcm_param[SCO_I2SPCM_PARAM_IF_CLOCK_RATE]);
 
-        if ((ret = bt_vendor_cbacks->xmit_cb(cmd_u16, p_buf)) <= 0) {
+        if ((ret = bt_vendor_cbacks->xmit_cb(cmd_u16, p_buf)) == FALSE) {
             bt_vendor_cbacks->dealloc(p_buf);
         } else {
             return;
@@ -1326,8 +1277,6 @@ static void hw_sco_i2spcm_config(uint16_t codec)
 static int hw_set_SCO_codec(uint16_t codec)
 {
     HC_BT_HDR *p_buf = NULL;
-    uint8_t *p;
-    uint8_t ret;
     int ret_val = 0;
     return ret_val;
 }
@@ -1457,7 +1406,6 @@ void hw_epilog_cback(void *p_mem)
 void hw_epilog_process(void)
 {
     HC_BT_HDR *p_buf = NULL;
-    uint8_t *p;
 
     BTHWDBG("hw_epilog_process");
 
@@ -1474,7 +1422,7 @@ void hw_epilog_process(void)
         p_buf->layer_specific = 0;
         p_buf->len = HCI_CMD_PREAMBLE_SIZE;
 
-        p = (uint8_t *)(p_buf + 1);
+        uint8_t *p = (uint8_t *)(p_buf + 1);
         UINT16_TO_STREAM(p, HCI_RESET);
         *p = 0; /* parameter length */
 

@@ -19,7 +19,7 @@ ohos_shared_library("native_window_wrapper") {
 
   external_deps = [
     "window_manager:libwm",
-    "graphic_chipsetsdk:surface",
+    "graphic_surface:surface",
     "graphic_2d:librender_service_client",
     "c_utils:utils",
   ]

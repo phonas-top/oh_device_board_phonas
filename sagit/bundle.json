@@ -18,7 +18,7 @@
           "drivers_interface_display",
           "hitrace",
           "ipc",
-          "graphic_chipsetsdk",
+          "graphic_surface",
           "window_manager",
           "graphic_2d",
           "drivers_interface_audio"

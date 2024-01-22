@@ -13,6 +13,7 @@
 
 import("//build/config/clang/clang.gni")
 import("//build/ohos.gni")
+import("../modules/modules_path.gni")
 kernel_build_script_dir = "//kernel/linux/linux-5.10-opi"
 kernel_source_dir = "//kernel/linux/linux-5.10-opi"
 
@@ -22,6 +23,9 @@ action("opi5plus_kernel") {
 
   product_path = "vendor/$product_company/$product_name"
   outputs = [ "$root_build_dir/../kernel/src_tmp/linux-5.10-opi/boot_linux" ]
+
+  outputs += modules_files
+
   args = [
     rebase_path(kernel_build_script_dir, root_build_dir),
     rebase_path("$root_build_dir/packages/phone/images"),

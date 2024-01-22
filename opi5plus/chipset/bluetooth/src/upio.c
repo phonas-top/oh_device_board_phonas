@@ -138,21 +138,21 @@ static int init_rfkill(void)
 {
     char path[64];
     char buf[16];
-    int fd, sz, id;
+    int  id;
 
     for (id = 0;; id++) {
         if (snprintf_s(path, sizeof(path), sizeof(path), "/sys/class/rfkill/rfkill%d/type", id) < 0) {
             return -1;
         }
         
-        fd = open(path, O_RDONLY);
+        int fd = open(path, O_RDONLY);
         if (fd < 0) {
             HILOGE("init_rfkill : open(%s) failed: %s (%d)\n",
                 path, strerror(errno), errno);
             return -1;
         }
 
-        sz = read(fd, &buf, sizeof(buf));
+        int sz = read(fd, &buf, sizeof(buf));
         close(fd);
 
         if (sz >= (int)strlen("bluetooth") && memcmp(buf, "bluetooth", strlen("bluetooth")) == 0) {

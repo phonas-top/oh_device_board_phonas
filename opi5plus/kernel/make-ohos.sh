@@ -70,6 +70,8 @@ function make_kernel_image()
 		return -2
 	fi
 
+	${MAKE} ARCH=${arch} modules_install
+
 	return 0
 }
 

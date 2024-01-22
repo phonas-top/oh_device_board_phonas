@@ -24,6 +24,7 @@ export OUT_PKG_DIR=$7
 export KERNEL_SRC_TMP_PATH=${PROJECT_ROOT}/out/kernel/src_tmp/${KERNEL_VERSION}
 export KERNEL_OBJ_TMP_PATH=${PROJECT_ROOT}/out/kernel/OBJ/${KERNEL_VERSION}
 export KERNEL_IMAGE_FILE=${KERNEL_OBJ_TMP_PATH}/arch/${KERNEL_ARCH}/boot/${KERNEL_IMAGE}
+export INSTALL_MOD_PATH=${OUT_PKG_DIR}/../../../modules
 
 LINUX_KERNEL_MAKEFILE=${PROJECT_ROOT}/device/board/opc/beryllium/kernel/make_kernel.mk
 

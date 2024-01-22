@@ -55,12 +55,12 @@
 
 /* Device port name where Bluetooth controller attached */
 #ifndef BLUETOOTH_UART_DEVICE_PORT
-#define BLUETOOTH_UART_DEVICE_PORT "/dev/ttyAMA0" /* maguro */
+#define BLUETOOTH_UART_DEVICE_PORT "/dev/ttyS9" /* maguro */
 #endif
 
 /* Location of firmware patch files */
 #ifndef FW_PATCHFILE_LOCATION
-#define FW_PATCHFILE_LOCATION "/system/lib/firmware/brcm" /* maguro */
+#define FW_PATCHFILE_LOCATION "/vendor/etc/firmware/" /* maguro */
 #endif
 
 #ifndef UART_TARGET_BAUD_RATE

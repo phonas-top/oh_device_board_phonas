@@ -144,7 +144,7 @@ ohos_shared_library("camera_pipeline_core") {
     external_deps = [ "hilog:libhilog" ]
   }
   external_deps += [
-    "graphic_chipsetsdk:surface",
+    "graphic_surface:surface",
     "ipc:ipc_single",
   ]
 

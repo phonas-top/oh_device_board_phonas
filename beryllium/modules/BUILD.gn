@@ -23,8 +23,9 @@ foreach(item, modules_files) {
         source = "$name"
         install_enable = true
         install_images = [ system_base_dir ]
-        module_install_dir = "$path"
+        module_install_dir = string_replace(path, "$root_build_dir/modules/", "")
         part_name = "device_beryllium"
+        deps = ["../kernel:beryllium_build_kernel"]
     }
     modules_deps += [ ":$name" ]
 }

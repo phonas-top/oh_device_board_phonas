@@ -51,8 +51,6 @@ ohos_shared_library("libbt_vendor") {
 
   configs = [ ":bt_warnings" ]
 
-  deps = [":bt_vendor.conf"]
-
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
@@ -62,12 +60,4 @@ ohos_shared_library("libbt_vendor") {
   install_images = [ chipset_base_dir ]
 
   part_name = "device_opi5plus"
-}
-
-ohos_prebuilt_etc("bt_vendor.conf") {
-  source = "bt_vendor.conf"
-  part_name = "device_opi5plus"
-  install_images = [ vendor_base_dir ]
-  module_install_dir = "etc/bluetooth/"
-  install_enable = true
 }

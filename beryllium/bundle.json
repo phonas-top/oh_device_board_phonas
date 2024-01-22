@@ -16,12 +16,12 @@
           "hilog",
           "hdf_core",
           "drivers_interface_display",
+          "drivers_interface_camera",
           "hitrace",
           "ipc",
-          "graphic_chipsetsdk",
+          "graphic_surface",
           "window_manager",
-          "graphic_2d",
-          "drivers_interface_audio"
+          "graphic_2d"
         ],
         "third_party": [
           "libdrm",
