@@ -85966,47 +85966,10 @@ index a90f2545b..0d4fb6818 100644
  	int ret;
  
  	/* Look up the connector attached to DPI so we can get the
-@@ -148,49 +148,88 @@ static void vc4_dpi_encoder_enable(struct drm_encoder *encoder)
- 	}
- 	drm_connector_list_iter_end(&conn_iter);
- 
--	if (connector && connector->display_info.num_bus_formats) {
--		u32 bus_format = connector->display_info.bus_formats[0];
--
--		switch (bus_format) {
--		case MEDIA_BUS_FMT_RGB888_1X24:
--			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_24BIT_888_RGB,
--					       DPI_FORMAT);
--			break;
--		case MEDIA_BUS_FMT_BGR888_1X24:
--			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_24BIT_888_RGB,
--					       DPI_FORMAT);
--			dpi_c |= VC4_SET_FIELD(DPI_ORDER_BGR, DPI_ORDER);
--			break;
--		case MEDIA_BUS_FMT_RGB666_1X24_CPADHI:
--			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_2,
--					       DPI_FORMAT);
--			break;
--		case MEDIA_BUS_FMT_RGB666_1X18:
-+	if (connector) {
-+		if (connector->display_info.num_bus_formats) {
-+			u32 bus_format = connector->display_info.bus_formats[0];
-+
-+			switch (bus_format) {
-+			case MEDIA_BUS_FMT_RGB888_1X24:
-+				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_24BIT_888_RGB,
-+						       DPI_FORMAT);
-+				break;
-+			case MEDIA_BUS_FMT_BGR888_1X24:
-+				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_24BIT_888_RGB,
-+						       DPI_FORMAT);
-+				dpi_c |= VC4_SET_FIELD(DPI_ORDER_BGR,
-+						       DPI_ORDER);
-+				break;
-+			case MEDIA_BUS_FMT_RGB666_1X24_CPADHI:
-+				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_2,
-+						       DPI_FORMAT);
-+				break;
+@@ -167,40 +167,69 @@ static void vc4_dpi_encoder_enable(struct drm_encoder *encoder)
+ 				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_2,
+ 						       DPI_FORMAT);
+ 				break;
 +			case MEDIA_BUS_FMT_BGR666_1X24_CPADHI:
 +				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_2,
 +						       DPI_FORMAT);
@@ -86017,46 +85980,43 @@ index a90f2545b..0d4fb6818 100644
 +				DRM_ERROR("Unknown media bus format %d\n",
 +					  bus_format);
 +				fallthrough;
-+			case MEDIA_BUS_FMT_RGB666_1X18:
-+				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_1,
-+						       DPI_FORMAT);
-+				break;
+ 			case MEDIA_BUS_FMT_RGB666_1X18:
+ 				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_1,
+ 						       DPI_FORMAT);
+ 				break;
 +			case MEDIA_BUS_FMT_BGR666_1X18:
 +				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_1,
 +						       DPI_FORMAT);
 +				dpi_c |= VC4_SET_FIELD(DPI_ORDER_BGR,
 +						       DPI_ORDER);
 +				break;
-+			case MEDIA_BUS_FMT_RGB565_1X16:
+ 			case MEDIA_BUS_FMT_RGB565_1X16:
+-				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_16BIT_565_RGB_1,
 +				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_16BIT_565_RGB_3,
-+						       DPI_FORMAT);
-+				break;
+ 						       DPI_FORMAT);
+ 				break;
+-			default:
+-				DRM_ERROR("Unknown media bus format %d\n",
+-					  bus_format);
 +			case MEDIA_BUS_FMT_RGB565_1X24_CPADHI:
 +				dpi_c |= VC4_SET_FIELD(DPI_FORMAT_16BIT_565_RGB_2,
 +						       DPI_FORMAT);
-+				break;
-+			}
+ 				break;
+ 			}
 +		} else {
 +			/* Default to 18bit if no connector found. */
- 			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_1,
- 					       DPI_FORMAT);
--			break;
--		case MEDIA_BUS_FMT_RGB565_1X16:
--			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_16BIT_565_RGB_3,
--					       DPI_FORMAT);
--			break;
--		default:
--			DRM_ERROR("Unknown media bus format %d\n", bus_format);
--			break;
++			dpi_c |= VC4_SET_FIELD(DPI_FORMAT_18BIT_666_RGB_1,
++					       DPI_FORMAT);
 +
  		}
-+
+ 
+-		if (connector->display_info.bus_flags & DRM_BUS_FLAG_PIXDATA_DRIVE_NEGEDGE)
 +		if (connector->display_info.bus_flags &
 +					DRM_BUS_FLAG_PIXDATA_DRIVE_NEGEDGE)
-+			dpi_c |= DPI_PIXEL_CLK_INVERT;
-+
-+		if (connector->display_info.bus_flags & DRM_BUS_FLAG_DE_LOW)
-+			dpi_c |= DPI_OUTPUT_ENABLE_INVERT;
+ 			dpi_c |= DPI_PIXEL_CLK_INVERT;
+ 
+ 		if (connector->display_info.bus_flags & DRM_BUS_FLAG_DE_LOW)
+ 			dpi_c |= DPI_OUTPUT_ENABLE_INVERT;
  	} else {
 -		/* Default to 24bit if no connector found. */
 -		dpi_c |= VC4_SET_FIELD(DPI_FORMAT_24BIT_888_RGB, DPI_FORMAT);
@@ -86073,16 +86033,16 @@ index a90f2545b..0d4fb6818 100644
 +			dpi_c |= DPI_OUTPUT_ENABLE_INVERT;
 +	} else {
 +		dpi_c |= DPI_OUTPUT_ENABLE_MODE;
-+
-+		if (mode->flags & DRM_MODE_FLAG_NHSYNC)
-+			dpi_c |= DPI_HSYNC_INVERT;
-+		else if (!(mode->flags & DRM_MODE_FLAG_PHSYNC))
-+			dpi_c |= DPI_HSYNC_DISABLE;
  
 -	if (mode->flags & DRM_MODE_FLAG_NVSYNC)
 -		dpi_c |= DPI_VSYNC_INVERT;
 -	else if (!(mode->flags & DRM_MODE_FLAG_PVSYNC))
 -		dpi_c |= DPI_VSYNC_DISABLE;
++		if (mode->flags & DRM_MODE_FLAG_NHSYNC)
++			dpi_c |= DPI_HSYNC_INVERT;
++		else if (!(mode->flags & DRM_MODE_FLAG_PHSYNC))
++			dpi_c |= DPI_HSYNC_DISABLE;
++
 +		if (mode->flags & DRM_MODE_FLAG_NVSYNC)
 +			dpi_c |= DPI_VSYNC_INVERT;
 +		else if (!(mode->flags & DRM_MODE_FLAG_PVSYNC))
@@ -88632,7 +88592,7 @@ index b64125293..445d3bab8 100644
  
  /* Scheduled when any job has been completed, this walks the list of
 diff --git a/drivers/gpu/drm/vc4/vc4_hdmi.c b/drivers/gpu/drm/vc4/vc4_hdmi.c
-index 08175c3dd..b34667b95 100644
+index 7e8620838..b34667b95 100644
 --- a/drivers/gpu/drm/vc4/vc4_hdmi.c
 +++ b/drivers/gpu/drm/vc4/vc4_hdmi.c
 @@ -35,25 +35,39 @@
@@ -89821,21 +89781,19 @@ index 08175c3dd..b34667b95 100644
  	bool hsync_pos = mode->flags & DRM_MODE_FLAG_PHSYNC;
  	bool vsync_pos = mode->flags & DRM_MODE_FLAG_PVSYNC;
  	bool interlaced = mode->flags & DRM_MODE_FLAG_INTERLACE;
-@@ -565,16 +1259,21 @@ static void vc5_hdmi_set_timings(struct vc4_hdmi *vc4_hdmi,
+@@ -565,8 +1259,7 @@ static void vc5_hdmi_set_timings(struct vc4_hdmi *vc4_hdmi,
  		     VC4_SET_FIELD(mode->crtc_vsync_start - mode->crtc_vdisplay,
  				   VC5_HDMI_VERTA_VFP) |
  		     VC4_SET_FIELD(mode->crtc_vdisplay, VC5_HDMI_VERTA_VAL));
 -	u32 vertb = (VC4_SET_FIELD(mode->htotal >> (2 - pixel_rep),
 -				   VC5_HDMI_VERTB_VSPO) |
--		     VC4_SET_FIELD(mode->crtc_vtotal - mode->crtc_vsync_end,
 +	u32 vertb = (VC4_SET_FIELD(0, VC5_HDMI_VERTB_VSPO) |
-+		     VC4_SET_FIELD(mode->crtc_vtotal - mode->crtc_vsync_end +
-+				   interlaced,
+ 		     VC4_SET_FIELD(mode->crtc_vtotal - mode->crtc_vsync_end +
+ 				   interlaced,
  				   VC4_HDMI_VERTB_VBP));
- 	u32 vertb_even = (VC4_SET_FIELD(0, VC5_HDMI_VERTB_VSPO) |
+@@ -574,8 +1267,13 @@ static void vc5_hdmi_set_timings(struct vc4_hdmi *vc4_hdmi,
  			  VC4_SET_FIELD(mode->crtc_vtotal -
--					mode->crtc_vsync_end - interlaced,
-+					mode->crtc_vsync_end,
+ 					mode->crtc_vsync_end,
  					VC4_HDMI_VERTB_VBP));
 +	unsigned long flags;
 +	unsigned char gcp;
@@ -89848,7 +89806,7 @@ index 08175c3dd..b34667b95 100644
  	HDMI_WRITE(HDMI_HORZA,
  		   (vsync_pos ? VC5_HDMI_HORZA_VPOS : 0) |
  		   (hsync_pos ? VC5_HDMI_HORZA_HPOS : 0) |
-@@ -598,14 +1297,66 @@ static void vc5_hdmi_set_timings(struct vc4_hdmi *vc4_hdmi,
+@@ -599,14 +1297,66 @@ static void vc5_hdmi_set_timings(struct vc4_hdmi *vc4_hdmi,
  	HDMI_WRITE(HDMI_VERTB0, vertb_even);
  	HDMI_WRITE(HDMI_VERTB1, vertb);
  
@@ -89915,7 +89873,7 @@ index 08175c3dd..b34667b95 100644
  	drift = HDMI_READ(HDMI_FIFO_CTL);
  	drift &= VC4_HDMI_FIFO_VALID_WRITE_MASK;
  
-@@ -613,133 +1364,164 @@ static void vc4_hdmi_recenter_fifo(struct vc4_hdmi *vc4_hdmi)
+@@ -614,133 +1364,164 @@ static void vc4_hdmi_recenter_fifo(struct vc4_hdmi *vc4_hdmi)
  		   drift & ~VC4_HDMI_FIFO_CTL_RECENTER);
  	HDMI_WRITE(HDMI_FIFO_CTL,
  		   drift | VC4_HDMI_FIFO_CTL_RECENTER);
@@ -90138,7 +90096,7 @@ index 08175c3dd..b34667b95 100644
  		   VC4_HD_VID_CTL_UNDERFLOW_ENABLE |
  		   VC4_HD_VID_CTL_FRAME_COUNTER_RESET |
  		   (vsync_pos ? 0 : VC4_HD_VID_CTL_VSYNC_LOW) |
-@@ -753,6 +1535,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
+@@ -754,6 +1535,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
  			   HDMI_READ(HDMI_SCHEDULER_CONTROL) |
  			   VC4_HDMI_SCHEDULER_CONTROL_MODE_HDMI);
  
@@ -90147,7 +90105,7 @@ index 08175c3dd..b34667b95 100644
  		ret = wait_for(HDMI_READ(HDMI_SCHEDULER_CONTROL) &
  			       VC4_HDMI_SCHEDULER_CONTROL_HDMI_ACTIVE, 1000);
  		WARN_ONCE(ret, "Timeout waiting for "
-@@ -765,6 +1549,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
+@@ -766,6 +1549,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
  			   HDMI_READ(HDMI_SCHEDULER_CONTROL) &
  			   ~VC4_HDMI_SCHEDULER_CONTROL_MODE_HDMI);
  
@@ -90156,7 +90114,7 @@ index 08175c3dd..b34667b95 100644
  		ret = wait_for(!(HDMI_READ(HDMI_SCHEDULER_CONTROL) &
  				 VC4_HDMI_SCHEDULER_CONTROL_HDMI_ACTIVE), 1000);
  		WARN_ONCE(ret, "Timeout waiting for "
-@@ -772,6 +1558,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
+@@ -773,6 +1558,8 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
  	}
  
  	if (vc4_encoder->hdmi_monitor) {
@@ -90165,7 +90123,7 @@ index 08175c3dd..b34667b95 100644
  		WARN_ON(!(HDMI_READ(HDMI_SCHEDULER_CONTROL) &
  			  VC4_HDMI_SCHEDULER_CONTROL_HDMI_ACTIVE));
  		HDMI_WRITE(HDMI_SCHEDULER_CONTROL,
-@@ -781,14 +1569,245 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
+@@ -782,14 +1569,245 @@ static void vc4_hdmi_encoder_post_crtc_enable(struct drm_encoder *encoder)
  		HDMI_WRITE(HDMI_RAM_PACKET_CONFIG,
  			   VC4_HDMI_RAM_PACKET_ENABLE);
  
@@ -90179,13 +90137,12 @@ index 08175c3dd..b34667b95 100644
 +	vc4_hdmi_enable_scrambling(encoder);
 +
 +	mutex_unlock(&vc4_hdmi->mutex);
- }
- 
--static void vc4_hdmi_encoder_enable(struct drm_encoder *encoder)
++}
++
 +static void vc4_hdmi_encoder_atomic_mode_set(struct drm_encoder *encoder,
 +					     struct drm_crtc_state *crtc_state,
 +					     struct drm_connector_state *conn_state)
- {
++{
 +	struct vc4_hdmi *vc4_hdmi = encoder_to_vc4_hdmi(encoder);
 +	struct vc4_hdmi_connector_state *vc4_state =
 +		conn_state_to_vc4_hdmi_conn_state(conn_state);
@@ -90375,13 +90332,14 @@ index 08175c3dd..b34667b95 100644
 +	drm_dbg(dev, "Failed. No Format Supported for that bpc count.\n");
 +
 +	return -EINVAL;
-+}
-+
+ }
+ 
+-static void vc4_hdmi_encoder_enable(struct drm_encoder *encoder)
 +static int
 +vc4_hdmi_encoder_compute_config(const struct vc4_hdmi *vc4_hdmi,
 +				struct vc4_hdmi_connector_state *vc4_state,
 +				const struct drm_display_mode *mode)
-+{
+ {
 +	struct drm_device *dev = vc4_hdmi->connector.dev;
 +	struct drm_connector_state *conn_state = &vc4_state->base;
 +	unsigned int max_bpc = clamp_t(unsigned int, conn_state->max_bpc, 8, 12);
@@ -90412,7 +90370,7 @@ index 08175c3dd..b34667b95 100644
  }
  
  #define WIFI_2_4GHz_CH1_MIN_FREQ	2400000000ULL
-@@ -798,10 +1817,15 @@ static int vc4_hdmi_encoder_atomic_check(struct drm_encoder *encoder,
+@@ -799,10 +1817,15 @@ static int vc4_hdmi_encoder_atomic_check(struct drm_encoder *encoder,
  					 struct drm_crtc_state *crtc_state,
  					 struct drm_connector_state *conn_state)
  {
@@ -90428,7 +90386,7 @@ index 08175c3dd..b34667b95 100644
  
  	if (vc4_hdmi->variant->unsupported_odd_h_timings &&
  	    !(mode->flags & DRM_MODE_FLAG_DBLCLK) &&
-@@ -823,11 +1847,14 @@ static int vc4_hdmi_encoder_atomic_check(struct drm_encoder *encoder,
+@@ -824,11 +1847,14 @@ static int vc4_hdmi_encoder_atomic_check(struct drm_encoder *encoder,
  		pixel_rate = mode->clock * 1000;
  	}
  
@@ -90447,7 +90405,7 @@ index 08175c3dd..b34667b95 100644
  
  	return 0;
  }
-@@ -844,19 +1871,48 @@ vc4_hdmi_encoder_mode_valid(struct drm_encoder *encoder,
+@@ -845,19 +1871,48 @@ vc4_hdmi_encoder_mode_valid(struct drm_encoder *encoder,
  	     (mode->hsync_end % 2) || (mode->htotal % 2)))
  		return MODE_H_ILLEGAL;
  
@@ -90502,7 +90460,7 @@ index 08175c3dd..b34667b95 100644
  static u32 vc4_hdmi_channel_map(struct vc4_hdmi *vc4_hdmi, u32 channel_mask)
  {
  	int i;
-@@ -881,33 +1937,49 @@ static u32 vc5_hdmi_channel_map(struct vc4_hdmi *vc4_hdmi, u32 channel_mask)
+@@ -882,33 +1937,49 @@ static u32 vc5_hdmi_channel_map(struct vc4_hdmi *vc4_hdmi, u32 channel_mask)
  	return channel_map;
  }
  
@@ -90559,7 +90517,7 @@ index 08175c3dd..b34667b95 100644
  	n = 128 * samplerate / 1000;
  	tmp = (u64)(mode->clock * 1000) * n;
  	do_div(tmp, 128 * samplerate);
-@@ -933,36 +2005,48 @@ static inline struct vc4_hdmi *dai_to_hdmi(struct snd_soc_dai *dai)
+@@ -934,36 +2005,48 @@ static inline struct vc4_hdmi *dai_to_hdmi(struct snd_soc_dai *dai)
  	return snd_soc_card_get_drvdata(card);
  }
  
@@ -90630,7 +90588,7 @@ index 08175c3dd..b34667b95 100644
  	return 0;
  }
  
-@@ -970,60 +2054,133 @@ static void vc4_hdmi_audio_reset(struct vc4_hdmi *vc4_hdmi)
+@@ -971,60 +2054,133 @@ static void vc4_hdmi_audio_reset(struct vc4_hdmi *vc4_hdmi)
  {
  	struct drm_encoder *encoder = &vc4_hdmi->encoder.base.base;
  	struct device *dev = &vc4_hdmi->pdev->dev;
@@ -90672,12 +90630,12 @@ index 08175c3dd..b34667b95 100644
 +		   VC4_HD_MAI_CTL_DLATE |
 +		   VC4_HD_MAI_CTL_ERRORE |
 +		   VC4_HD_MAI_CTL_ERRORF);
-+
+ 
 +	spin_unlock_irqrestore(&vc4_hdmi->hw_lock, flags);
 +
 +	if (vc4_hdmi->variant->phy_rng_disable)
 +		vc4_hdmi->variant->phy_rng_disable(vc4_hdmi);
- 
++
 +	vc4_hdmi->audio.streaming = false;
  	vc4_hdmi_audio_reset(vc4_hdmi);
  
@@ -90765,10 +90723,10 @@ index 08175c3dd..b34667b95 100644
 +		mutex_unlock(&vc4_hdmi->mutex);
 +		return -EINVAL;
 +	}
-+
-+	vc4_hdmi_audio_set_mai_clock(vc4_hdmi, sample_rate);
  
 -	vc4_hdmi_audio_set_mai_clock(vc4_hdmi);
++	vc4_hdmi_audio_set_mai_clock(vc4_hdmi, sample_rate);
++
 +	spin_lock_irqsave(&vc4_hdmi->hw_lock, flags);
 +	HDMI_WRITE(HDMI_MAI_CTL,
 +		   VC4_SET_FIELD(channels, VC4_HD_MAI_CTL_CHNUM) |
@@ -90790,7 +90748,7 @@ index 08175c3dd..b34667b95 100644
  
  	/* The B frame identifier should match the value used by alsa-lib (8) */
  	audio_packet_config =
-@@ -1031,7 +2188,7 @@ static int vc4_hdmi_audio_hw_params(struct snd_pcm_substream *substream,
+@@ -1032,7 +2188,7 @@ static int vc4_hdmi_audio_hw_params(struct snd_pcm_substream *substream,
  		VC4_HDMI_AUDIO_PACKET_ZERO_DATA_ON_INACTIVE_CHANNELS |
  		VC4_SET_FIELD(0x8, VC4_HDMI_AUDIO_PACKET_B_FRAME_IDENTIFIER);
  
@@ -90799,7 +90757,7 @@ index 08175c3dd..b34667b95 100644
  	audio_packet_config |= VC4_SET_FIELD(channel_mask,
  					     VC4_HDMI_AUDIO_PACKET_CEA_MASK);
  
-@@ -1044,101 +2201,26 @@ static int vc4_hdmi_audio_hw_params(struct snd_pcm_substream *substream,
+@@ -1045,101 +2201,26 @@ static int vc4_hdmi_audio_hw_params(struct snd_pcm_substream *substream,
  
  	HDMI_WRITE(HDMI_MAI_CONFIG,
  		   VC4_HDMI_MAI_CONFIG_BIT_REVERSE |
@@ -90810,10 +90768,9 @@ index 08175c3dd..b34667b95 100644
  	HDMI_WRITE(HDMI_MAI_CHANNEL_MAP, channel_map);
  	HDMI_WRITE(HDMI_AUDIO_PACKET_CONFIG, audio_packet_config);
 -	vc4_hdmi_set_n_cts(vc4_hdmi);
- 
+-
 -	vc4_hdmi_set_audio_infoframe(encoder);
-+	vc4_hdmi_set_n_cts(vc4_hdmi, sample_rate);
- 
+-
 -	return 0;
 -}
 -
@@ -90825,8 +90782,7 @@ index 08175c3dd..b34667b95 100644
 -	switch (cmd) {
 -	case SNDRV_PCM_TRIGGER_START:
 -		vc4_hdmi->audio.streaming = true;
-+	spin_unlock_irqrestore(&vc4_hdmi->hw_lock, flags);
- 
+-
 -		if (vc4_hdmi->variant->phy_rng_enable)
 -			vc4_hdmi->variant->phy_rng_enable(vc4_hdmi);
 -
@@ -90845,9 +90801,10 @@ index 08175c3dd..b34667b95 100644
 -
 -		if (vc4_hdmi->variant->phy_rng_disable)
 -			vc4_hdmi->variant->phy_rng_disable(vc4_hdmi);
--
+ 
 -		vc4_hdmi->audio.streaming = false;
--
++	vc4_hdmi_set_n_cts(vc4_hdmi, sample_rate);
+ 
 -		break;
 -	default:
 -		break;
@@ -90863,7 +90820,8 @@ index 08175c3dd..b34667b95 100644
 -
 -	return snd_soc_card_get_drvdata(card);
 -}
--
++	spin_unlock_irqrestore(&vc4_hdmi->hw_lock, flags);
+ 
 -static int vc4_hdmi_audio_eld_ctl_info(struct snd_kcontrol *kcontrol,
 -				       struct snd_ctl_elem_info *uinfo)
 -{
@@ -90908,7 +90866,7 @@ index 08175c3dd..b34667b95 100644
  static const struct snd_soc_dapm_widget vc4_hdmi_audio_widgets[] = {
  	SND_SOC_DAPM_OUTPUT("TX"),
  };
-@@ -1149,38 +2231,14 @@ static const struct snd_soc_dapm_route vc4_hdmi_audio_routes[] = {
+@@ -1150,38 +2231,14 @@ static const struct snd_soc_dapm_route vc4_hdmi_audio_routes[] = {
  
  static const struct snd_soc_component_driver vc4_hdmi_audio_component_drv = {
  	.name			= "vc4-hdmi-codec-dai-component",
@@ -90955,7 +90913,7 @@ index 08175c3dd..b34667b95 100644
  };
  
  static const struct snd_soc_component_driver vc4_hdmi_audio_cpu_dai_comp = {
-@@ -1209,7 +2267,6 @@ static struct snd_soc_dai_driver vc4_hdmi_audio_cpu_dai_drv = {
+@@ -1210,7 +2267,6 @@ static struct snd_soc_dai_driver vc4_hdmi_audio_cpu_dai_drv = {
  			 SNDRV_PCM_RATE_192000,
  		.formats = SNDRV_PCM_FMTBIT_IEC958_SUBFRAME_LE,
  	},
@@ -90963,7 +90921,7 @@ index 08175c3dd..b34667b95 100644
  };
  
  static const struct snd_dmaengine_pcm_config pcm_conf = {
-@@ -1217,6 +2274,33 @@ static const struct snd_dmaengine_pcm_config pcm_conf = {
+@@ -1218,6 +2274,33 @@ static const struct snd_dmaengine_pcm_config pcm_conf = {
  	.prepare_slave_config = snd_dmaengine_pcm_prepare_slave_config,
  };
  
@@ -90997,7 +90955,7 @@ index 08175c3dd..b34667b95 100644
  static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
  {
  	const struct vc4_hdmi_register *mai_data =
-@@ -1224,11 +2308,14 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1225,11 +2308,14 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
  	struct snd_soc_dai_link *dai_link = &vc4_hdmi->audio.link;
  	struct snd_soc_card *card = &vc4_hdmi->audio.card;
  	struct device *dev = &vc4_hdmi->pdev->dev;
@@ -91014,7 +90972,7 @@ index 08175c3dd..b34667b95 100644
  		dev_warn(dev,
  			 "'dmas' DT property is missing or empty, no HDMI audio\n");
  		return 0;
-@@ -1270,12 +2357,13 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1271,12 +2357,13 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
  		return ret;
  	}
  
@@ -91034,7 +90992,7 @@ index 08175c3dd..b34667b95 100644
  	}
  
  	dai_link->cpus		= &vc4_hdmi->audio.cpu;
-@@ -1288,9 +2376,9 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1289,9 +2376,9 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
  
  	dai_link->name = "MAI";
  	dai_link->stream_name = "MAI PCM";
@@ -91046,7 +91004,7 @@ index 08175c3dd..b34667b95 100644
  	dai_link->platforms->name = dev_name(dev);
  
  	card->dai_link = dai_link;
-@@ -1310,22 +2398,83 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1311,22 +2398,83 @@ static int vc4_hdmi_audio_init(struct vc4_hdmi *vc4_hdmi)
  	snd_soc_card_set_drvdata(card, vc4_hdmi);
  	ret = devm_snd_soc_register_card(dev, card);
  	if (ret)
@@ -91137,7 +91095,7 @@ index 08175c3dd..b34667b95 100644
  		cec_transmit_done(vc4_hdmi->cec_adap, CEC_TX_STATUS_OK,
  				  0, 0, 0, 0);
  	} else {
-@@ -1339,12 +2488,27 @@ static irqreturn_t vc4_cec_irq_handler_thread(int irq, void *priv)
+@@ -1340,12 +2488,27 @@ static irqreturn_t vc4_cec_irq_handler_thread(int irq, void *priv)
  	return IRQ_HANDLED;
  }
  
@@ -91165,7 +91123,7 @@ index 08175c3dd..b34667b95 100644
  	msg->len = 1 + ((cntrl1 & VC4_HDMI_CEC_REC_WRD_CNT_MASK) >>
  					VC4_HDMI_CEC_REC_WRD_CNT_SHIFT);
  
-@@ -1363,83 +2527,208 @@ static void vc4_cec_read_msg(struct vc4_hdmi *vc4_hdmi, u32 cntrl1)
+@@ -1364,83 +2527,208 @@ static void vc4_cec_read_msg(struct vc4_hdmi *vc4_hdmi, u32 cntrl1)
  	}
  }
  
@@ -91415,7 +91373,7 @@ index 08175c3dd..b34667b95 100644
  	return 0;
  }
  
-@@ -1448,14 +2737,28 @@ static int vc4_hdmi_cec_adap_transmit(struct cec_adapter *adap, u8 attempts,
+@@ -1449,14 +2737,28 @@ static int vc4_hdmi_cec_adap_transmit(struct cec_adapter *adap, u8 attempts,
  {
  	struct vc4_hdmi *vc4_hdmi = cec_get_drvdata(adap);
  	struct drm_device *dev = vc4_hdmi->connector.dev;
@@ -91444,7 +91402,7 @@ index 08175c3dd..b34667b95 100644
  	for (i = 0; i < msg->len; i += 4)
  		HDMI_WRITE(HDMI_CEC_TX_DATA_1 + (i >> 2),
  			   (msg->msg[i]) |
-@@ -1471,6 +2774,9 @@ static int vc4_hdmi_cec_adap_transmit(struct cec_adapter *adap, u8 attempts,
+@@ -1472,6 +2774,9 @@ static int vc4_hdmi_cec_adap_transmit(struct cec_adapter *adap, u8 attempts,
  	val |= VC4_HDMI_CEC_START_XMIT_BEGIN;
  
  	HDMI_WRITE(HDMI_CEC_CNTRL_1, val);
@@ -91454,7 +91412,7 @@ index 08175c3dd..b34667b95 100644
  	return 0;
  }
  
-@@ -1484,11 +2790,14 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1485,15 +2790,17 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
  {
  	struct cec_connector_info conn_info;
  	struct platform_device *pdev = vc4_hdmi->pdev;
@@ -91470,8 +91428,13 @@ index 08175c3dd..b34667b95 100644
 +	}
  
  	vc4_hdmi->cec_adap = cec_allocate_adapter(&vc4_hdmi_cec_adap_ops,
- 						  vc4_hdmi, "vc4",
-@@ -1501,28 +2810,49 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
+-						  vc4_hdmi,
+-						  vc4_hdmi->variant->card_name,
++						  vc4_hdmi, "vc4",
+ 						  CEC_CAP_DEFAULTS |
+ 						  CEC_CAP_CONNECTOR_INFO, 1);
+ 	ret = PTR_ERR_OR_ZERO(vc4_hdmi->cec_adap);
+@@ -1503,28 +2810,49 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
  	cec_fill_conn_info_from_drm(&conn_info, &vc4_hdmi->connector);
  	cec_s_conn_info(vc4_hdmi->cec_adap, &conn_info);
  
@@ -91537,7 +91500,7 @@ index 08175c3dd..b34667b95 100644
  err_delete_cec_adap:
  	cec_delete_adapter(vc4_hdmi->cec_adap);
  
-@@ -1531,8 +2861,40 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1533,8 +2861,40 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
  
  static void vc4_hdmi_cec_exit(struct vc4_hdmi *vc4_hdmi)
  {
@@ -91578,7 +91541,7 @@ index 08175c3dd..b34667b95 100644
  #else
  static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
  {
-@@ -1541,6 +2903,10 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
+@@ -1543,6 +2903,10 @@ static int vc4_hdmi_cec_init(struct vc4_hdmi *vc4_hdmi)
  
  static void vc4_hdmi_cec_exit(struct vc4_hdmi *vc4_hdmi) {};
  
@@ -91589,7 +91552,7 @@ index 08175c3dd..b34667b95 100644
  #endif
  
  static int vc4_hdmi_build_regset(struct vc4_hdmi *vc4_hdmi,
-@@ -1615,6 +2981,7 @@ static int vc4_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
+@@ -1617,6 +2981,7 @@ static int vc4_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
  		return PTR_ERR(vc4_hdmi->hsm_clock);
  	}
  	vc4_hdmi->audio_clock = vc4_hdmi->hsm_clock;
@@ -91597,7 +91560,7 @@ index 08175c3dd..b34667b95 100644
  
  	return 0;
  }
-@@ -1624,6 +2991,7 @@ static int vc5_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
+@@ -1626,6 +2991,7 @@ static int vc5_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
  	struct platform_device *pdev = vc4_hdmi->pdev;
  	struct device *dev = &pdev->dev;
  	struct resource *res;
@@ -91605,7 +91568,7 @@ index 08175c3dd..b34667b95 100644
  
  	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "hdmi");
  	if (!res)
-@@ -1708,12 +3076,50 @@ static int vc5_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
+@@ -1710,12 +3076,50 @@ static int vc5_hdmi_init_resources(struct vc4_hdmi *vc4_hdmi)
  		return PTR_ERR(vc4_hdmi->audio_clock);
  	}
  
@@ -91656,7 +91619,7 @@ index 08175c3dd..b34667b95 100644
  	return 0;
  }
  
-@@ -1736,6 +3142,15 @@ static int vc4_hdmi_runtime_resume(struct device *dev)
+@@ -1738,6 +3142,15 @@ static int vc4_hdmi_runtime_resume(struct device *dev)
  	if (ret)
  		return ret;
  
@@ -91672,7 +91635,7 @@ index 08175c3dd..b34667b95 100644
  	return 0;
  }
  #endif
-@@ -1754,6 +3169,9 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1756,6 +3169,9 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  	vc4_hdmi = devm_kzalloc(dev, sizeof(*vc4_hdmi), GFP_KERNEL);
  	if (!vc4_hdmi)
  		return -ENOMEM;
@@ -91682,7 +91645,7 @@ index 08175c3dd..b34667b95 100644
  
  	dev_set_drvdata(dev, vc4_hdmi);
  	encoder = &vc4_hdmi->encoder.base.base;
-@@ -1766,6 +3184,15 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1768,6 +3184,15 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  	vc4_hdmi->pdev = pdev;
  	vc4_hdmi->variant = variant;
  
@@ -91698,7 +91661,7 @@ index 08175c3dd..b34667b95 100644
  	ret = variant->init_resources(vc4_hdmi);
  	if (ret)
  		return ret;
-@@ -1803,6 +3230,14 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1805,6 +3230,14 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  	vc4_hdmi->disable_wifi_frequencies =
  		of_property_read_bool(dev->of_node, "wifi-2.4ghz-coexistence");
  
@@ -91713,7 +91676,7 @@ index 08175c3dd..b34667b95 100644
  	/*
  	 * If we boot without any cable connected to the HDMI connector,
  	 * the firmware will skip the HSM initialization and leave it
-@@ -1811,13 +3246,29 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1813,13 +3246,29 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  	 *
  	 * Let's put a sensible default at runtime_resume so that we
  	 * don't end up in this situation.
@@ -91746,7 +91709,7 @@ index 08175c3dd..b34667b95 100644
  
  	if ((of_device_is_compatible(dev->of_node, "brcm,bcm2711-hdmi0") ||
  	     of_device_is_compatible(dev->of_node, "brcm,bcm2711-hdmi1")) &&
-@@ -1827,8 +3278,6 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1829,8 +3278,6 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  		clk_prepare_enable(vc4_hdmi->pixel_bvb_clock);
  	}
  
@@ -91755,7 +91718,7 @@ index 08175c3dd..b34667b95 100644
  	drm_simple_encoder_init(drm, encoder, DRM_MODE_ENCODER_TMDS);
  	drm_encoder_helper_add(encoder, &vc4_hdmi_encoder_helper_funcs);
  
-@@ -1836,10 +3285,14 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1838,10 +3285,14 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  	if (ret)
  		goto err_destroy_encoder;
  
@@ -91771,7 +91734,7 @@ index 08175c3dd..b34667b95 100644
  	ret = vc4_hdmi_audio_init(vc4_hdmi);
  	if (ret)
  		goto err_free_cec;
-@@ -1848,14 +3301,19 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
+@@ -1850,14 +3301,19 @@ static int vc4_hdmi_bind(struct device *dev, struct device *master, void *data)
  			     vc4_hdmi_debugfs_regs,
  			     vc4_hdmi);
  
@@ -91791,7 +91754,7 @@ index 08175c3dd..b34667b95 100644
  	pm_runtime_disable(dev);
  err_put_ddc:
  	put_device(&vc4_hdmi->ddc->dev);
-@@ -1893,6 +3351,7 @@ static void vc4_hdmi_unbind(struct device *dev, struct device *master,
+@@ -1895,6 +3351,7 @@ static void vc4_hdmi_unbind(struct device *dev, struct device *master,
  	kfree(vc4_hdmi->hd_regset.regs);
  
  	vc4_hdmi_cec_exit(vc4_hdmi);
@@ -91799,7 +91762,7 @@ index 08175c3dd..b34667b95 100644
  	vc4_hdmi_connector_destroy(&vc4_hdmi->connector);
  	drm_encoder_cleanup(&vc4_hdmi->encoder.base.base);
  
-@@ -1922,7 +3381,6 @@ static const struct vc4_hdmi_variant bcm2835_variant = {
+@@ -1924,7 +3381,6 @@ static const struct vc4_hdmi_variant bcm2835_variant = {
  	.debugfs_name		= "hdmi_regs",
  	.card_name		= "vc4-hdmi",
  	.max_pixel_clock	= 162000000,
@@ -91807,7 +91770,7 @@ index 08175c3dd..b34667b95 100644
  	.registers		= vc4_hdmi_fields,
  	.num_registers		= ARRAY_SIZE(vc4_hdmi_fields),
  
-@@ -1934,14 +3392,16 @@ static const struct vc4_hdmi_variant bcm2835_variant = {
+@@ -1936,14 +3392,16 @@ static const struct vc4_hdmi_variant bcm2835_variant = {
  	.phy_disable		= vc4_hdmi_phy_disable,
  	.phy_rng_enable		= vc4_hdmi_phy_rng_enable,
  	.phy_rng_disable	= vc4_hdmi_phy_rng_disable,
@@ -91825,7 +91788,7 @@ index 08175c3dd..b34667b95 100644
  	.registers		= vc5_hdmi_hdmi0_fields,
  	.num_registers		= ARRAY_SIZE(vc5_hdmi_hdmi0_fields),
  	.phy_lane_mapping	= {
-@@ -1951,6 +3411,7 @@ static const struct vc4_hdmi_variant bcm2711_hdmi0_variant = {
+@@ -1953,6 +3411,7 @@ static const struct vc4_hdmi_variant bcm2711_hdmi0_variant = {
  		PHY_LANE_CK,
  	},
  	.unsupported_odd_h_timings	= true,
@@ -91833,7 +91796,7 @@ index 08175c3dd..b34667b95 100644
  
  	.init_resources		= vc5_hdmi_init_resources,
  	.csc_setup		= vc5_hdmi_csc_setup,
-@@ -1960,7 +3421,10 @@ static const struct vc4_hdmi_variant bcm2711_hdmi0_variant = {
+@@ -1962,7 +3421,10 @@ static const struct vc4_hdmi_variant bcm2711_hdmi0_variant = {
  	.phy_disable		= vc5_hdmi_phy_disable,
  	.phy_rng_enable		= vc5_hdmi_phy_rng_enable,
  	.phy_rng_disable	= vc5_hdmi_phy_rng_disable,
@@ -91844,7 +91807,7 @@ index 08175c3dd..b34667b95 100644
  };
  
  static const struct vc4_hdmi_variant bcm2711_hdmi1_variant = {
-@@ -1977,6 +3441,7 @@ static const struct vc4_hdmi_variant bcm2711_hdmi1_variant = {
+@@ -1979,6 +3441,7 @@ static const struct vc4_hdmi_variant bcm2711_hdmi1_variant = {
  		PHY_LANE_2,
  	},
  	.unsupported_odd_h_timings	= true,
@@ -91852,7 +91815,7 @@ index 08175c3dd..b34667b95 100644
  
  	.init_resources		= vc5_hdmi_init_resources,
  	.csc_setup		= vc5_hdmi_csc_setup,
-@@ -1986,7 +3451,10 @@ static const struct vc4_hdmi_variant bcm2711_hdmi1_variant = {
+@@ -1988,7 +3451,10 @@ static const struct vc4_hdmi_variant bcm2711_hdmi1_variant = {
  	.phy_disable		= vc5_hdmi_phy_disable,
  	.phy_rng_enable		= vc5_hdmi_phy_rng_enable,
  	.phy_rng_disable	= vc5_hdmi_phy_rng_disable,
