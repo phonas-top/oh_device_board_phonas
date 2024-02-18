@@ -1,8 +1,8 @@
 diff --git a/bundle.json b/bundle.json
-index 7d09e4121..40d829c75 100644
+index cdd2ba0..3c40c79 100644
 --- a/bundle.json
 +++ b/bundle.json
-@@ -43,6 +43,7 @@
+@@ -39,6 +39,7 @@
          "graphic_2d_feature_enable_afbc",
          "graphic_2d_feature_freemem_enable",
          "graphic_2d_feature_parallel_render_enable",
@@ -11,7 +11,7 @@ index 7d09e4121..40d829c75 100644
        ],
        "rom": "10000KB",
 diff --git a/frameworks/surfaceimage/BUILD.gn b/frameworks/surfaceimage/BUILD.gn
-index 0faf11636..5a3744dd2 100644
+index 0faf116..5a3744d 100644
 --- a/frameworks/surfaceimage/BUILD.gn
 +++ b/frameworks/surfaceimage/BUILD.gn
 @@ -23,6 +23,10 @@ config("native_image_config") {
@@ -26,7 +26,7 @@ index 0faf11636..5a3744dd2 100644
  
  config("libnative_image_public_config") {
 diff --git a/frameworks/surfaceimage/src/surface_image.cpp b/frameworks/surfaceimage/src/surface_image.cpp
-index 3658fa562..301c2427c 100644
+index 3658fa5..301c242 100644
 --- a/frameworks/surfaceimage/src/surface_image.cpp
 +++ b/frameworks/surfaceimage/src/surface_image.cpp
 @@ -34,6 +34,17 @@
@@ -82,7 +82,7 @@ index 3658fa562..301c2427c 100644
  }
  
 diff --git a/graphic_config.gni b/graphic_config.gni
-index 11634eb7c..c82a34e63 100644
+index cd6ee61..86cb841 100644
 --- a/graphic_config.gni
 +++ b/graphic_config.gni
 @@ -26,6 +26,7 @@ declare_args() {
@@ -93,21 +93,52 @@ index 11634eb7c..c82a34e63 100644
    graphic_2d_feature_enable_flutter_vulkan = false
    graphic_2d_feature_enable_opengl = true
    graphic_2d_feature_enable_filter_cache = true
+diff --git a/rosen/modules/2d_graphics/BUILD.gn b/rosen/modules/2d_graphics/BUILD.gn
+index 187a191..e9f62c5 100755
+--- a/rosen/modules/2d_graphics/BUILD.gn
++++ b/rosen/modules/2d_graphics/BUILD.gn
+@@ -190,6 +190,10 @@ template("graphics2d_source_set") {
+       sources += [ "$drawing_src_dir/utils/system_properties.cpp" ]
+     }
+ 
++    if (graphic_2d_feature_enable_mesa3d) {
++      defines += [ "OHOS_MESA3D" ]
++    }
++
+     if (is_arkui_x) {
+       defines += [ "CROSS_PLATFORM" ]
+ 
 diff --git a/rosen/modules/2d_graphics/src/drawing/recording/draw_cmd_list.cpp b/rosen/modules/2d_graphics/src/drawing/recording/draw_cmd_list.cpp
-index 1727c0d94..76bc4bf64 100644
+index 21adee0..271f6fb 100644
 --- a/rosen/modules/2d_graphics/src/drawing/recording/draw_cmd_list.cpp
 +++ b/rosen/modules/2d_graphics/src/drawing/recording/draw_cmd_list.cpp
-@@ -192,7 +192,7 @@ std::string DrawCmdList::GetOpsWithDesc() const
+@@ -184,7 +184,7 @@ std::string DrawCmdList::GetOpsWithDesc() const
          desc += typeOpDes[item->GetType()];
          desc += "\n";
      }
 -    LOGI("DrawCmdList::GetOpsWithDesc %{public}s, opitem sz: %{public}u", desc.c_str(), drawOpItems_.size());
-+    LOGI("DrawCmdList::GetOpsWithDesc %{public}s, opitem sz: %{public}zu", desc.c_str(), drawOpItems_.size());
++    // LOGI("DrawCmdList::GetOpsWithDesc %{public}s, opitem sz: %{public}u", desc.c_str(), drawOpItems_.size());
      return desc;
  }
  
+diff --git a/rosen/modules/2d_graphics/src/render_context/render_context.cpp b/rosen/modules/2d_graphics/src/render_context/render_context.cpp
+index 1e08113..2bf9352 100644
+--- a/rosen/modules/2d_graphics/src/render_context/render_context.cpp
++++ b/rosen/modules/2d_graphics/src/render_context/render_context.cpp
+@@ -44,6 +44,11 @@ constexpr const char* CHARACTER_STRING_WHITESPACE = " ";
+ constexpr const char* EGL_GET_PLATFORM_DISPLAY_EXT = "eglGetPlatformDisplayEXT";
+ constexpr const char* EGL_KHR_SURFACELESS_CONTEXT = "EGL_KHR_surfaceless_context";
+ 
++// Mesa3D
++#ifdef OHOS_MESA3D
++static PFNEGLQUERYSURFACEPROC eglQuerySurface = (PFNEGLQUERYSURFACEPROC)eglGetProcAddress("eglQuerySurface");
++#endif
++
+ // use functor to call gel*KHR API
+ static PFNEGLSETDAMAGEREGIONKHRPROC GetEGLSetDamageRegionKHRFunc()
+ {
 diff --git a/rosen/modules/effect/skia_effectChain/BUILD.gn b/rosen/modules/effect/skia_effectChain/BUILD.gn
-index 29a926279..8d6c828fb 100644
+index 29a9262..8d6c828 100644
 --- a/rosen/modules/effect/skia_effectChain/BUILD.gn
 +++ b/rosen/modules/effect/skia_effectChain/BUILD.gn
 @@ -39,6 +39,7 @@ config("effect_SKeffectChian_public_config") {
@@ -136,7 +167,7 @@ index 29a926279..8d6c828fb 100644
  
    external_deps = [
 diff --git a/rosen/modules/render_service/BUILD.gn b/rosen/modules/render_service/BUILD.gn
-index f5e32c056..564906b49 100644
+index f5e32c0..564906b 100644
 --- a/rosen/modules/render_service/BUILD.gn
 +++ b/rosen/modules/render_service/BUILD.gn
 @@ -50,6 +50,11 @@ ohos_shared_library("librender_service") {
@@ -161,7 +192,7 @@ index f5e32c056..564906b49 100644
    subsystem_name = "graphic"
  }
 diff --git a/rosen/modules/render_service/core/pipeline/parallel_render/rs_parallel_sub_thread.cpp b/rosen/modules/render_service/core/pipeline/parallel_render/rs_parallel_sub_thread.cpp
-index 371bb2bda..c1181bb91 100644
+index ff8a34a..4f12f80 100644
 --- a/rosen/modules/render_service/core/pipeline/parallel_render/rs_parallel_sub_thread.cpp
 +++ b/rosen/modules/render_service/core/pipeline/parallel_render/rs_parallel_sub_thread.cpp
 @@ -40,6 +40,18 @@
@@ -183,70 +214,24 @@ index 371bb2bda..c1181bb91 100644
  RSParallelSubThread::RSParallelSubThread(int threadIndex)
      : threadIndex_(threadIndex), subThread_(nullptr), renderType_(ParallelRenderType::DRAW_IMAGE) {}
  #ifdef NEW_RENDER_CONTEXT
-diff --git a/rosen/modules/render_service/core/pipeline/parallel_render/rs_sub_thread.cpp b/rosen/modules/render_service/core/pipeline/parallel_render/rs_sub_thread.cpp
-index 952a651b4..87737de72 100644
---- a/rosen/modules/render_service/core/pipeline/parallel_render/rs_sub_thread.cpp
-+++ b/rosen/modules/render_service/core/pipeline/parallel_render/rs_sub_thread.cpp
-@@ -39,6 +39,18 @@
- 
- namespace OHOS::Rosen {
- namespace {
-+
-+// Mesa3D
-+#ifdef OHOS_MESA3D
-+static PFNGLEGLIMAGETARGETTEXTURE2DOESPROC glEGLImageTargetTexture2DOES = (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)eglGetProcAddress("glEGLImageTargetTexture2DOES");
-+static PFNEGLCREATESYNCKHRPROC eglCreateSyncKHR = (PFNEGLCREATESYNCKHRPROC)eglGetProcAddress("eglCreateSyncKHR");
-+static PFNEGLDESTROYSYNCKHRPROC eglDestroySyncKHR = (PFNEGLDESTROYSYNCKHRPROC)eglGetProcAddress("eglDestroySyncKHR");
-+static PFNEGLCLIENTWAITSYNCKHRPROC eglClientWaitSyncKHR = (PFNEGLCLIENTWAITSYNCKHRPROC)eglGetProcAddress("eglClientWaitSyncKHR");
-+static PFNEGLWAITSYNCKHRPROC eglWaitSyncKHR = (PFNEGLWAITSYNCKHRPROC)eglGetProcAddress("eglWaitSyncKHR");
-+static PFNEGLCREATEIMAGEKHRPROC eglCreateImageKHR = (PFNEGLCREATEIMAGEKHRPROC)eglGetProcAddress("eglCreateImageKHR");
-+static PFNEGLDESTROYIMAGEKHRPROC eglDestroyImageKHR = (PFNEGLDESTROYIMAGEKHRPROC)eglGetProcAddress("eglDestroyImageKHR");
-+#endif
-+
- #ifdef RES_SCHED_ENABLE
-     const uint32_t RS_SUB_QOS_LEVEL = 7;
-     constexpr const char* RS_BUNDLE_NAME = "render_service";
-diff --git a/rosen/modules/render_service/core/pipeline/rs_base_render_engine.cpp b/rosen/modules/render_service/core/pipeline/rs_base_render_engine.cpp
-index 55068437d..77f628331 100644
---- a/rosen/modules/render_service/core/pipeline/rs_base_render_engine.cpp
-+++ b/rosen/modules/render_service/core/pipeline/rs_base_render_engine.cpp
-@@ -156,6 +156,7 @@ void RSBaseRenderEngine::ResetCurrentContext()
- 
- bool RSBaseRenderEngine::NeedForceCPU(const std::vector<LayerInfoPtr>& layers)
- {
-+#ifndef ACE_DISABLE_GL
-     bool forceCPU = false;
-     for (const auto& layer: layers) {
-         if (layer == nullptr) {
-@@ -177,6 +178,9 @@ bool RSBaseRenderEngine::NeedForceCPU(const std::vector<LayerInfoPtr>& layers)
-     }
- 
-     return forceCPU;
-+#else
-+    return true;
-+#endif
- }
- 
- #ifndef USE_ROSEN_DRAWING
 diff --git a/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp b/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
-index 72a894687..7aca24511 100644
+index 72a8946..0633f69 100644
 --- a/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
 +++ b/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
-@@ -299,7 +299,8 @@ void RSHardwareThread::ExecuteSwitchRefreshRate(uint32_t refreshRate)
+@@ -299,7 +299,7 @@ void RSHardwareThread::ExecuteSwitchRefreshRate(uint32_t refreshRate)
              static_cast<int>(id), refreshRate);
          int32_t status = hgmCore.SetScreenRefreshRate(id, 0, refreshRate);
          if (status < EXEC_SUCCESS) {
 -            RS_LOGD("RSHardwareThread: failed to set refreshRate %{public}d, screenId %{public}llu", refreshRate, id);
-+            RS_LOGD("RSHardwareThread: failed to set refreshRate %{public}d, screenId %{public}" PRIu64 "",
-+                    refreshRate, id);
++            // RS_LOGD("RSHardwareThread: failed to set refreshRate %{public}d, screenId %{public}llu", refreshRate, id);
          }
      }
  }
 diff --git a/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp b/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
-index 442ba1e84..8eabecd10 100644
+index 019e36e..387fa26 100644
 --- a/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
 +++ b/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
-@@ -1187,7 +1187,7 @@ void RSMainThread::ReleaseAllNodesBuffer()
+@@ -1179,7 +1179,7 @@ void RSMainThread::ReleaseAllNodesBuffer()
  {
      RS_OPTIONAL_TRACE_BEGIN("RSMainThread::ReleaseAllNodesBuffer");
      const auto& nodeMap = GetContext().GetNodeMap();
@@ -255,17 +240,17 @@ index 442ba1e84..8eabecd10 100644
          if (surfaceNode == nullptr) {
              return;
          }
-@@ -1238,7 +1238,7 @@ void RSMainThread::ClearMemoryCache(ClearMemoryMoment moment, bool deeply)
+@@ -1229,7 +1229,7 @@ void RSMainThread::ClearMemoryCache(ClearMemoryMoment moment, bool deeply)
+     this->clearMemoryFinished_ = false;
      this->clearMemDeeply_ = this->clearMemDeeply_ || deeply;
      this->SetClearMoment(moment);
-     PostTask(
--        [this, moment, deeply]() {
-+        [this, deeply]() {
+-    PostTask([this, moment, deeply]() {
++    PostTask([this, deeply]() {
  #ifndef USE_ROSEN_DRAWING
  #ifdef NEW_RENDER_CONTEXT
-             auto grContext = GetRenderEngine()->GetDrawingContext()->GetDrawingContext();
+         auto grContext = GetRenderEngine()->GetDrawingContext()->GetDrawingContext();
 diff --git a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
-index e21704c4a..de3cbdc1f 100644
+index afff453..c013f57 100644
 --- a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
 +++ b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
 @@ -121,7 +121,7 @@ void RSRenderServiceConnection::CleanRenderNodeMap() noexcept
@@ -314,7 +299,7 @@ index e21704c4a..de3cbdc1f 100644
      };
      mainThread_->PostTask(task);
 diff --git a/rosen/modules/render_service/core/pipeline/rs_surface_capture_task.cpp b/rosen/modules/render_service/core/pipeline/rs_surface_capture_task.cpp
-index 4db1cc6e2..ce1ec6be4 100644
+index 77cbbd8..d51f669 100644
 --- a/rosen/modules/render_service/core/pipeline/rs_surface_capture_task.cpp
 +++ b/rosen/modules/render_service/core/pipeline/rs_surface_capture_task.cpp
 @@ -646,7 +646,7 @@ bool RSSurfaceCaptureTask::FindSecurityOrSkipLayer()
@@ -327,10 +312,10 @@ index 4db1cc6e2..ce1ec6be4 100644
          mutable {
          if (surfaceNode == nullptr || !surfaceNode->IsOnTheTree()) {
 diff --git a/rosen/modules/render_service_base/BUILD.gn b/rosen/modules/render_service_base/BUILD.gn
-index 54974c50a..47e87494f 100644
+index f8d952a..94cce1f 100644
 --- a/rosen/modules/render_service_base/BUILD.gn
 +++ b/rosen/modules/render_service_base/BUILD.gn
-@@ -351,6 +351,10 @@ ohos_source_set("render_service_base_src") {
+@@ -350,6 +350,10 @@ ohos_source_set("render_service_base_src") {
      "-fvisibility-inlines-hidden",
    ]
  
@@ -342,7 +327,7 @@ index 54974c50a..47e87494f 100644
    public_deps = [ "src/platform:platform" ]
  
 diff --git a/rosen/modules/render_service_base/src/pipeline/rs_draw_cmd.cpp b/rosen/modules/render_service_base/src/pipeline/rs_draw_cmd.cpp
-index d37ec238e..45c9d505f 100644
+index d37ec23..45c9d50 100644
 --- a/rosen/modules/render_service_base/src/pipeline/rs_draw_cmd.cpp
 +++ b/rosen/modules/render_service_base/src/pipeline/rs_draw_cmd.cpp
 @@ -71,6 +71,19 @@ SkColorType GetSkColorTypeFromVkFormat(VkFormat vkFormat)
@@ -366,28 +351,22 @@ index d37ec238e..45c9d505f 100644
  void SimplifyPaint(uint32_t color, SkPaint* paint)
  {
 diff --git a/rosen/modules/render_service_base/src/platform/ohos/BUILD.gn b/rosen/modules/render_service_base/src/platform/ohos/BUILD.gn
-index d07adf7c0..d6ddd6205 100644
+index d07adf7..40e9884 100644
 --- a/rosen/modules/render_service_base/src/platform/ohos/BUILD.gn
 +++ b/rosen/modules/render_service_base/src/platform/ohos/BUILD.gn
-@@ -118,6 +118,7 @@ ohos_source_set("rosen_ohos_sources") {
-     "$graphic_2d_root/rosen/modules/render_service_client/core",
-     "$graphic_2d_root/utils/log",
-     "$graphic_2d_root/interfaces/inner_api/surface",
-+    "//third_party/openGLES/api",
-   ]
+@@ -46,6 +46,10 @@ ohos_source_set("rosen_ohos_sources") {
+   defines = [ "ROSEN_OHOS" ]
+   defines += gpu_defines
  
-   public_deps = [
-@@ -125,6 +126,8 @@ ohos_source_set("rosen_ohos_sources") {
-     "$graphic_2d_root/rosen/modules/2d_graphics:2d_graphics",
-     "$graphic_2d_root/rosen/modules/composer/vsync:libvsync",
-     "$graphic_2d_root/utils:sync_fence",
-+    "//third_party/EGL:libEGL",
-+    "//third_party/openGLES:libGLES",
-   ]
-   public_deps += [ "//third_party/skia:skia_ohos" ]
- 
++  if (graphic_2d_feature_enable_mesa3d) {
++    defines += [ "OHOS_MESA3D" ]
++  }
++
+   sources = [
+     #backend
+     "rs_ashmem_helper.cpp",
 diff --git a/rosen/modules/render_service_base/src/platform/ohos/rs_jank_stats.cpp b/rosen/modules/render_service_base/src/platform/ohos/rs_jank_stats.cpp
-index 5d5752832..5f2600e94 100644
+index 5d57528..0bf22bd 100644
 --- a/rosen/modules/render_service_base/src/platform/ohos/rs_jank_stats.cpp
 +++ b/rosen/modules/render_service_base/src/platform/ohos/rs_jank_stats.cpp
 @@ -134,7 +134,7 @@ void RSJankStats::SetRSJankStats()
@@ -395,12 +374,12 @@ index 5d5752832..5f2600e94 100644
      }
      if (missedVsync >= VSYNC_JANK_LOG_THRESHOLED) {
 -        ROSEN_LOGI("RSJankStats::SetJankStats jank frames %{public}lld", missedVsync);
-+        ROSEN_LOGI("RSJankStats::SetJankStats jank frames %{public}" PRId64, missedVsync);
++        // ROSEN_LOGI("RSJankStats::SetJankStats jank frames %{public}lld", missedVsync);
      }
      size_t type = JANK_FRAME_INVALID;
      if (missedVsync < 6) {                                       // JANK_FRAME_6_FREQ   : (0,6)
 diff --git a/rosen/modules/render_service_base/src/render/rs_image.cpp b/rosen/modules/render_service_base/src/render/rs_image.cpp
-index 6cd920b80..fb7b43278 100644
+index 3daa2c0..8543d6e 100644
 --- a/rosen/modules/render_service_base/src/render/rs_image.cpp
 +++ b/rosen/modules/render_service_base/src/render/rs_image.cpp
 @@ -35,9 +35,36 @@
@@ -440,21 +419,53 @@ index 6cd920b80..fb7b43278 100644
  constexpr int32_t CORNER_SIZE = 4;
  }
  
+diff --git a/rosen/modules/render_service_base/src/render_backend/BUILD.gn b/rosen/modules/render_service_base/src/render_backend/BUILD.gn
+index b979c87..74ba17c 100644
+--- a/rosen/modules/render_service_base/src/render_backend/BUILD.gn
++++ b/rosen/modules/render_service_base/src/render_backend/BUILD.gn
+@@ -44,6 +44,10 @@ ohos_static_library("librender_backend") {
+   defines += gpu_defines
+   defines += rs_common_define
+ 
++  if (graphic_2d_feature_enable_mesa3d) {
++    defines += [ "OHOS_MESA3D" ]
++  }
++
+   sources = [
+     "drawing_context.cpp",
+     "ohos/render_context_ohos_raster.cpp",
+diff --git a/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp b/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+index b50bc8f..5064ac8 100644
+--- a/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
++++ b/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+@@ -34,6 +34,10 @@ constexpr char CHARACTER_WHITESPACE = ' ';
+ constexpr const char* CHARACTER_STRING_WHITESPACE = " ";
+ constexpr const char* EGL_GET_PLATFORM_DISPLAY_EXT = "eglGetPlatformDisplayEXT";
+ constexpr const char* EGL_KHR_SURFACELESS_CONTEXT = "EGL_KHR_surfaceless_context";
++// Mesa3D
++#ifdef OHOS_MESA3D
++static PFNEGLQUERYSURFACEPROC eglQuerySurface = (PFNEGLQUERYSURFACEPROC)eglGetProcAddress("eglQuerySurface");
++#endif
+ 
+ // use functor to call gel*KHR API
+ static PFNEGLSETDAMAGEREGIONKHRPROC GetEGLSetDamageRegionKHRFunc()
 diff --git a/rosen/modules/render_service_client/core/pipeline/rs_render_thread_visitor.cpp b/rosen/modules/render_service_client/core/pipeline/rs_render_thread_visitor.cpp
-index 6610db5b5..97eb2bec4 100644
+index 3d346d2..997ffa9 100644
 --- a/rosen/modules/render_service_client/core/pipeline/rs_render_thread_visitor.cpp
 +++ b/rosen/modules/render_service_client/core/pipeline/rs_render_thread_visitor.cpp
-@@ -792,7 +792,7 @@ void RSRenderThreadVisitor::ProcessSurfaceViewInRT(RSSurfaceRenderNode& node)
+@@ -793,8 +793,8 @@ void RSRenderThreadVisitor::ProcessSurfaceViewInRT(RSSurfaceRenderNode& node)
      const auto& property = node.GetRenderProperties();
      sptr<Surface> surface = SurfaceUtils::GetInstance()->GetSurface(node.GetSurfaceId());
      if (surface == nullptr) {
 -        RS_LOGE("RSRenderThreadVisitor::ProcessSurfaceViewInRT nodeId is %llu cannot find surface by surfaceId %llu",
-+        RS_LOGE("RSRenderThreadVisitor::ProcessSurfaceViewInRT nodeId is %" PRIu64 "cannot find surface by surfaceId %" PRIu64 "",
-             node.GetId(), node.GetSurfaceId());
+-            node.GetId(), node.GetSurfaceId());
++        // RS_LOGE("RSRenderThreadVisitor::ProcessSurfaceViewInRT nodeId is %llu cannot find surface by surfaceId %llu",
++        //     node.GetId(), node.GetSurfaceId());
          return;
      }
+     sptr<SurfaceBuffer> surfaceBuffer;
 diff --git a/rosen/modules/render_service_client/core/ui/rs_surface_node.cpp b/rosen/modules/render_service_client/core/ui/rs_surface_node.cpp
-index df8e01328..a9e54d9d2 100644
+index 2befa33..d169fe8 100644
 --- a/rosen/modules/render_service_client/core/ui/rs_surface_node.cpp
 +++ b/rosen/modules/render_service_client/core/ui/rs_surface_node.cpp
 @@ -480,14 +480,14 @@ bool RSSurfaceNode::CreateNodeAndSurface(const RSSurfaceRenderNodeConfig& config
@@ -462,15 +473,16 @@ index df8e01328..a9e54d9d2 100644
          sptr<Surface> surface = SurfaceUtils::GetInstance()->GetSurface(surfaceId);
          if (surface == nullptr) {
 -            ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %llu cannot find surface by surfaceId %llu",
-+            ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %" PRIu64 "cannot find surface by surfaceId %" PRIu64 "",
-                 GetId(), surfaceId);
+-                GetId(), surfaceId);
++            // ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %llu cannot find surface by surfaceId %llu",
++            //     GetId(), surfaceId);
              return false;
          }
          surface_ = std::static_pointer_cast<RSRenderServiceClient>(
              RSIRenderClient::CreateRenderServiceClient())->CreateRSSurface(surface);
          if (surface_ == nullptr) {
 -            ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %llu creat RSSurface fail", GetId());
-+            ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %" PRIu64 "creat RSSurface fail", GetId());
++            // ROSEN_LOGE("RSSurfaceNode::CreateNodeAndSurface nodeId is %llu creat RSSurface fail", GetId());
              return false;
          }
  #endif

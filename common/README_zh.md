@@ -6,9 +6,9 @@
 device/board/opc/common/patches
 
 编译白名单补丁：  
-001-build.patch -> build  
+001-build.diff -> build  
 
-树莓派4B启用CPU渲染与其他设备Mesa3D驱动修改补丁：  
+Mesa3D驱动修改补丁：  
 002-graphic_2d.diff -> foundation/graphic/graphic_2d  
 
 
