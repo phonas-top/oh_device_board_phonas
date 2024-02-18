@@ -1,14 +1,15 @@
 diff --git a/subsystem_config.json b/subsystem_config.json
-index caa2a2e..f00471e 100644
+index 6358d93e..6a1b733f 100644
 --- a/subsystem_config.json
 +++ b/subsystem_config.json
-@@ -210,5 +210,9 @@
-   "advertising": {
-     "path": "domains/cloud",
+@@ -215,6 +215,10 @@
+     "path": "domains/advertising",
      "name": "advertising"
-+  },
+   },
 +  "opc_soc_products": {
 +    "path": "device/soc/opc",
 +    "name": "opc_soc_products"
-   }
- }
++  },
+   "tee": {
+     "path": "base/tee",
+     "name": "tee"
