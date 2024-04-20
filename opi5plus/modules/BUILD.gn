@@ -17,13 +17,12 @@ import("modules_path.gni")
 modules_deps = []
 
 foreach(item, modules_files) {
-    name = item
-    path = get_path_info(name, "dir")
+    name = get_path_info(item, "file")
     ohos_prebuilt_etc("$name") {
-        source = "$name"
+        source = "$item"
         install_enable = true
-        install_images = [ system_base_dir ]
-        module_install_dir = string_replace(path, "$root_build_dir/modules/", "")
+        install_images = [ vendor_base_dir ]
+        module_install_dir = "modules"
         part_name = "device_opi5plus"
         deps = ["../kernel:opi5plus_kernel"]
     }
