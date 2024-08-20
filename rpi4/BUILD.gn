@@ -19,7 +19,7 @@ group("rpi4_group") {
   deps = [
     "cfg:init_configs",
     "distributedhardware:distributedhardware",
-    "kernel:rpi4_kernel",
+    # "kernel:rpi4_kernel",
     "firmware:firmware",
     # "bluetooth:libbt_vendor",
     # "modules:modules_group",

@@ -1,0 +1,15 @@
+diff --git a/subsystem_config.json b/subsystem_config.json
+index 8cbaee1..5adf8ea 100644
+--- a/subsystem_config.json
++++ b/subsystem_config.json
+@@ -219,6 +219,10 @@
+     "path": "base/tee",
+     "name": "tee"
+   },
++  "opc_soc_products": {
++    "path": "device/soc/opc",
++    "name": "opc_soc_products"
++  },
+   "llvmproject": {
+     "path": "toolchain/llvm-project",
+     "name": "llvmproject"
