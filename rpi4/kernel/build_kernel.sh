@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright (c) 2023 Diemit <598757652@qq.com>
+# Copyright (c) 2024 Diemit <598757652@qq.com>
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,18 +14,48 @@
 
 set -e
 
-PROJECT_ROOT=$(cd $(dirname $0);cd ../../../../../; pwd)
-PRODUCT_PATH=vendor/opc/rpi4
-KERNEL_ARCH=arm64
-KERNEL_VERSION=linux-5.10
-KERNEL_IMAGE=Image.gz
-DEFCONFIG_FILE=bcm2711_oh_defconfig
-OUT_PKG_DIR=${PROJECT_ROOT}/out/rpi4/packages/phone/images
+ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
+export PRODUCT_PATH=/home/diemit/ohos_40/vendor/opc/rpi4
+export DEVICE_COMPANY=opc
+export DEVICE_NAME=rpi4
+export PRODUCT_COMPANY=opc
 
-OUT_DIR=${PROJECT_ROOT}/out
-KERNEL_SRC_TMP_PATH=${OUT_DIR}/kernel/src_tmp/${KERNEL_VERSION}
-KERNEL_IMAGE_FILE=${KERNEL_SRC_TMP_PATH}/arch/${KERNEL_ARCH}/boot/${KERNEL_IMAGE}
+KERNEL_SRC_TMP_PATH=${ROOT_DIR}/out/kernel/src_tmp/linux-5.10
+KERNEL_OBJ_TMP_PATH=${ROOT_DIR}/out/kernel/OBJ/linux-5.10
+KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/linux-5.10
+# KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10
+KERNEL_PATCH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/patches/rpi4.patch
+# HDF_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/hdf.patch
+KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/opc/rpi4/kernel/configs/bcm2711_oh_defconfig
 
-rm -rf ${OUT_DIR}/kernel
-bash check_patch.sh ${PROJECT_ROOT} ${KERNEL_VERSION}
-bash make_kernel.sh ${PROJECT_ROOT} ${PRODUCT_PATH} ${KERNEL_ARCH} ${KERNEL_VERSION} ${KERNEL_IMAGE} ${DEFCONFIG_FILE} ${OUT_PKG_DIR}
+rm -rf ${KERNEL_SRC_TMP_PATH}
+mkdir -p ${KERNEL_SRC_TMP_PATH}
+
+# rm -rf ${KERNEL_OBJ_TMP_PATH}
+mkdir -p ${KERNEL_OBJ_TMP_PATH}
+export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
+
+echo "cp kernel source"
+cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
+
+cd ${KERNEL_SRC_TMP_PATH}
+
+#HDF patch
+# echo "HDF patch"
+# bash ${ROOT_DIR}/drivers/hdf_core/adapter/khdf/linux/patch_hdf.sh ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${KERNEL_PATCH_PATH} ${DEVICE_NAME}
+
+#kernel patch
+patch -p1 < ${KERNEL_PATCH}
+
+#config
+cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/arm64/configs/bcm2711_oh_defconfig
+
+MAKE="make CROSS_COMPILE=${ROOT_DIR}/prebuilts/gcc/linux-x86/aarch64/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu- "
+MAKE+="CC=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang "
+
+${MAKE} ARCH=arm64 bcm2711_oh_defconfig
+${MAKE} ARCH=arm64 Image.gz dtbs -j16
+
+mkdir -p ${ROOT_DIR}/out/rpi4/packages/phone/images
+
+cp -f ${KERNEL_OBJ_TMP_PATH}/arch/arm64/boot/Image.gz ${ROOT_DIR}/out/rpi4/packages/phone/images/Image.gz

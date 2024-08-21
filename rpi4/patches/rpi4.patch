@@ -1,9 +1,9 @@
-From 328f5dd2d9181bf794b07f3a9d157c24e871d12f Mon Sep 17 00:00:00 2001
-From: diemit <598757652@qq.com>
-Date: Thu, 3 Aug 2023 18:03:54 +0800
+From 465edef7ddf794e4380a3c2e583e3510152a9ef4 Mon Sep 17 00:00:00 2001
+From: Diemit <598757652@qq.com>
+Date: Wed, 21 Aug 2024 16:44:10 +0800
 Subject: [PATCH] rpi4
 
-Change-Id: Iad0ddd7ce2198135d579f472089610a54035f375
+Change-Id: Id3077aef9664faa15135499a9147c4014abbaaa2
 ---
  .../admin-guide/media/bcm2835-isp.rst         |  127 +
  .../clock/raspberrypi,firmware-clocks.yaml    |   32 +
@@ -736,7 +736,6 @@ Change-Id: Iad0ddd7ce2198135d579f472089610a54035f375
  drivers/gpu/drm/imx/dcss/dcss-crtc.c          |   13 +-
  drivers/gpu/drm/imx/ipuv3-crtc.c              |   16 +-
  drivers/gpu/drm/ingenic/ingenic-drm-drv.c     |   35 +-
- drivers/gpu/drm/mediatek/mtk_drm_crtc.c       |   21 +-
  drivers/gpu/drm/meson/meson_crtc.c            |   12 +-
  drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c      |   34 +-
  drivers/gpu/drm/msm/disp/mdp4/mdp4_crtc.c     |   10 +-
@@ -771,13 +770,13 @@ Change-Id: Iad0ddd7ce2198135d579f472089610a54035f375
  drivers/gpu/drm/vc4/Makefile                  |    1 +
  drivers/gpu/drm/vc4/vc4_crtc.c                |  276 +-
  drivers/gpu/drm/vc4/vc4_debugfs.c             |    7 +-
- drivers/gpu/drm/vc4/vc4_dpi.c                 |  113 +-
+ drivers/gpu/drm/vc4/vc4_dpi.c                 |   61 +-
  drivers/gpu/drm/vc4/vc4_drv.c                 |   76 +-
  drivers/gpu/drm/vc4/vc4_drv.h                 |   95 +-
  drivers/gpu/drm/vc4/vc4_dsi.c                 |   73 +-
  drivers/gpu/drm/vc4/vc4_firmware_kms.c        | 1992 +++++
  drivers/gpu/drm/vc4/vc4_gem.c                 |    3 +-
- drivers/gpu/drm/vc4/vc4_hdmi.c                | 2294 +++++-
+ drivers/gpu/drm/vc4/vc4_hdmi.c                | 2292 +++++-
  drivers/gpu/drm/vc4/vc4_hdmi.h                |  148 +-
  drivers/gpu/drm/vc4/vc4_hdmi_phy.c            |   45 +-
  drivers/gpu/drm/vc4/vc4_hdmi_regs.h           |   35 +-
@@ -1155,7 +1154,7 @@ Change-Id: Iad0ddd7ce2198135d579f472089610a54035f375
  sound/soc/soc-core.c                          |   14 +-
  sound/usb/quirks-table.h                      |    9 +
  sound/usb/quirks.c                            |    6 +
- 1150 files changed, 200338 insertions(+), 4742 deletions(-)
+ 1149 files changed, 200295 insertions(+), 4710 deletions(-)
  create mode 100644 Documentation/admin-guide/media/bcm2835-isp.rst
  create mode 100644 Documentation/devicetree/bindings/clock/raspberrypi,firmware-clocks.yaml
  create mode 100644 Documentation/devicetree/bindings/hwmon/rpi-poe-fan.txt
@@ -4661,7 +4660,7 @@ index 4a05a105a..ba3a5b599 100644
      pixfmt-nv16m
      pixfmt-nv24
 diff --git a/MAINTAINERS b/MAINTAINERS
-index f6c6b403a..12c941016 100644
+index 52fd22591..1e960e0d7 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -3417,6 +3417,29 @@ N:	bcm113*
@@ -4694,7 +4693,7 @@ index f6c6b403a..12c941016 100644
  BROADCOM BCM47XX MIPS ARCHITECTURE
  M:	Hauke Mehrtens <hauke@hauke-m.de>
  M:	Rafał Miłecki <zajec5@gmail.com>
-@@ -5502,6 +5525,14 @@ S:	Maintained
+@@ -5496,6 +5519,14 @@ S:	Maintained
  F:	Documentation/devicetree/bindings/display/panel/feiyang,fy07024di26a30d.yaml
  F:	drivers/gpu/drm/panel/panel-feiyang-fy07024di26a30d.c
  
@@ -4709,7 +4708,7 @@ index f6c6b403a..12c941016 100644
  DRM DRIVER FOR GRAIN MEDIA GM12U320 PROJECTORS
  M:	Hans de Goede <hdegoede@redhat.com>
  S:	Maintained
-@@ -16333,6 +16364,23 @@ S:	Maintained
+@@ -16327,6 +16358,23 @@ S:	Maintained
  T:	git git://linuxtv.org/media_tree.git
  F:	drivers/media/i2c/imx355.c
  
@@ -4734,10 +4733,10 @@ index f6c6b403a..12c941016 100644
  M:	Maxim Levitsky <maximlevitsky@gmail.com>
  M:	Alex Dubov <oakad@yahoo.com>
 diff --git a/Makefile b/Makefile
-index 28dd25f4c..455f643fc 100644
+index 49a3d47af..3469b7390 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -1404,6 +1404,9 @@ ifneq ($(dtstree),)
+@@ -1400,6 +1400,9 @@ ifneq ($(dtstree),)
  %.dtb: include/config/kernel.release scripts_dtc
  	$(Q)$(MAKE) $(build)=$(dtstree) $(dtstree)/$@
  
@@ -41229,10 +41228,10 @@ index 000000000..b3ea44509
 +CONFIG_BLK_DEV_IO_TRACE=y
 +# CONFIG_UPROBE_EVENTS is not set
 diff --git a/arch/arm/configs/multi_v7_defconfig b/arch/arm/configs/multi_v7_defconfig
-index a611b0c1e..ea2715c9f 100644
+index 07b7a2b76..695d96e61 100644
 --- a/arch/arm/configs/multi_v7_defconfig
 +++ b/arch/arm/configs/multi_v7_defconfig
-@@ -1089,6 +1089,7 @@ CONFIG_ROCKCHIP_EFUSE=m
+@@ -1088,6 +1088,7 @@ CONFIG_ROCKCHIP_EFUSE=m
  CONFIG_NVMEM_SUNXI_SID=y
  CONFIG_NVMEM_VF610_OCOTP=y
  CONFIG_MESON_MX_EFUSE=m
@@ -72797,12 +72796,12 @@ index fb507d569..cc52829d4 100644
  
  asmlinkage void aesbs_ecb_encrypt(u8 out[], u8 const in[], u8 const rk[],
 diff --git a/arch/arm64/kernel/armv8_deprecated.c b/arch/arm64/kernel/armv8_deprecated.c
-index 91b8a8378..fc9eacd26 100644
+index f0ba854f0..2db79eff9 100644
 --- a/arch/arm64/kernel/armv8_deprecated.c
 +++ b/arch/arm64/kernel/armv8_deprecated.c
-@@ -183,10 +183,15 @@ static void __init register_insn_emulation(struct insn_emulation_ops *ops)
+@@ -546,10 +546,15 @@ static void __init register_insn_emulation(struct insn_emulation *insn)
  
- 	switch (ops->status) {
+ 	switch (insn->status) {
  	case INSN_DEPRECATED:
 +#if 0
  		insn->current_mode = INSN_EMULATE;
@@ -72867,10 +72866,10 @@ index 4c0e72781..a51ca4107 100644
  }
  
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index 7b1eebadb..90db8ffa2 100644
+index 2c1f0fd3a..172a02b25 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -3279,7 +3279,7 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -3316,7 +3316,7 @@ static void binder_transaction(struct binder_proc *proc,
  				return_error = BR_FAILED_REPLY;
  				return_error_param = -EINVAL;
  				return_error_line = __LINE__;
@@ -72880,10 +72879,10 @@ index 7b1eebadb..90db8ffa2 100644
  		}
  		if (!target_node) {
 diff --git a/drivers/bluetooth/btusb.c b/drivers/bluetooth/btusb.c
-index 3d905fda9..060f74279 100644
+index a1a8b282b..802b12e53 100644
 --- a/drivers/bluetooth/btusb.c
 +++ b/drivers/bluetooth/btusb.c
-@@ -451,6 +451,14 @@ static const struct usb_device_id blacklist_table[] = {
+@@ -470,6 +470,14 @@ static const struct usb_device_id blacklist_table[] = {
  	{ USB_DEVICE(0x0bda, 0xb009), .driver_info = BTUSB_REALTEK },
  	{ USB_DEVICE(0x2ff8, 0xb011), .driver_info = BTUSB_REALTEK },
  
@@ -74558,7 +74557,7 @@ index 1a7c43b43..ee47667d0 100644
  	return ret;
  }
 diff --git a/drivers/char/hw_random/iproc-rng200.c b/drivers/char/hw_random/iproc-rng200.c
-index 01583faf9..2a92ea658 100644
+index 52c4aa66d..423d11197 100644
 --- a/drivers/char/hw_random/iproc-rng200.c
 +++ b/drivers/char/hw_random/iproc-rng200.c
 @@ -29,6 +29,7 @@
@@ -74658,9 +74657,9 @@ index 01583faf9..2a92ea658 100644
  static void iproc_rng200_cleanup(struct hwrng *rng)
  {
  	struct iproc_rng200_dev *priv = to_rng_priv(rng);
-@@ -195,11 +261,17 @@ static int iproc_rng200_probe(struct platform_device *pdev)
- 		return PTR_ERR(priv->base);
- 	}
+@@ -197,11 +263,17 @@ static int iproc_rng200_probe(struct platform_device *pdev)
+ 
+ 	dev_set_drvdata(dev, priv);
  
 -	priv->rng.name = "iproc-rng200";
 -	priv->rng.read = iproc_rng200_read;
@@ -74680,7 +74679,7 @@ index 01583faf9..2a92ea658 100644
  	ret = devm_hwrng_register(dev, &priv->rng);
  	if (ret) {
 diff --git a/drivers/clk/Kconfig b/drivers/clk/Kconfig
-index c715d4681..32f892130 100644
+index df739665f..37237d243 100644
 --- a/drivers/clk/Kconfig
 +++ b/drivers/clk/Kconfig
 @@ -86,6 +86,12 @@ config COMMON_CLK_HI655X
@@ -75808,10 +75807,10 @@ index 000000000..9e2634465
 +MODULE_LICENSE("GPL v2");
 +MODULE_ALIAS("platform:clk-hifiberry-dacpro");
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index b355d3d40..2feb27ca7 100644
+index a0927c7f8..cf686dab7 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -77,12 +77,14 @@ struct clk_core {
+@@ -82,12 +82,14 @@ struct clk_core {
  	unsigned int		protect_count;
  	unsigned long		min_rate;
  	unsigned long		max_rate;
@@ -75826,7 +75825,7 @@ index b355d3d40..2feb27ca7 100644
  	unsigned int		notifier_count;
  #ifdef CONFIG_DEBUG_FS
  	struct dentry		*dentry;
-@@ -105,6 +107,12 @@ struct clk {
+@@ -110,6 +112,12 @@ struct clk {
  	struct hlist_node clks_node;
  };
  
@@ -75839,7 +75838,7 @@ index b355d3d40..2feb27ca7 100644
  /***           runtime pm          ***/
  static int clk_pm_runtime_get(struct clk_core *core)
  {
-@@ -1325,6 +1333,8 @@ static int clk_core_determine_round_nolock(struct clk_core *core,
+@@ -1429,6 +1437,8 @@ static int clk_core_determine_round_nolock(struct clk_core *core,
  	if (!core)
  		return 0;
  
@@ -75848,7 +75847,7 @@ index b355d3d40..2feb27ca7 100644
  	/*
  	 * At this point, core protection will be disabled if
  	 * - if the provider is not protected at all
-@@ -1430,10 +1440,14 @@ unsigned long clk_hw_round_rate(struct clk_hw *hw, unsigned long rate)
+@@ -1534,10 +1544,14 @@ unsigned long clk_hw_round_rate(struct clk_hw *hw, unsigned long rate)
  {
  	int ret;
  	struct clk_rate_request req;
@@ -75863,7 +75862,7 @@ index b355d3d40..2feb27ca7 100644
  	ret = clk_core_round_rate_nolock(hw->core, &req);
  	if (ret)
  		return 0;
-@@ -1454,6 +1468,7 @@ EXPORT_SYMBOL_GPL(clk_hw_round_rate);
+@@ -1558,6 +1572,7 @@ EXPORT_SYMBOL_GPL(clk_hw_round_rate);
  long clk_round_rate(struct clk *clk, unsigned long rate)
  {
  	struct clk_rate_request req;
@@ -75871,7 +75870,7 @@ index b355d3d40..2feb27ca7 100644
  	int ret;
  
  	if (!clk)
-@@ -1467,6 +1482,9 @@ long clk_round_rate(struct clk *clk, unsigned long rate)
+@@ -1571,6 +1586,9 @@ long clk_round_rate(struct clk *clk, unsigned long rate)
  	clk_core_get_boundaries(clk->core, &req.min_rate, &req.max_rate);
  	req.rate = rate;
  
@@ -75881,7 +75880,7 @@ index b355d3d40..2feb27ca7 100644
  	ret = clk_core_round_rate_nolock(clk->core, &req);
  
  	if (clk->exclusive_count)
-@@ -1934,6 +1952,7 @@ static struct clk_core *clk_calc_new_rates(struct clk_core *core,
+@@ -2038,6 +2056,7 @@ static struct clk_core *clk_calc_new_rates(struct clk_core *core,
  	unsigned long new_rate;
  	unsigned long min_rate;
  	unsigned long max_rate;
@@ -75889,7 +75888,7 @@ index b355d3d40..2feb27ca7 100644
  	int p_index = 0;
  	long ret;
  
-@@ -1948,6 +1967,9 @@ static struct clk_core *clk_calc_new_rates(struct clk_core *core,
+@@ -2052,6 +2071,9 @@ static struct clk_core *clk_calc_new_rates(struct clk_core *core,
  
  	clk_core_get_boundaries(core, &min_rate, &max_rate);
  
@@ -75899,7 +75898,7 @@ index b355d3d40..2feb27ca7 100644
  	/* find the closest rate and parent clk/rate */
  	if (clk_core_can_round(core)) {
  		struct clk_rate_request req;
-@@ -2152,6 +2174,7 @@ static unsigned long clk_core_req_round_rate_nolock(struct clk_core *core,
+@@ -2256,6 +2278,7 @@ static unsigned long clk_core_req_round_rate_nolock(struct clk_core *core,
  {
  	int ret, cnt;
  	struct clk_rate_request req;
@@ -75907,7 +75906,7 @@ index b355d3d40..2feb27ca7 100644
  
  	lockdep_assert_held(&prepare_lock);
  
-@@ -2166,6 +2189,9 @@ static unsigned long clk_core_req_round_rate_nolock(struct clk_core *core,
+@@ -2270,6 +2293,9 @@ static unsigned long clk_core_req_round_rate_nolock(struct clk_core *core,
  	clk_core_get_boundaries(core, &req.min_rate, &req.max_rate);
  	req.rate = req_rate;
  
@@ -75917,7 +75916,7 @@ index b355d3d40..2feb27ca7 100644
  	ret = clk_core_round_rate_nolock(core, &req);
  
  	/* restore the protection */
-@@ -2259,6 +2285,9 @@ int clk_set_rate(struct clk *clk, unsigned long rate)
+@@ -2363,6 +2389,9 @@ int clk_set_rate(struct clk *clk, unsigned long rate)
  
  	ret = clk_core_set_rate_nolock(clk->core, rate);
  
@@ -75927,7 +75926,7 @@ index b355d3d40..2feb27ca7 100644
  	if (clk->exclusive_count)
  		clk_core_rate_protect(clk->core);
  
-@@ -2424,6 +2453,103 @@ int clk_set_max_rate(struct clk *clk, unsigned long rate)
+@@ -2528,6 +2557,103 @@ int clk_set_max_rate(struct clk *clk, unsigned long rate)
  }
  EXPORT_SYMBOL_GPL(clk_set_max_rate);
  
@@ -76031,7 +76030,7 @@ index b355d3d40..2feb27ca7 100644
  /**
   * clk_get_parent - return the parent of a clk
   * @clk: the clk whose parent gets returned
-@@ -3874,6 +4000,7 @@ __clk_register(struct device *dev, struct device_node *np, struct clk_hw *hw)
+@@ -3995,6 +4121,7 @@ __clk_register(struct device *dev, struct device_node *np, struct clk_hw *hw)
  		goto fail_parents;
  
  	INIT_HLIST_HEAD(&core->clks);
@@ -76040,10 +76039,10 @@ index b355d3d40..2feb27ca7 100644
  	/*
  	 * Don't call clk_hw_create_clk() here because that would pin the
 diff --git a/drivers/dma/Kconfig b/drivers/dma/Kconfig
-index 08013345d..cdfb63c72 100644
+index 7e1bd79fb..191ccfc77 100644
 --- a/drivers/dma/Kconfig
 +++ b/drivers/dma/Kconfig
-@@ -652,6 +652,10 @@ config UNIPHIER_XDMAC
+@@ -654,6 +654,10 @@ config UNIPHIER_XDMAC
  	  UniPhier platform. This DMA controller can transfer data from
  	  memory to memory, memory to peripheral and peripheral to memory.
  
@@ -77260,7 +77259,7 @@ index 630dfbb01..94a1b40b1 100644
  MODULE_ALIAS("platform:bcm2835-dma");
  MODULE_DESCRIPTION("BCM2835 DMA engine driver");
 diff --git a/drivers/firmware/raspberrypi.c b/drivers/firmware/raspberrypi.c
-index 9eef49da4..fbb5ec576 100644
+index 45ff03da2..9f2b3ce4b 100644
 --- a/drivers/firmware/raspberrypi.c
 +++ b/drivers/firmware/raspberrypi.c
 @@ -12,6 +12,7 @@
@@ -77427,7 +77426,7 @@ index 9eef49da4..fbb5ec576 100644
  }
  
  static void rpi_register_clk_driver(struct device *dev)
-@@ -273,8 +387,10 @@ static int rpi_firmware_probe(struct platform_device *pdev)
+@@ -280,8 +394,10 @@ static int rpi_firmware_probe(struct platform_device *pdev)
  	kref_init(&fw->consumers);
  
  	platform_set_drvdata(pdev, fw);
@@ -77438,7 +77437,7 @@ index 9eef49da4..fbb5ec576 100644
  	rpi_register_hwmon_driver(dev, fw);
  	rpi_register_clk_driver(dev);
  
-@@ -299,6 +415,7 @@ static int rpi_firmware_remove(struct platform_device *pdev)
+@@ -306,6 +422,7 @@ static int rpi_firmware_remove(struct platform_device *pdev)
  	rpi_hwmon = NULL;
  	platform_device_unregister(rpi_clk);
  	rpi_clk = NULL;
@@ -77446,7 +77445,7 @@ index 9eef49da4..fbb5ec576 100644
  
  	rpi_firmware_put(fw);
  
-@@ -353,7 +470,35 @@ static struct platform_driver rpi_firmware_driver = {
+@@ -382,7 +499,35 @@ static struct platform_driver rpi_firmware_driver = {
  	.shutdown	= rpi_firmware_shutdown,
  	.remove		= rpi_firmware_remove,
  };
@@ -77484,7 +77483,7 @@ index 9eef49da4..fbb5ec576 100644
  MODULE_AUTHOR("Eric Anholt <eric@anholt.net>");
  MODULE_DESCRIPTION("Raspberry Pi firmware driver");
 diff --git a/drivers/gpio/Kconfig b/drivers/gpio/Kconfig
-index d1300fc00..d4f77fa37 100644
+index 39f3e1366..51c7029f9 100644
 --- a/drivers/gpio/Kconfig
 +++ b/drivers/gpio/Kconfig
 @@ -193,6 +193,12 @@ config GPIO_BCM_XGS_IPROC
@@ -79146,7 +79145,7 @@ index 000000000..89f5d6b35
 +MODULE_AUTHOR("Dave Stevenson <dave.stevenson@raspberrypi.com>");
 +MODULE_DESCRIPTION("PWM GPIO driver");
 diff --git a/drivers/gpio/gpiolib.c b/drivers/gpio/gpiolib.c
-index 3e01a3ac6..f7f3c294c 100644
+index d10f62108..f520399c3 100644
 --- a/drivers/gpio/gpiolib.c
 +++ b/drivers/gpio/gpiolib.c
 @@ -51,6 +51,8 @@
@@ -79158,7 +79157,7 @@ index 3e01a3ac6..f7f3c294c 100644
  /* Device and char device-related information */
  static DEFINE_IDA(gpio_ida);
  static dev_t gpio_devt;
-@@ -2462,8 +2464,8 @@ int gpiod_direction_output(struct gpio_desc *desc, int value)
+@@ -2475,8 +2477,8 @@ int gpiod_direction_output(struct gpio_desc *desc, int value)
  		value = !!value;
  
  	/* GPIOs used for enabled IRQs shall not be set as output */
@@ -79169,7 +79168,7 @@ index 3e01a3ac6..f7f3c294c 100644
  		gpiod_err(desc,
  			  "%s: tried to set a GPIO tied to an IRQ as output\n",
  			  __func__);
-@@ -3277,8 +3279,8 @@ int gpiochip_lock_as_irq(struct gpio_chip *gc, unsigned int offset)
+@@ -3290,8 +3292,8 @@ int gpiochip_lock_as_irq(struct gpio_chip *gc, unsigned int offset)
  	}
  
  	/* To be valid for IRQ the line needs to be input or open drain */
@@ -79203,10 +79202,10 @@ index 81569009f..78dd8e125 100644
  obj-y			+= xlnx/
 +obj-y			+= gud/
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 167a1ee51..75eeae382 100644
+index 54d6b4128..10d87372a 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -5025,7 +5025,6 @@ static void dm_disable_vblank(struct drm_crtc *crtc)
+@@ -5028,7 +5028,6 @@ static void dm_disable_vblank(struct drm_crtc *crtc)
  static const struct drm_crtc_funcs amdgpu_dm_crtc_funcs = {
  	.reset = dm_crtc_reset_state,
  	.destroy = amdgpu_dm_crtc_destroy,
@@ -79214,7 +79213,7 @@ index 167a1ee51..75eeae382 100644
  	.set_config = drm_atomic_helper_set_config,
  	.page_flip = drm_atomic_helper_page_flip,
  	.atomic_duplicate_state = dm_crtc_duplicate_state,
-@@ -5509,25 +5508,6 @@ static int fill_hdr_info_packet(const struct drm_connector_state *state,
+@@ -5512,25 +5511,6 @@ static int fill_hdr_info_packet(const struct drm_connector_state *state,
  	return 0;
  }
  
@@ -79240,7 +79239,7 @@ index 167a1ee51..75eeae382 100644
  static int
  amdgpu_dm_connector_atomic_check(struct drm_connector *conn,
  				 struct drm_atomic_state *state)
-@@ -5543,7 +5523,7 @@ amdgpu_dm_connector_atomic_check(struct drm_connector *conn,
+@@ -5546,7 +5526,7 @@ amdgpu_dm_connector_atomic_check(struct drm_connector *conn,
  	if (!crtc)
  		return 0;
  
@@ -79249,7 +79248,7 @@ index 167a1ee51..75eeae382 100644
  		struct dc_info_packet hdr_infopacket;
  
  		ret = fill_hdr_info_packet(new_con_state, &hdr_infopacket);
-@@ -5638,17 +5618,19 @@ static void dm_update_crtc_active_planes(struct drm_crtc *crtc,
+@@ -5641,17 +5621,19 @@ static void dm_update_crtc_active_planes(struct drm_crtc *crtc,
  }
  
  static int dm_crtc_helper_atomic_check(struct drm_crtc *crtc,
@@ -79273,7 +79272,7 @@ index 167a1ee51..75eeae382 100644
  		WARN_ON(1);
  		return ret;
  	}
-@@ -5659,8 +5641,8 @@ static int dm_crtc_helper_atomic_check(struct drm_crtc *crtc,
+@@ -5662,8 +5644,8 @@ static int dm_crtc_helper_atomic_check(struct drm_crtc *crtc,
  	 * planes are disabled, which is not supported by the hardware. And there is legacy
  	 * userspace which stops using the HW cursor altogether in response to the resulting EINVAL.
  	 */
@@ -79284,7 +79283,7 @@ index 167a1ee51..75eeae382 100644
  		return -EINVAL;
  
  	/* In some use cases, like reset, no stream is attached */
-@@ -6562,9 +6544,7 @@ void amdgpu_dm_connector_init_helper(struct amdgpu_display_manager *dm,
+@@ -6565,9 +6547,7 @@ void amdgpu_dm_connector_init_helper(struct amdgpu_display_manager *dm,
  	if (connector_type == DRM_MODE_CONNECTOR_HDMIA ||
  	    connector_type == DRM_MODE_CONNECTOR_DisplayPort ||
  	    connector_type == DRM_MODE_CONNECTOR_eDP) {
@@ -79295,7 +79294,7 @@ index 167a1ee51..75eeae382 100644
  
  		if (!aconnector->mst_port)
  			drm_connector_attach_vrr_capable_property(&aconnector->base);
-@@ -7814,7 +7794,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_state *state)
+@@ -7829,7 +7809,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_state *state)
  			      dm_old_crtc_state->abm_level;
  
  		hdr_changed =
@@ -79305,7 +79304,7 @@ index 167a1ee51..75eeae382 100644
  		if (!scaling_changed && !abm_changed && !hdr_changed)
  			continue;
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
-index d617e98af..935e351e8 100644
+index 767b3d31c..be4890a68 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
 @@ -24,6 +24,7 @@
@@ -79316,7 +79315,7 @@ index d617e98af..935e351e8 100644
  #include <drm/drm_atomic_helper.h>
  #include <drm/drm_dp_mst_helper.h>
  #include <drm/drm_dp_helper.h>
-@@ -264,8 +265,10 @@ static int dm_dp_mst_get_modes(struct drm_connector *connector)
+@@ -283,8 +284,10 @@ static int dm_dp_mst_get_modes(struct drm_connector *connector)
  
  static struct drm_encoder *
  dm_mst_atomic_best_encoder(struct drm_connector *connector,
@@ -79799,7 +79798,7 @@ index 2c3c743df..5524b2f95 100644
  	drm_connector_attach_encoder(connector, hdmi->bridge.encoder);
  
 diff --git a/drivers/gpu/drm/drm_atomic_helper.c b/drivers/gpu/drm/drm_atomic_helper.c
-index 7fc8e7000..dce69bffb 100644
+index 0fde260b7..70065bb0c 100644
 --- a/drivers/gpu/drm/drm_atomic_helper.c
 +++ b/drivers/gpu/drm/drm_atomic_helper.c
 @@ -122,7 +122,8 @@ static int handle_conflicting_encoders(struct drm_atomic_state *state,
@@ -79852,7 +79851,7 @@ index 7fc8e7000..dce69bffb 100644
  		else if (funcs->disable)
  			funcs->disable(crtc);
  		else if (funcs->dpms)
-@@ -1323,7 +1328,7 @@ static void drm_atomic_helper_commit_writebacks(struct drm_device *dev,
+@@ -1332,7 +1337,7 @@ static void drm_atomic_helper_commit_writebacks(struct drm_device *dev,
  
  		if (new_conn_state->writeback_job && new_conn_state->writeback_job->fb) {
  			WARN_ON(connector->connector_type != DRM_MODE_CONNECTOR_WRITEBACK);
@@ -79861,7 +79860,7 @@ index 7fc8e7000..dce69bffb 100644
  		}
  	}
  }
-@@ -1368,7 +1373,7 @@ void drm_atomic_helper_commit_modeset_enables(struct drm_device *dev,
+@@ -1377,7 +1382,7 @@ void drm_atomic_helper_commit_modeset_enables(struct drm_device *dev,
  			DRM_DEBUG_ATOMIC("enabling [CRTC:%d:%s]\n",
  					 crtc->base.id, crtc->name);
  			if (funcs->atomic_enable)
@@ -79870,7 +79869,7 @@ index 7fc8e7000..dce69bffb 100644
  			else if (funcs->commit)
  				funcs->commit(crtc);
  		}
-@@ -2044,6 +2049,9 @@ crtc_or_fake_commit(struct drm_atomic_state *state, struct drm_crtc *crtc)
+@@ -2053,6 +2058,9 @@ crtc_or_fake_commit(struct drm_atomic_state *state, struct drm_crtc *crtc)
   * should always call this function from their
   * &drm_mode_config_funcs.atomic_commit hook.
   *
@@ -79880,7 +79879,7 @@ index 7fc8e7000..dce69bffb 100644
   * To be able to use this support drivers need to use a few more helper
   * functions. drm_atomic_helper_wait_for_dependencies() must be called before
   * actually committing the hardware state, and for nonblocking commits this call
-@@ -2087,8 +2095,11 @@ int drm_atomic_helper_setup_commit(struct drm_atomic_state *state,
+@@ -2096,8 +2104,11 @@ int drm_atomic_helper_setup_commit(struct drm_atomic_state *state,
  	struct drm_plane *plane;
  	struct drm_plane_state *old_plane_state, *new_plane_state;
  	struct drm_crtc_commit *commit;
@@ -79892,7 +79891,7 @@ index 7fc8e7000..dce69bffb 100644
  	for_each_oldnew_crtc_in_state(state, crtc, old_crtc_state, new_crtc_state, i) {
  		commit = kzalloc(sizeof(*commit), GFP_KERNEL);
  		if (!commit)
-@@ -2165,6 +2176,9 @@ int drm_atomic_helper_setup_commit(struct drm_atomic_state *state,
+@@ -2174,6 +2185,9 @@ int drm_atomic_helper_setup_commit(struct drm_atomic_state *state,
  		new_plane_state->commit = drm_crtc_commit_get(commit);
  	}
  
@@ -79902,7 +79901,7 @@ index 7fc8e7000..dce69bffb 100644
  	return 0;
  }
  EXPORT_SYMBOL(drm_atomic_helper_setup_commit);
-@@ -2517,7 +2531,7 @@ void drm_atomic_helper_commit_planes(struct drm_device *dev,
+@@ -2526,7 +2540,7 @@ void drm_atomic_helper_commit_planes(struct drm_device *dev,
  		if (active_only && !new_crtc_state->active)
  			continue;
  
@@ -79911,7 +79910,7 @@ index 7fc8e7000..dce69bffb 100644
  	}
  
  	for_each_oldnew_plane_in_state(old_state, plane, old_plane_state, new_plane_state, i) {
-@@ -2575,7 +2589,7 @@ void drm_atomic_helper_commit_planes(struct drm_device *dev,
+@@ -2584,7 +2598,7 @@ void drm_atomic_helper_commit_planes(struct drm_device *dev,
  		if (active_only && !new_crtc_state->active)
  			continue;
  
@@ -79920,7 +79919,7 @@ index 7fc8e7000..dce69bffb 100644
  	}
  }
  EXPORT_SYMBOL(drm_atomic_helper_commit_planes);
-@@ -2613,7 +2627,7 @@ drm_atomic_helper_commit_planes_on_crtc(struct drm_crtc_state *old_crtc_state)
+@@ -2622,7 +2636,7 @@ drm_atomic_helper_commit_planes_on_crtc(struct drm_crtc_state *old_crtc_state)
  
  	crtc_funcs = crtc->helper_private;
  	if (crtc_funcs && crtc_funcs->atomic_begin)
@@ -79929,7 +79928,7 @@ index 7fc8e7000..dce69bffb 100644
  
  	drm_for_each_plane_mask(plane, crtc->dev, plane_mask) {
  		struct drm_plane_state *old_plane_state =
-@@ -2639,7 +2653,7 @@ drm_atomic_helper_commit_planes_on_crtc(struct drm_crtc_state *old_crtc_state)
+@@ -2648,7 +2662,7 @@ drm_atomic_helper_commit_planes_on_crtc(struct drm_crtc_state *old_crtc_state)
  	}
  
  	if (crtc_funcs && crtc_funcs->atomic_flush)
@@ -79938,7 +79937,7 @@ index 7fc8e7000..dce69bffb 100644
  }
  EXPORT_SYMBOL(drm_atomic_helper_commit_planes_on_crtc);
  
-@@ -3495,76 +3509,6 @@ int drm_atomic_helper_page_flip_target(struct drm_crtc *crtc,
+@@ -3504,76 +3518,6 @@ int drm_atomic_helper_page_flip_target(struct drm_crtc *crtc,
  }
  EXPORT_SYMBOL(drm_atomic_helper_page_flip_target);
  
@@ -80176,10 +80175,10 @@ index 138ff34b3..78933e2a5 100644
  out:
  	DRM_MODESET_LOCK_ALL_END(dev, ctx, ret);
 diff --git a/drivers/gpu/drm/drm_connector.c b/drivers/gpu/drm/drm_connector.c
-index 9c3bbe2c3..4b2df9162 100644
+index c4ed4f1b3..4a874f41f 100644
 --- a/drivers/gpu/drm/drm_connector.c
 +++ b/drivers/gpu/drm/drm_connector.c
-@@ -94,6 +94,7 @@ static struct drm_conn_prop_enum_list drm_connector_enum_list[] = {
+@@ -102,6 +102,7 @@ static struct drm_conn_prop_enum_list drm_connector_enum_list[] = {
  	{ DRM_MODE_CONNECTOR_DPI, "DPI" },
  	{ DRM_MODE_CONNECTOR_WRITEBACK, "Writeback" },
  	{ DRM_MODE_CONNECTOR_SPI, "SPI" },
@@ -80187,7 +80186,7 @@ index 9c3bbe2c3..4b2df9162 100644
  };
  
  void drm_connector_ida_init(void)
-@@ -2146,6 +2147,75 @@ int drm_connector_attach_max_bpc_property(struct drm_connector *connector,
+@@ -2164,6 +2165,75 @@ int drm_connector_attach_max_bpc_property(struct drm_connector *connector,
  }
  EXPORT_SYMBOL(drm_connector_attach_max_bpc_property);
  
@@ -80264,10 +80263,10 @@ index 9c3bbe2c3..4b2df9162 100644
   * drm_connector_set_vrr_capable_property - sets the variable refresh rate
   * capable property for a connector
 diff --git a/drivers/gpu/drm/drm_edid.c b/drivers/gpu/drm/drm_edid.c
-index 4334e466b..173a95b2e 100644
+index 39eb39e78..376d93909 100644
 --- a/drivers/gpu/drm/drm_edid.c
 +++ b/drivers/gpu/drm/drm_edid.c
-@@ -5705,13 +5705,13 @@ static const u32 hdmi_colorimetry_val[] = {
+@@ -5708,13 +5708,13 @@ static const u32 hdmi_colorimetry_val[] = {
  #undef ACE
  
  /**
@@ -80284,7 +80283,7 @@ index 4334e466b..173a95b2e 100644
  				  const struct drm_connector_state *conn_state)
  {
  	u32 colorimetry_val;
-@@ -5730,7 +5730,7 @@ drm_hdmi_avi_infoframe_colorspace(struct hdmi_avi_infoframe *frame,
+@@ -5733,7 +5733,7 @@ drm_hdmi_avi_infoframe_colorspace(struct hdmi_avi_infoframe *frame,
  	frame->extended_colorimetry = (colorimetry_val >> 2) &
  					EXTENDED_COLORIMETRY_MASK;
  }
@@ -80403,10 +80402,10 @@ index f634371c7..bee5066e9 100644
  	return 0;
  }
 diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_helper.c
-index e5432dcf6..f8eb1061a 100644
+index d3f0d0485..a48c4d74d 100644
 --- a/drivers/gpu/drm/drm_probe_helper.c
 +++ b/drivers/gpu/drm/drm_probe_helper.c
-@@ -794,6 +794,84 @@ void drm_kms_helper_poll_fini(struct drm_device *dev)
+@@ -795,6 +795,84 @@ void drm_kms_helper_poll_fini(struct drm_device *dev)
  }
  EXPORT_SYMBOL(drm_kms_helper_poll_fini);
  
@@ -80491,7 +80490,7 @@ index e5432dcf6..f8eb1061a 100644
  /**
   * drm_helper_hpd_irq_event - hotplug processing
   * @dev: drm_device
-@@ -821,9 +899,7 @@ bool drm_helper_hpd_irq_event(struct drm_device *dev)
+@@ -822,9 +900,7 @@ bool drm_helper_hpd_irq_event(struct drm_device *dev)
  {
  	struct drm_connector *connector;
  	struct drm_connector_list_iter conn_iter;
@@ -80501,7 +80500,7 @@ index e5432dcf6..f8eb1061a 100644
  
  	if (!dev->mode_config.poll_enabled)
  		return false;
-@@ -831,37 +907,8 @@ bool drm_helper_hpd_irq_event(struct drm_device *dev)
+@@ -832,37 +908,8 @@ bool drm_helper_hpd_irq_event(struct drm_device *dev)
  	mutex_lock(&dev->mode_config.mutex);
  	drm_connector_list_iter_begin(dev, &conn_iter);
  	drm_for_each_connector_iter(connector, &conn_iter) {
@@ -80582,7 +80581,7 @@ index 74946690a..743e57c1b 100644
  	struct drm_simple_display_pipe *pipe;
  
 diff --git a/drivers/gpu/drm/exynos/exynos_drm_crtc.c b/drivers/gpu/drm/exynos/exynos_drm_crtc.c
-index 1c0348567..4153f302d 100644
+index de9fadccf..d19e796c2 100644
 --- a/drivers/gpu/drm/exynos/exynos_drm_crtc.c
 +++ b/drivers/gpu/drm/exynos/exynos_drm_crtc.c
 @@ -19,7 +19,7 @@
@@ -80603,7 +80602,7 @@ index 1c0348567..4153f302d 100644
  {
  	struct exynos_drm_crtc *exynos_crtc = to_exynos_crtc(crtc);
  
-@@ -49,21 +49,23 @@ static void exynos_drm_crtc_atomic_disable(struct drm_crtc *crtc,
+@@ -48,21 +48,23 @@ static void exynos_drm_crtc_atomic_disable(struct drm_crtc *crtc,
  }
  
  static int exynos_crtc_atomic_check(struct drm_crtc *crtc,
@@ -80631,7 +80630,7 @@ index 1c0348567..4153f302d 100644
  {
  	struct exynos_drm_crtc *exynos_crtc = to_exynos_crtc(crtc);
  
-@@ -72,7 +74,7 @@ static void exynos_crtc_atomic_begin(struct drm_crtc *crtc,
+@@ -71,7 +73,7 @@ static void exynos_crtc_atomic_begin(struct drm_crtc *crtc,
  }
  
  static void exynos_crtc_atomic_flush(struct drm_crtc *crtc,
@@ -83034,10 +83033,10 @@ index 406e96785..d1f8c7f3d 100644
 +	drm_connector_attach_colorspace_property(connector);
  }
 diff --git a/drivers/gpu/drm/i915/display/intel_display.c b/drivers/gpu/drm/i915/display/intel_display.c
-index 45c2556d6..32f440223 100644
+index 9a06bd8cb..242b54920 100644
 --- a/drivers/gpu/drm/i915/display/intel_display.c
 +++ b/drivers/gpu/drm/i915/display/intel_display.c
-@@ -16562,7 +16562,6 @@ intel_cursor_plane_create(struct drm_i915_private *dev_priv,
+@@ -16563,7 +16563,6 @@ intel_cursor_plane_create(struct drm_i915_private *dev_priv,
  }
  
  #define INTEL_CRTC_FUNCS \
@@ -83306,69 +83305,6 @@ index 5ec9770e4..577103518 100644
  };
  
  static const struct drm_plane_helper_funcs ingenic_drm_plane_helper_funcs = {
-diff --git a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-index dfd5ed15a..3d698cd10 100644
---- a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-+++ b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-@@ -517,7 +517,7 @@ void mtk_drm_crtc_async_update(struct drm_crtc *crtc, struct drm_plane *plane,
- }
- 
- static void mtk_drm_crtc_atomic_enable(struct drm_crtc *crtc,
--				       struct drm_crtc_state *old_state)
-+				       struct drm_atomic_state *state)
- {
- 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
- 	struct mtk_ddp_comp *comp = mtk_crtc->ddp_comp[0];
-@@ -542,7 +542,7 @@ static void mtk_drm_crtc_atomic_enable(struct drm_crtc *crtc,
- }
- 
- static void mtk_drm_crtc_atomic_disable(struct drm_crtc *crtc,
--					struct drm_crtc_state *old_state)
-+					struct drm_atomic_state *state)
- {
- 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
- 	struct mtk_ddp_comp *comp = mtk_crtc->ddp_comp[0];
-@@ -575,24 +575,24 @@ static void mtk_drm_crtc_atomic_disable(struct drm_crtc *crtc,
- }
- 
- static void mtk_drm_crtc_atomic_begin(struct drm_crtc *crtc,
--				      struct drm_crtc_state *old_crtc_state)
-+				      struct drm_atomic_state *state)
- {
--	struct mtk_crtc_state *state = to_mtk_crtc_state(crtc->state);
-+	struct mtk_crtc_state *crtc_state = to_mtk_crtc_state(crtc->state);
- 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
- 
--	if (mtk_crtc->event && state->base.event)
-+	if (mtk_crtc->event && crtc_state->base.event)
- 		DRM_ERROR("new event while there is still a pending event\n");
- 
--	if (state->base.event) {
--		state->base.event->pipe = drm_crtc_index(crtc);
-+	if (crtc_state->base.event) {
-+		crtc_state->base.event->pipe = drm_crtc_index(crtc);
- 		WARN_ON(drm_crtc_vblank_get(crtc) != 0);
--		mtk_crtc->event = state->base.event;
--		state->base.event = NULL;
-+		mtk_crtc->event = crtc_state->base.event;
-+		crtc_state->base.event = NULL;
- 	}
- }
- 
- static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
--				      struct drm_crtc_state *old_crtc_state)
-+				      struct drm_atomic_state *state)
- {
- 	struct mtk_drm_crtc *mtk_crtc = to_mtk_crtc(crtc);
- 	int i;
-@@ -614,7 +614,6 @@ static const struct drm_crtc_funcs mtk_crtc_funcs = {
- 	.reset			= mtk_drm_crtc_reset,
- 	.atomic_duplicate_state	= mtk_drm_crtc_duplicate_state,
- 	.atomic_destroy_state	= mtk_drm_crtc_destroy_state,
--	.gamma_set		= drm_atomic_helper_legacy_gamma_set,
- 	.enable_vblank		= mtk_drm_crtc_enable_vblank,
- 	.disable_vblank		= mtk_drm_crtc_disable_vblank,
- };
 diff --git a/drivers/gpu/drm/meson/meson_crtc.c b/drivers/gpu/drm/meson/meson_crtc.c
 index 2854272dc..d70616da8 100644
 --- a/drivers/gpu/drm/meson/meson_crtc.c
@@ -83428,7 +83364,7 @@ index 2854272dc..d70616da8 100644
  	struct meson_crtc *meson_crtc = to_meson_crtc(crtc);
  	struct meson_drm *priv = meson_crtc->priv;
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
-index 9bc4a1cd9..7b50d250f 100644
+index 4c64e2d4f..356174a88 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
 @@ -11,6 +11,7 @@
@@ -83457,7 +83393,7 @@ index 9bc4a1cd9..7b50d250f 100644
  {
  	struct dpu_crtc *dpu_crtc;
  	struct drm_device *dev;
-@@ -706,10 +707,12 @@ static struct drm_crtc_state *dpu_crtc_duplicate_state(struct drm_crtc *crtc)
+@@ -709,10 +710,12 @@ static struct drm_crtc_state *dpu_crtc_duplicate_state(struct drm_crtc *crtc)
  }
  
  static void dpu_crtc_disable(struct drm_crtc *crtc,
@@ -83471,7 +83407,7 @@ index 9bc4a1cd9..7b50d250f 100644
  	struct drm_encoder *encoder;
  	unsigned long flags;
  	bool release_bandwidth = false;
-@@ -770,7 +773,7 @@ static void dpu_crtc_disable(struct drm_crtc *crtc,
+@@ -773,7 +776,7 @@ static void dpu_crtc_disable(struct drm_crtc *crtc,
  }
  
  static void dpu_crtc_enable(struct drm_crtc *crtc,
@@ -83480,7 +83416,7 @@ index 9bc4a1cd9..7b50d250f 100644
  {
  	struct dpu_crtc *dpu_crtc = to_dpu_crtc(crtc);
  	struct drm_encoder *encoder;
-@@ -812,10 +815,12 @@ struct plane_state {
+@@ -815,10 +818,12 @@ struct plane_state {
  };
  
  static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
@@ -83495,7 +83431,7 @@ index 9bc4a1cd9..7b50d250f 100644
  	struct plane_state *pstates;
  
  	const struct drm_plane_state *pstate;
-@@ -834,32 +839,33 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
+@@ -837,32 +842,33 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
  	if (!pstates)
  		return -ENOMEM;
  
@@ -83536,7 +83472,7 @@ index 9bc4a1cd9..7b50d250f 100644
  		struct drm_rect dst, clip = crtc_rect;
  
  		if (IS_ERR_OR_NULL(pstate)) {
-@@ -965,7 +971,7 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
+@@ -968,7 +974,7 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
  
  	atomic_inc(&_dpu_crtc_get_kms(crtc)->bandwidth_ref);
  
@@ -83546,7 +83482,7 @@ index 9bc4a1cd9..7b50d250f 100644
  		DPU_ERROR("crtc%d failed performance check %d\n",
  				crtc->base.id, rc);
 diff --git a/drivers/gpu/drm/msm/disp/mdp4/mdp4_crtc.c b/drivers/gpu/drm/msm/disp/mdp4/mdp4_crtc.c
-index a0253297b..34e3186e2 100644
+index bf54b9e4f..3cfcd1bdc 100644
 --- a/drivers/gpu/drm/msm/disp/mdp4/mdp4_crtc.c
 +++ b/drivers/gpu/drm/msm/disp/mdp4/mdp4_crtc.c
 @@ -264,7 +264,7 @@ static void mdp4_crtc_mode_set_nofb(struct drm_crtc *crtc)
@@ -83558,7 +83494,7 @@ index a0253297b..34e3186e2 100644
  {
  	struct mdp4_crtc *mdp4_crtc = to_mdp4_crtc(crtc);
  	struct mdp4_kms *mdp4_kms = get_kms(crtc);
-@@ -284,7 +284,7 @@ static void mdp4_crtc_atomic_disable(struct drm_crtc *crtc,
+@@ -293,7 +293,7 @@ static void mdp4_crtc_atomic_disable(struct drm_crtc *crtc,
  }
  
  static void mdp4_crtc_atomic_enable(struct drm_crtc *crtc,
@@ -83567,7 +83503,7 @@ index a0253297b..34e3186e2 100644
  {
  	struct mdp4_crtc *mdp4_crtc = to_mdp4_crtc(crtc);
  	struct mdp4_kms *mdp4_kms = get_kms(crtc);
-@@ -307,7 +307,7 @@ static void mdp4_crtc_atomic_enable(struct drm_crtc *crtc,
+@@ -316,7 +316,7 @@ static void mdp4_crtc_atomic_enable(struct drm_crtc *crtc,
  }
  
  static int mdp4_crtc_atomic_check(struct drm_crtc *crtc,
@@ -83576,7 +83512,7 @@ index a0253297b..34e3186e2 100644
  {
  	struct mdp4_crtc *mdp4_crtc = to_mdp4_crtc(crtc);
  	DBG("%s: check", mdp4_crtc->name);
-@@ -316,14 +316,14 @@ static int mdp4_crtc_atomic_check(struct drm_crtc *crtc,
+@@ -325,14 +325,14 @@ static int mdp4_crtc_atomic_check(struct drm_crtc *crtc,
  }
  
  static void mdp4_crtc_atomic_begin(struct drm_crtc *crtc,
@@ -83594,7 +83530,7 @@ index a0253297b..34e3186e2 100644
  	struct mdp4_crtc *mdp4_crtc = to_mdp4_crtc(crtc);
  	struct drm_device *dev = crtc->dev;
 diff --git a/drivers/gpu/drm/msm/disp/mdp5/mdp5_crtc.c b/drivers/gpu/drm/msm/disp/mdp5/mdp5_crtc.c
-index ff4f207cb..ee30ec6ad 100644
+index 60e7371cd..52e201599 100644
 --- a/drivers/gpu/drm/msm/disp/mdp5/mdp5_crtc.c
 +++ b/drivers/gpu/drm/msm/disp/mdp5/mdp5_crtc.c
 @@ -7,6 +7,7 @@
@@ -83738,7 +83674,7 @@ index b535621f4..d2f747d36 100644
  	struct mxsfb_drm_private *mxsfb = to_mxsfb_drm_private(crtc->dev);
  	struct drm_device *drm = mxsfb->drm;
 diff --git a/drivers/gpu/drm/nouveau/dispnv50/disp.c b/drivers/gpu/drm/nouveau/dispnv50/disp.c
-index c2d34c91e..afd2736f0 100644
+index 0ac120225..f9af6b560 100644
 --- a/drivers/gpu/drm/nouveau/dispnv50/disp.c
 +++ b/drivers/gpu/drm/nouveau/dispnv50/disp.c
 @@ -32,6 +32,7 @@
@@ -83749,7 +83685,7 @@ index c2d34c91e..afd2736f0 100644
  #include <drm/drm_atomic_helper.h>
  #include <drm/drm_dp_helper.h>
  #include <drm/drm_edid.h>
-@@ -1161,8 +1162,10 @@ nv50_msto_new(struct drm_device *dev, struct nv50_head *head, int id)
+@@ -1193,8 +1194,10 @@ nv50_msto_new(struct drm_device *dev, struct nv50_head *head, int id)
  
  static struct drm_encoder *
  nv50_mstc_atomic_best_encoder(struct drm_connector *connector,
@@ -84302,7 +84238,7 @@ index 4b92c6341..3f0c11fa6 100644
  	}
  
 diff --git a/drivers/gpu/drm/panel/panel-simple.c b/drivers/gpu/drm/panel/panel-simple.c
-index 1a87cc445..f25aad3fa 100644
+index ee01b61a6..d4b32feea 100644
 --- a/drivers/gpu/drm/panel/panel-simple.c
 +++ b/drivers/gpu/drm/panel/panel-simple.c
 @@ -112,8 +112,6 @@ struct panel_simple {
@@ -84354,7 +84290,7 @@ index 1a87cc445..f25aad3fa 100644
  	ddc = of_parse_phandle(dev->of_node, "ddc-i2c-bus", 0);
  	if (ddc) {
  		panel->ddc = of_find_i2c_adapter_by_node(ddc);
-@@ -1940,6 +1932,32 @@ static const struct panel_desc friendlyarm_hd702e = {
+@@ -1942,6 +1934,32 @@ static const struct panel_desc friendlyarm_hd702e = {
  	},
  };
  
@@ -84387,7 +84323,7 @@ index 1a87cc445..f25aad3fa 100644
  static const struct drm_display_mode giantplus_gpg482739qs5_mode = {
  	.clock = 9000,
  	.hdisplay = 480,
-@@ -2094,6 +2112,38 @@ static const struct panel_desc innolux_at043tn24 = {
+@@ -2097,6 +2115,38 @@ static const struct panel_desc innolux_at043tn24 = {
  	.bus_flags = DRM_BUS_FLAG_DE_HIGH | DRM_BUS_FLAG_PIXDATA_DRIVE_POSEDGE,
  };
  
@@ -84426,7 +84362,7 @@ index 1a87cc445..f25aad3fa 100644
  static const struct drm_display_mode innolux_at070tn92_mode = {
  	.clock = 33333,
  	.hdisplay = 800,
-@@ -3191,6 +3241,31 @@ static const struct panel_desc qd43003c0_40 = {
+@@ -3196,6 +3246,31 @@ static const struct panel_desc qd43003c0_40 = {
  	.bus_format = MEDIA_BUS_FMT_RGB888_1X24,
  };
  
@@ -84458,7 +84394,7 @@ index 1a87cc445..f25aad3fa 100644
  static const struct display_timing rocktech_rk070er9427_timing = {
  	.pixelclock = { 26400000, 33300000, 46800000 },
  	.hactive = { 800, 800, 800 },
-@@ -4061,6 +4136,9 @@ static const struct of_device_id platform_of_match[] = {
+@@ -4066,6 +4141,9 @@ static const struct of_device_id platform_of_match[] = {
  	}, {
  		.compatible = "friendlyarm,hd702e",
  		.data = &friendlyarm_hd702e,
@@ -84468,7 +84404,7 @@ index 1a87cc445..f25aad3fa 100644
  	}, {
  		.compatible = "giantplus,gpg482739qs5",
  		.data = &giantplus_gpg482739qs5
-@@ -4079,6 +4157,9 @@ static const struct of_device_id platform_of_match[] = {
+@@ -4084,6 +4162,9 @@ static const struct of_device_id platform_of_match[] = {
  	}, {
  		.compatible = "innolux,at043tn24",
  		.data = &innolux_at043tn24,
@@ -84478,7 +84414,7 @@ index 1a87cc445..f25aad3fa 100644
  	}, {
  		.compatible = "innolux,at070tn92",
  		.data = &innolux_at070tn92,
-@@ -4208,6 +4289,9 @@ static const struct of_device_id platform_of_match[] = {
+@@ -4213,6 +4294,9 @@ static const struct of_device_id platform_of_match[] = {
  	}, {
  		.compatible = "qiaodian,qd43003c0-40",
  		.data = &qd43003c0_40,
@@ -84597,10 +84533,10 @@ index 065604c58..41a2f8d3e 100644
  
  /* -----------------------------------------------------------------------------
 diff --git a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
-index af98bfcde..64c7b17e3 100644
+index 682d78fab..2434643f3 100644
 --- a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
 +++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
-@@ -693,7 +693,7 @@ static void rockchip_drm_set_win_enabled(struct drm_crtc *crtc, bool enabled)
+@@ -701,7 +701,7 @@ static void rockchip_drm_set_win_enabled(struct drm_crtc *crtc, bool enabled)
  }
  
  static void vop_crtc_atomic_disable(struct drm_crtc *crtc,
@@ -84609,7 +84545,7 @@ index af98bfcde..64c7b17e3 100644
  {
  	struct vop *vop = to_vop(crtc);
  
-@@ -1247,8 +1247,10 @@ static void vop_crtc_gamma_set(struct vop *vop, struct drm_crtc *crtc,
+@@ -1255,8 +1255,10 @@ static void vop_crtc_gamma_set(struct vop *vop, struct drm_crtc *crtc,
  }
  
  static void vop_crtc_atomic_begin(struct drm_crtc *crtc,
@@ -84621,7 +84557,7 @@ index af98bfcde..64c7b17e3 100644
  	struct vop *vop = to_vop(crtc);
  
  	/*
-@@ -1261,8 +1263,10 @@ static void vop_crtc_atomic_begin(struct drm_crtc *crtc,
+@@ -1269,8 +1271,10 @@ static void vop_crtc_atomic_begin(struct drm_crtc *crtc,
  }
  
  static void vop_crtc_atomic_enable(struct drm_crtc *crtc,
@@ -84633,7 +84569,7 @@ index af98bfcde..64c7b17e3 100644
  	struct vop *vop = to_vop(crtc);
  	const struct vop_data *vop_data = vop->data;
  	struct rockchip_crtc_state *s = to_rockchip_crtc_state(crtc->state);
-@@ -1414,8 +1418,10 @@ static void vop_wait_for_irq_handler(struct vop *vop)
+@@ -1422,8 +1426,10 @@ static void vop_wait_for_irq_handler(struct vop *vop)
  }
  
  static int vop_crtc_atomic_check(struct drm_crtc *crtc,
@@ -84645,7 +84581,7 @@ index af98bfcde..64c7b17e3 100644
  	struct vop *vop = to_vop(crtc);
  	struct drm_plane *plane;
  	struct drm_plane_state *plane_state;
-@@ -1459,8 +1465,10 @@ static int vop_crtc_atomic_check(struct drm_crtc *crtc,
+@@ -1467,8 +1473,10 @@ static int vop_crtc_atomic_check(struct drm_crtc *crtc,
  }
  
  static void vop_crtc_atomic_flush(struct drm_crtc *crtc,
@@ -84657,7 +84593,7 @@ index af98bfcde..64c7b17e3 100644
  	struct drm_atomic_state *old_state = old_crtc_state->state;
  	struct drm_plane_state *old_plane_state, *new_plane_state;
  	struct vop *vop = to_vop(crtc);
-@@ -1637,7 +1645,6 @@ static const struct drm_crtc_funcs vop_crtc_funcs = {
+@@ -1649,7 +1657,6 @@ static const struct drm_crtc_funcs vop_crtc_funcs = {
  	.disable_vblank = vop_crtc_disable_vblank,
  	.set_crc_source = vop_crtc_set_crc_source,
  	.verify_crc_source = vop_crtc_verify_crc_source,
@@ -85954,7 +85890,7 @@ index 4fbbf980a..a95d88fea 100644
  	list_for_each_entry(entry, &vc4->debugfs_list, link) {
  		drm_debugfs_create_files(&entry->info, 1,
 diff --git a/drivers/gpu/drm/vc4/vc4_dpi.c b/drivers/gpu/drm/vc4/vc4_dpi.c
-index a90f2545b..0d4fb6818 100644
+index 9c8a71d74..0d4fb6818 100644
 --- a/drivers/gpu/drm/vc4/vc4_dpi.c
 +++ b/drivers/gpu/drm/vc4/vc4_dpi.c
 @@ -131,7 +131,7 @@ static void vc4_dpi_encoder_enable(struct drm_encoder *encoder)
@@ -92360,7 +92296,7 @@ index 6c0dfbbe1..0198de96c 100644
  		dev_warn(&hdmi->pdev->dev,
  			 "Invalid register ID %u\n", reg);
 diff --git a/drivers/gpu/drm/vc4/vc4_hvs.c b/drivers/gpu/drm/vc4/vc4_hvs.c
-index 95fa6fc05..fc4de2f6e 100644
+index f8f2fc3d1..61c622e6d 100644
 --- a/drivers/gpu/drm/vc4/vc4_hvs.c
 +++ b/drivers/gpu/drm/vc4/vc4_hvs.c
 @@ -95,6 +95,123 @@ static int vc4_hvs_debugfs_underrun(struct seq_file *m, void *data)
@@ -92776,7 +92712,7 @@ index 95fa6fc05..fc4de2f6e 100644
  		}
  		HVS_WRITE(SCALER_DISPBKGNDX(vc4_state->assigned_channel), dispbkgndx);
  	}
-@@ -687,6 +953,11 @@ static int vc4_hvs_bind(struct device *dev, struct device *master, void *data)
+@@ -698,6 +964,11 @@ static int vc4_hvs_bind(struct device *dev, struct device *master, void *data)
  	vc4_debugfs_add_regset32(drm, "hvs_regs", &hvs->regset);
  	vc4_debugfs_add_file(drm, "hvs_underrun", vc4_hvs_debugfs_underrun,
  			     NULL);
@@ -93140,7 +93076,7 @@ index f4aa75efd..18abc0633 100644
  
  static int vc4_perfmon_idr_del(int id, void *elem, void *data)
 diff --git a/drivers/gpu/drm/vc4/vc4_plane.c b/drivers/gpu/drm/vc4/vc4_plane.c
-index 4df222a83..766280a84 100644
+index 2e03c16c6..07c1bf57c 100644
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
 @@ -33,6 +33,7 @@ static const struct hvs_format {
@@ -93151,7 +93087,7 @@ index 4df222a83..766280a84 100644
  } hvs_formats[] = {
  	{
  		.drm = DRM_FORMAT_XRGB8888,
-@@ -128,6 +129,40 @@ static const struct hvs_format {
+@@ -130,6 +131,40 @@ static const struct hvs_format {
  		.hvs = HVS_PIXEL_FORMAT_YCBCR_YUV422_2PLANE,
  		.pixel_order = HVS_PIXEL_ORDER_XYCRCB,
  	},
@@ -93192,7 +93128,7 @@ index 4df222a83..766280a84 100644
  };
  
  static const struct hvs_format *vc4_get_hvs_format(u32 drm_format)
-@@ -353,15 +388,14 @@ static int vc4_plane_setup_clipping_and_scaling(struct drm_plane_state *state)
+@@ -355,15 +390,14 @@ static int vc4_plane_setup_clipping_and_scaling(struct drm_plane_state *state)
  	for (i = 0; i < num_planes; i++)
  		vc4_state->offsets[i] = bo->paddr + fb->offsets[i];
  
@@ -93213,7 +93149,7 @@ index 4df222a83..766280a84 100644
  
  	vc4_state->crtc_x = state->dst.x1;
  	vc4_state->crtc_y = state->dst.y1;
-@@ -528,9 +562,6 @@ static void vc4_plane_calc_load(struct drm_plane_state *state)
+@@ -530,9 +564,6 @@ static void vc4_plane_calc_load(struct drm_plane_state *state)
  	struct vc4_dev *vc4;
  
  	vc4 = to_vc4_dev(state->plane->dev);
@@ -93223,7 +93159,7 @@ index 4df222a83..766280a84 100644
  	vc4_state = to_vc4_plane_state(state);
  	crtc_state = drm_atomic_get_existing_crtc_state(state->state,
  							state->crtc);
-@@ -617,6 +648,95 @@ static int vc4_plane_allocate_lbm(struct drm_plane_state *state)
+@@ -619,6 +650,95 @@ static int vc4_plane_allocate_lbm(struct drm_plane_state *state)
  	return 0;
  }
  
@@ -93319,7 +93255,7 @@ index 4df222a83..766280a84 100644
  /* Writes out a full display list for an active plane to the plane's
   * private dlist state.
   */
-@@ -763,47 +883,90 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
+@@ -765,47 +885,90 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
  	case DRM_FORMAT_MOD_BROADCOM_SAND128:
  	case DRM_FORMAT_MOD_BROADCOM_SAND256: {
  		uint32_t param = fourcc_mod_broadcom_param(fb->modifier);
@@ -93437,7 +93373,7 @@ index 4df222a83..766280a84 100644
  		}
  
  		pitch0 = VC4_SET_FIELD(param, SCALER_TILE_HEIGHT);
-@@ -856,13 +1019,8 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
+@@ -858,13 +1021,8 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
  		/* Position Word 2: Source Image Size, Alpha */
  		vc4_state->pos2_offset = vc4_state->dlist_count;
  		vc4_dlist_write(vc4_state,
@@ -93452,7 +93388,7 @@ index 4df222a83..766280a84 100644
  				VC4_SET_FIELD(vc4_state->src_w[0],
  					      SCALER_POS2_WIDTH) |
  				VC4_SET_FIELD(vc4_state->src_h[0],
-@@ -907,14 +1065,9 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
+@@ -909,14 +1067,9 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
  		vc4_dlist_write(vc4_state,
  				VC4_SET_FIELD(state->alpha >> 4,
  					      SCALER5_CTL2_ALPHA) |
@@ -93469,7 +93405,7 @@ index 4df222a83..766280a84 100644
  			       );
  
  		/* Position Word 1: Scaled Image Dimensions. */
-@@ -956,7 +1109,8 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
+@@ -958,7 +1111,8 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
  
  	/* Pitch word 1/2 */
  	for (i = 1; i < num_planes; i++) {
@@ -93479,7 +93415,7 @@ index 4df222a83..766280a84 100644
  			vc4_dlist_write(vc4_state,
  					VC4_SET_FIELD(fb->pitches[i],
  						      SCALER_SRC_PITCH));
-@@ -967,9 +1121,20 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
+@@ -969,9 +1123,20 @@ static int vc4_plane_mode_set(struct drm_plane *plane,
  
  	/* Colorspace conversion words */
  	if (vc4_state->is_yuv) {
@@ -93503,7 +93439,7 @@ index 4df222a83..766280a84 100644
  	}
  
  	vc4_state->lbm_offset = 0;
-@@ -1142,7 +1307,6 @@ static void vc4_plane_atomic_async_update(struct drm_plane *plane,
+@@ -1144,7 +1309,6 @@ static void vc4_plane_atomic_async_update(struct drm_plane *plane,
  	plane->state->src_y = state->src_y;
  	plane->state->src_w = state->src_w;
  	plane->state->src_h = state->src_h;
@@ -93511,7 +93447,7 @@ index 4df222a83..766280a84 100644
  	plane->state->alpha = state->alpha;
  	plane->state->pixel_blend_mode = state->pixel_blend_mode;
  	plane->state->rotation = state->rotation;
-@@ -1279,11 +1443,6 @@ static const struct drm_plane_helper_funcs vc4_plane_helper_funcs = {
+@@ -1281,11 +1445,6 @@ static const struct drm_plane_helper_funcs vc4_plane_helper_funcs = {
  	.atomic_async_update = vc4_plane_atomic_async_update,
  };
  
@@ -93523,7 +93459,7 @@ index 4df222a83..766280a84 100644
  static bool vc4_format_mod_supported(struct drm_plane *plane,
  				     uint32_t format,
  				     uint64_t modifier)
-@@ -1316,6 +1475,13 @@ static bool vc4_format_mod_supported(struct drm_plane *plane,
+@@ -1318,6 +1477,13 @@ static bool vc4_format_mod_supported(struct drm_plane *plane,
  		default:
  			return false;
  		}
@@ -93537,7 +93473,7 @@ index 4df222a83..766280a84 100644
  	case DRM_FORMAT_RGBX1010102:
  	case DRM_FORMAT_BGRX1010102:
  	case DRM_FORMAT_RGBA1010102:
-@@ -1334,7 +1500,7 @@ static bool vc4_format_mod_supported(struct drm_plane *plane,
+@@ -1336,7 +1502,7 @@ static bool vc4_format_mod_supported(struct drm_plane *plane,
  static const struct drm_plane_funcs vc4_plane_funcs = {
  	.update_plane = drm_atomic_helper_update_plane,
  	.disable_plane = drm_atomic_helper_disable_plane,
@@ -93546,7 +93482,7 @@ index 4df222a83..766280a84 100644
  	.set_property = NULL,
  	.reset = vc4_plane_reset,
  	.atomic_duplicate_state = vc4_plane_duplicate_state,
-@@ -1348,8 +1514,11 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
+@@ -1350,8 +1516,11 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
  	struct drm_plane *plane = NULL;
  	struct vc4_plane *vc4_plane;
  	u32 formats[ARRAY_SIZE(hvs_formats)];
@@ -93558,7 +93494,7 @@ index 4df222a83..766280a84 100644
  	static const uint64_t modifiers[] = {
  		DRM_FORMAT_MOD_BROADCOM_VC4_T_TILED,
  		DRM_FORMAT_MOD_BROADCOM_SAND128,
-@@ -1364,13 +1533,17 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
+@@ -1366,13 +1535,17 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
  	if (!vc4_plane)
  		return ERR_PTR(-ENOMEM);
  
@@ -93579,7 +93515,7 @@ index 4df222a83..766280a84 100644
  				       modifiers, type, NULL);
  	if (ret)
  		return ERR_PTR(ret);
-@@ -1378,12 +1551,25 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
+@@ -1380,12 +1553,25 @@ struct drm_plane *vc4_plane_init(struct drm_device *dev,
  	drm_plane_helper_add(plane, &vc4_plane_helper_funcs);
  
  	drm_plane_create_alpha_property(plane);
@@ -93606,10 +93542,10 @@ index 4df222a83..766280a84 100644
  }
  
 diff --git a/drivers/gpu/drm/vc4/vc4_regs.h b/drivers/gpu/drm/vc4/vc4_regs.h
-index be2c32a51..f40dd93f2 100644
+index a324ef88c..7c4741070 100644
 --- a/drivers/gpu/drm/vc4/vc4_regs.h
 +++ b/drivers/gpu/drm/vc4/vc4_regs.h
-@@ -491,6 +491,28 @@
+@@ -497,6 +497,28 @@
  #define SCALER_DLIST_START                      0x00002000
  #define SCALER_DLIST_SIZE                       0x00004000
  
@@ -93638,7 +93574,7 @@ index be2c32a51..f40dd93f2 100644
  #define SCALER5_DLIST_START			0x00004000
  
  # define VC4_HDMI_SW_RESET_FORMAT_DETECT	BIT(1)
-@@ -516,6 +538,36 @@
+@@ -522,6 +544,36 @@
  # define VC4_HDMI_AUDIO_PACKET_CEA_MASK_MASK			VC4_MASK(7, 0)
  # define VC4_HDMI_AUDIO_PACKET_CEA_MASK_SHIFT			0
  
@@ -93675,7 +93611,7 @@ index be2c32a51..f40dd93f2 100644
  # define VC4_HDMI_RAM_PACKET_ENABLE		BIT(16)
  
  /* When set, the CTS_PERIOD counts based on MAI bus sync pulse instead
-@@ -744,8 +796,27 @@
+@@ -750,8 +802,27 @@
  # define VC4_HD_CSC_CTL_RGB2YCC			BIT(1)
  # define VC4_HD_CSC_CTL_ENABLE			BIT(0)
  
@@ -93703,7 +93639,7 @@ index be2c32a51..f40dd93f2 100644
  /* HVS display list information. */
  #define HVS_BOOTLOADER_DLIST_END                32
  
-@@ -945,7 +1016,10 @@ enum hvs_pixel_format {
+@@ -951,7 +1022,10 @@ enum hvs_pixel_format {
  #define SCALER_CSC0_COEF_CR_OFS_SHIFT		0
  #define SCALER_CSC0_ITR_R_601_5			0x00f00000
  #define SCALER_CSC0_ITR_R_709_3			0x00f00000
@@ -93714,7 +93650,7 @@ index be2c32a51..f40dd93f2 100644
  
  /* S2.8 contribution of Cb to Green */
  #define SCALER_CSC1_COEF_CB_GRN_MASK		VC4_MASK(31, 22)
-@@ -960,8 +1034,11 @@ enum hvs_pixel_format {
+@@ -966,8 +1040,11 @@ enum hvs_pixel_format {
  #define SCALER_CSC1_COEF_CR_BLU_MASK		VC4_MASK(1, 0)
  #define SCALER_CSC1_COEF_CR_BLU_SHIFT		0
  #define SCALER_CSC1_ITR_R_601_5			0xe73304a8
@@ -93728,7 +93664,7 @@ index be2c32a51..f40dd93f2 100644
  
  /* S2.8 contribution of Cb to Red */
  #define SCALER_CSC2_COEF_CB_RED_MASK		VC4_MASK(29, 20)
-@@ -972,9 +1049,12 @@ enum hvs_pixel_format {
+@@ -978,9 +1055,12 @@ enum hvs_pixel_format {
  /* S2.8 contribution of Cb to Blue */
  #define SCALER_CSC2_COEF_CB_BLU_MASK		VC4_MASK(19, 10)
  #define SCALER_CSC2_COEF_CB_BLU_SHIFT		10
@@ -94931,7 +94867,7 @@ index 5259ff282..904f62f3b 100644
  	struct drm_pending_vblank_event *event = crtc->state->event;
  
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 09c3f30f1..69c9a1ac7 100644
+index 6273ab615..66bbcb34e 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
 @@ -221,6 +221,9 @@
@@ -94944,7 +94880,7 @@ index 09c3f30f1..69c9a1ac7 100644
  #define USB_VENDOR_ID_BELKIN		0x050d
  #define USB_DEVICE_ID_FLIP_KVM		0x3201
  
-@@ -1281,6 +1284,9 @@
+@@ -1286,6 +1289,9 @@
  #define USB_VENDOR_ID_XAT	0x2505
  #define USB_DEVICE_ID_XAT_CSR	0x0220
  
@@ -94955,10 +94891,10 @@ index 09c3f30f1..69c9a1ac7 100644
  #define USB_DEVICE_ID_XIN_MO_DUAL_ARCADE	0x05e1
  #define USB_DEVICE_ID_THT_2P_ARCADE		0x75e1
 diff --git a/drivers/hid/hid-quirks.c b/drivers/hid/hid-quirks.c
-index 1efde40e5..68add81b1 100644
+index 1b3a83fa7..ba48be078 100644
 --- a/drivers/hid/hid-quirks.c
 +++ b/drivers/hid/hid-quirks.c
-@@ -41,6 +41,7 @@ static const struct hid_device_id hid_quirks[] = {
+@@ -42,6 +42,7 @@ static const struct hid_device_id hid_quirks[] = {
  	{ HID_USB_DEVICE(USB_VENDOR_ID_ATEN, USB_DEVICE_ID_ATEN_CS682), HID_QUIRK_NOGET },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_ATEN, USB_DEVICE_ID_ATEN_CS692), HID_QUIRK_NOGET },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_ATEN, USB_DEVICE_ID_ATEN_UC100KM), HID_QUIRK_NOGET },
@@ -94966,7 +94902,7 @@ index 1efde40e5..68add81b1 100644
  	{ HID_USB_DEVICE(USB_VENDOR_ID_CHICONY, USB_DEVICE_ID_CHICONY_MULTI_TOUCH), HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_CHICONY, USB_DEVICE_ID_CHICONY_PIXART_USB_OPTICAL_MOUSE), HID_QUIRK_ALWAYS_POLL },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_CHICONY, USB_DEVICE_ID_CHICONY_PIXART_USB_OPTICAL_MOUSE2), HID_QUIRK_ALWAYS_POLL },
-@@ -198,6 +199,7 @@ static const struct hid_device_id hid_quirks[] = {
+@@ -200,6 +201,7 @@ static const struct hid_device_id hid_quirks[] = {
  	{ HID_USB_DEVICE(USB_VENDOR_ID_WISEGROUP, USB_DEVICE_ID_QUAD_USB_JOYPAD), HID_QUIRK_NOGET | HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_XIN_MO, USB_DEVICE_ID_XIN_MO_DUAL_ARCADE), HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_LOGITECH, USB_DEVICE_ID_LOGITECH_GROUP_AUDIO), HID_QUIRK_NOGET },
@@ -97482,7 +97418,7 @@ index 4498d14d3..4103690a7 100644
  	mutex_unlock(&state->mutex);
  
 diff --git a/drivers/media/i2c/imx219.c b/drivers/media/i2c/imx219.c
-index 4771d0ef2..7f0fdd6fd 100644
+index b975636d9..f2664fc97 100644
 --- a/drivers/media/i2c/imx219.c
 +++ b/drivers/media/i2c/imx219.c
 @@ -55,7 +55,7 @@
@@ -97494,7 +97430,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  
  /*Frame Length Line*/
  #define IMX219_FLL_MIN			0x08a6
-@@ -118,6 +118,16 @@
+@@ -124,6 +124,16 @@
  #define IMX219_PIXEL_ARRAY_WIDTH	3280U
  #define IMX219_PIXEL_ARRAY_HEIGHT	2464U
  
@@ -97511,7 +97447,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  struct imx219_reg {
  	u16 address;
  	u8 val;
-@@ -536,7 +546,7 @@ static const struct imx219_mode supported_modes[] = {
+@@ -444,7 +454,7 @@ static const struct imx219_mode supported_modes[] = {
  
  struct imx219 {
  	struct v4l2_subdev sd;
@@ -97520,7 +97456,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  
  	struct v4l2_mbus_framefmt fmt;
  
-@@ -671,7 +681,7 @@ static void imx219_set_default_format(struct imx219 *imx219)
+@@ -579,7 +589,7 @@ static void imx219_set_default_format(struct imx219 *imx219)
  
  	fmt = &imx219->fmt;
  	fmt->code = MEDIA_BUS_FMT_SRGGB10_1X10;
@@ -97529,7 +97465,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  	fmt->ycbcr_enc = V4L2_MAP_YCBCR_ENC_DEFAULT(fmt->colorspace);
  	fmt->quantization = V4L2_MAP_QUANTIZATION_DEFAULT(true,
  							  fmt->colorspace,
-@@ -685,18 +695,26 @@ static void imx219_set_default_format(struct imx219 *imx219)
+@@ -593,18 +603,26 @@ static void imx219_set_default_format(struct imx219 *imx219)
  static int imx219_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
  {
  	struct imx219 *imx219 = to_imx219(sd);
@@ -97564,7 +97500,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  
  	/* Initialize try_crop rectangle. */
  	try_crop = v4l2_subdev_get_try_crop(sd, fh->pad, 0);
-@@ -805,10 +823,21 @@ static int imx219_enum_mbus_code(struct v4l2_subdev *sd,
+@@ -713,10 +731,21 @@ static int imx219_enum_mbus_code(struct v4l2_subdev *sd,
  {
  	struct imx219 *imx219 = to_imx219(sd);
  
@@ -97588,7 +97524,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  
  	return 0;
  }
-@@ -819,23 +848,36 @@ static int imx219_enum_frame_size(struct v4l2_subdev *sd,
+@@ -727,23 +756,36 @@ static int imx219_enum_frame_size(struct v4l2_subdev *sd,
  {
  	struct imx219 *imx219 = to_imx219(sd);
  
@@ -97633,7 +97569,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  	fmt->ycbcr_enc = V4L2_MAP_YCBCR_ENC_DEFAULT(fmt->colorspace);
  	fmt->quantization = V4L2_MAP_QUANTIZATION_DEFAULT(true,
  							  fmt->colorspace,
-@@ -843,9 +885,9 @@ static void imx219_reset_colorspace(struct v4l2_mbus_framefmt *fmt)
+@@ -751,9 +793,9 @@ static void imx219_reset_colorspace(struct v4l2_mbus_framefmt *fmt)
  	fmt->xfer_func = V4L2_MAP_XFER_FUNC_DEFAULT(fmt->colorspace);
  }
  
@@ -97646,7 +97582,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  {
  	fmt->format.width = mode->width;
  	fmt->format.height = mode->height;
-@@ -853,20 +895,38 @@ static void imx219_update_pad_format(struct imx219 *imx219,
+@@ -761,20 +803,38 @@ static void imx219_update_pad_format(struct imx219 *imx219,
  	imx219_reset_colorspace(&fmt->format);
  }
  
@@ -97689,7 +97625,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  	}
  
  	return 0;
-@@ -896,51 +956,74 @@ static int imx219_set_pad_format(struct v4l2_subdev *sd,
+@@ -804,51 +864,74 @@ static int imx219_set_pad_format(struct v4l2_subdev *sd,
  	int exposure_max, exposure_def, hblank;
  	unsigned int i;
  
@@ -97807,7 +97743,7 @@ index 4771d0ef2..7f0fdd6fd 100644
  	}
  
  	mutex_unlock(&imx219->mutex);
-@@ -1508,16 +1591,18 @@ static int imx219_probe(struct i2c_client *client)
+@@ -1459,16 +1542,18 @@ static int imx219_probe(struct i2c_client *client)
  
  	/* Initialize subdev */
  	imx219->sd.internal_ops = &imx219_internal_ops;
@@ -111577,10 +111513,10 @@ index 857ef4ace..deae75ea3 100644
  	help
  	  Choose if you would like to have SPI interface support for Sony CXD2880.
 diff --git a/drivers/media/usb/dvb-usb-v2/rtl28xxu.c b/drivers/media/usb/dvb-usb-v2/rtl28xxu.c
-index c278b9b0f..05f2297cf 100644
+index 70a2f0494..d8be979ea 100644
 --- a/drivers/media/usb/dvb-usb-v2/rtl28xxu.c
 +++ b/drivers/media/usb/dvb-usb-v2/rtl28xxu.c
-@@ -1953,6 +1953,10 @@ static const struct usb_device_id rtl28xxu_id_table[] = {
+@@ -1973,6 +1973,10 @@ static const struct usb_device_id rtl28xxu_id_table[] = {
  		&rtl28xxu_props, "Compro VideoMate U650F", NULL) },
  	{ DVB_USB_DEVICE(USB_VID_KWORLD_2, 0xd394,
  		&rtl28xxu_props, "MaxMedia HU394-T", NULL) },
@@ -111681,7 +111617,7 @@ index 6d6d30dbb..2ee902f64 100644
  	default:
  		/* Compressed formats */
 diff --git a/drivers/media/v4l2-core/v4l2-mem2mem.c b/drivers/media/v4l2-core/v4l2-mem2mem.c
-index ad14d5214..9ddbb7a1e 100644
+index 56d320b1a..74afa5d49 100644
 --- a/drivers/media/v4l2-core/v4l2-mem2mem.c
 +++ b/drivers/media/v4l2-core/v4l2-mem2mem.c
 @@ -301,9 +301,10 @@ static void __v4l2_m2m_try_queue(struct v4l2_m2m_dev *m2m_dev,
@@ -112991,7 +112927,7 @@ index 000000000..f1a7f6a3e
 +MODULE_DESCRIPTION("Device driver for BCM2835's secondary memory interface");
 +MODULE_AUTHOR("Luke Wren <luke@raspberrypi.org>");
 diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
-index 6622e3262..e27fd8e71 100644
+index 2c9f157ac..829c6d3c2 100644
 --- a/drivers/mmc/core/block.c
 +++ b/drivers/mmc/core/block.c
 @@ -165,6 +165,13 @@ static DEFINE_MUTEX(open_lock);
@@ -113008,7 +112944,7 @@ index 6622e3262..e27fd8e71 100644
  static inline int mmc_blk_part_switch(struct mmc_card *card,
  				      unsigned int part_type);
  static void mmc_blk_rw_rq_prep(struct mmc_queue_req *mqrq,
-@@ -2901,6 +2908,7 @@ static int mmc_blk_probe(struct mmc_card *card)
+@@ -2951,6 +2958,7 @@ static int mmc_blk_probe(struct mmc_card *card)
  {
  	struct mmc_blk_data *md, *part_md;
  	char cap_str[10];
@@ -113016,7 +112952,7 @@ index 6622e3262..e27fd8e71 100644
  
  	/*
  	 * Check that the card supports the command class(es) we need.
-@@ -2908,7 +2916,16 @@ static int mmc_blk_probe(struct mmc_card *card)
+@@ -2958,7 +2966,16 @@ static int mmc_blk_probe(struct mmc_card *card)
  	if (!(card->csd.cmdclass & CCC_BLOCK_READ))
  		return -ENODEV;
  
@@ -113034,7 +112970,7 @@ index 6622e3262..e27fd8e71 100644
  
  	card->complete_wq = alloc_workqueue("mmc_complete",
  					WQ_MEM_RECLAIM | WQ_HIGHPRI, 0);
-@@ -2923,9 +2940,14 @@ static int mmc_blk_probe(struct mmc_card *card)
+@@ -2973,9 +2990,14 @@ static int mmc_blk_probe(struct mmc_card *card)
  
  	string_get_size((u64)get_capacity(md->disk), 512, STRING_UNITS_2,
  			cap_str, sizeof(cap_str));
@@ -113052,10 +112988,10 @@ index 6622e3262..e27fd8e71 100644
  	if (mmc_blk_alloc_parts(card, md))
  		goto out;
 diff --git a/drivers/mmc/core/core.c b/drivers/mmc/core/core.c
-index 8f2465394..f13832ad1 100644
+index d5ca59bd1..2105d970b 100644
 --- a/drivers/mmc/core/core.c
 +++ b/drivers/mmc/core/core.c
-@@ -1885,7 +1885,8 @@ EXPORT_SYMBOL(mmc_erase);
+@@ -1890,7 +1890,8 @@ EXPORT_SYMBOL(mmc_erase);
  
  int mmc_can_erase(struct mmc_card *card)
  {
@@ -113066,10 +113002,10 @@ index 8f2465394..f13832ad1 100644
  	return 0;
  }
 diff --git a/drivers/mmc/core/quirks.h b/drivers/mmc/core/quirks.h
-index c8c0f50a2..20380a8fd 100644
+index afe8d8c5f..a5b4ac9f4 100644
 --- a/drivers/mmc/core/quirks.h
 +++ b/drivers/mmc/core/quirks.h
-@@ -105,6 +105,14 @@ static const struct mmc_fixup __maybe_unused mmc_blk_fixups[] = {
+@@ -119,6 +119,14 @@ static const struct mmc_fixup __maybe_unused mmc_blk_fixups[] = {
  	MMC_FIXUP(CID_NAME_ANY, CID_MANFID_SANDISK_SD, 0x5344, add_quirk_sd,
  		  MMC_QUIRK_BROKEN_SD_DISCARD),
  
@@ -113085,7 +113021,7 @@ index c8c0f50a2..20380a8fd 100644
  };
  
 diff --git a/drivers/mmc/host/Kconfig b/drivers/mmc/host/Kconfig
-index 82e1fbd6b..66b2a2059 100644
+index a5b2bf0e4..60bbe3eef 100644
 --- a/drivers/mmc/host/Kconfig
 +++ b/drivers/mmc/host/Kconfig
 @@ -5,6 +5,45 @@
@@ -116956,7 +116892,7 @@ index b9eb2ec61..404870e6b 100644
  	.reset = sdhci_reset,
  	.set_uhs_signaling = sdhci_set_uhs_signaling,
 diff --git a/drivers/mmc/host/sdhci.c b/drivers/mmc/host/sdhci.c
-index 133f0d376..3b6b39621 100644
+index bad01cc68..236bc90c5 100644
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
 @@ -41,7 +41,7 @@
@@ -116987,7 +116923,7 @@ index 133f0d376..3b6b39621 100644
  		sdhci_dumpregs(host);
  
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index e0a6a2e62..7ada4480c 100644
+index 8edf12077..cfa3e3d1d 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 @@ -67,6 +67,9 @@
@@ -117000,7 +116936,7 @@ index e0a6a2e62..7ada4480c 100644
  
  static inline void bcmgenet_writel(u32 value, void __iomem *offset)
  {
-@@ -2435,6 +2438,11 @@ static void reset_umac(struct bcmgenet_priv *priv)
+@@ -2445,6 +2448,11 @@ static void reset_umac(struct bcmgenet_priv *priv)
  	bcmgenet_rbuf_ctrl_set(priv, 0);
  	udelay(10);
  
@@ -117012,7 +116948,7 @@ index e0a6a2e62..7ada4480c 100644
  	/* issue soft reset and disable MAC while updating its registers */
  	bcmgenet_umac_writel(priv, CMD_SW_RESET, UMAC_CMD);
  	udelay(2);
-@@ -2604,7 +2612,7 @@ static void bcmgenet_init_tx_ring(struct bcmgenet_priv *priv,
+@@ -2614,7 +2622,7 @@ static void bcmgenet_init_tx_ring(struct bcmgenet_priv *priv,
  
  	bcmgenet_tdma_ring_writel(priv, index, 0, TDMA_PROD_INDEX);
  	bcmgenet_tdma_ring_writel(priv, index, 0, TDMA_CONS_INDEX);
@@ -117021,7 +116957,7 @@ index e0a6a2e62..7ada4480c 100644
  	/* Disable rate control for now */
  	bcmgenet_tdma_ring_writel(priv, index, flow_period_val,
  				  TDMA_FLOW_PERIOD);
-@@ -3245,7 +3253,7 @@ static void bcmgenet_get_hw_addr(struct bcmgenet_priv *priv,
+@@ -3255,7 +3263,7 @@ static void bcmgenet_get_hw_addr(struct bcmgenet_priv *priv,
  }
  
  /* Returns a reusable dma control register value */
@@ -117030,7 +116966,7 @@ index e0a6a2e62..7ada4480c 100644
  {
  	unsigned int i;
  	u32 reg;
-@@ -3270,6 +3278,14 @@ static u32 bcmgenet_dma_disable(struct bcmgenet_priv *priv)
+@@ -3280,6 +3288,14 @@ static u32 bcmgenet_dma_disable(struct bcmgenet_priv *priv)
  	udelay(10);
  	bcmgenet_umac_writel(priv, 0, UMAC_TX_FLUSH);
  
@@ -117045,7 +116981,7 @@ index e0a6a2e62..7ada4480c 100644
  	return dma_ctrl;
  }
  
-@@ -3333,8 +3349,8 @@ static int bcmgenet_open(struct net_device *dev)
+@@ -3343,8 +3359,8 @@ static int bcmgenet_open(struct net_device *dev)
  
  	bcmgenet_set_hw_addr(priv, dev->dev_addr);
  
@@ -117056,7 +116992,7 @@ index e0a6a2e62..7ada4480c 100644
  
  	/* Reinitialize TDMA and RDMA and SW housekeeping */
  	ret = bcmgenet_init_dma(priv);
-@@ -4073,9 +4089,12 @@ static int bcmgenet_probe(struct platform_device *pdev)
+@@ -4084,9 +4100,12 @@ static int bcmgenet_probe(struct platform_device *pdev)
  	netif_set_real_num_rx_queues(priv->dev, priv->hw_params->rx_queues + 1);
  
  	/* Set default coalescing parameters */
@@ -117070,7 +117006,7 @@ index e0a6a2e62..7ada4480c 100644
  
  	/* libphy will determine the link state */
  	netif_carrier_off(dev);
-@@ -4191,7 +4210,7 @@ static int bcmgenet_resume(struct device *d)
+@@ -4202,7 +4221,7 @@ static int bcmgenet_resume(struct device *d)
  			bcmgenet_hfb_create_rxnfc_filter(priv, rule);
  
  	/* Disable RX/TX DMA and flush TX queues */
@@ -117093,10 +117029,10 @@ index f6ca01da1..45ea07829 100644
  /* misc. configuration */
  #define MAX_NUM_OF_FS_RULES		16
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmmii.c b/drivers/net/ethernet/broadcom/genet/bcmmii.c
-index f9e91304d..7abd5ddeb 100644
+index 2b0538f2a..29f898bb5 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmmii.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmmii.c
-@@ -293,6 +293,8 @@ int bcmgenet_mii_probe(struct net_device *dev)
+@@ -286,6 +286,8 @@ int bcmgenet_mii_probe(struct net_device *dev)
  	/* Communicate the integrated PHY revision */
  	if (priv->internal_phy)
  		phy_flags = priv->gphy_rev;
@@ -117106,7 +117042,7 @@ index f9e91304d..7abd5ddeb 100644
  	/* Initialize link state variables that bcmgenet_mii_setup() uses */
  	priv->old_link = -1;
 diff --git a/drivers/net/phy/broadcom.c b/drivers/net/phy/broadcom.c
-index 0cde17bd7..2122c7171 100644
+index a664faa8f..5f1384889 100644
 --- a/drivers/net/phy/broadcom.c
 +++ b/drivers/net/phy/broadcom.c
 @@ -83,6 +83,11 @@ static int bcm54210e_config_init(struct phy_device *phydev)
@@ -117173,7 +117109,7 @@ index 0cde17bd7..2122c7171 100644
  	bcm_phy_write_exp(phydev, BCM_EXP_MULTICOLOR, val);
  
  	return 0;
-@@ -783,12 +793,20 @@ static struct phy_driver broadcom_drivers[] = {
+@@ -794,12 +804,20 @@ static struct phy_driver broadcom_drivers[] = {
  	.config_intr	= bcm_phy_config_intr,
  }, {
  	.phy_id		= PHY_ID_BCM54210E,
@@ -117195,7 +117131,7 @@ index 0cde17bd7..2122c7171 100644
  }, {
  	.phy_id		= PHY_ID_BCM5461,
  	.phy_id_mask	= 0xfffffff0,
-@@ -945,7 +963,8 @@ module_phy_driver(broadcom_drivers);
+@@ -958,7 +976,8 @@ module_phy_driver(broadcom_drivers);
  static struct mdio_device_id __maybe_unused broadcom_tbl[] = {
  	{ PHY_ID_BCM5411, 0xfffffff0 },
  	{ PHY_ID_BCM5421, 0xfffffff0 },
@@ -117206,7 +117142,7 @@ index 0cde17bd7..2122c7171 100644
  	{ PHY_ID_BCM54612E, 0xfffffff0 },
  	{ PHY_ID_BCM54616S, 0xfffffff0 },
 diff --git a/drivers/net/phy/microchip.c b/drivers/net/phy/microchip.c
-index a644e8e50..15e0a7383 100644
+index 375bbd60b..9e884d2bd 100644
 --- a/drivers/net/phy/microchip.c
 +++ b/drivers/net/phy/microchip.c
 @@ -217,6 +217,7 @@ static int lan88xx_probe(struct phy_device *phydev)
@@ -117251,19 +117187,19 @@ index a644e8e50..15e0a7383 100644
  	priv->chip_id = phy_read_mmd(phydev, 3, LAN88XX_MMD3_CHIP_ID);
  	priv->chip_rev = phy_read_mmd(phydev, 3, LAN88XX_MMD3_CHIP_REV);
 diff --git a/drivers/net/phy/smsc.c b/drivers/net/phy/smsc.c
-index caf7291ff..65ccc94a9 100644
+index b67de3f9e..68a086e43 100644
 --- a/drivers/net/phy/smsc.c
 +++ b/drivers/net/phy/smsc.c
-@@ -185,6 +185,8 @@ static int lan87xx_read_status(struct phy_device *phydev)
- 	int err = genphy_read_status(phydev);
+@@ -188,6 +188,8 @@ static int lan87xx_read_status(struct phy_device *phydev)
+ 		return err;
  
  	if (!phydev->link && priv->energy_enable) {
 +		int energy_detected;
-+
++		
  		/* Disable EDPD to wake up PHY */
  		int rc = phy_read(phydev, MII_LAN83C185_CTRL_STATUS);
  		if (rc < 0)
-@@ -195,12 +197,12 @@ static int lan87xx_read_status(struct phy_device *phydev)
+@@ -198,12 +200,12 @@ static int lan87xx_read_status(struct phy_device *phydev)
  		if (rc < 0)
  			return rc;
  
@@ -117278,7 +117214,7 @@ index caf7291ff..65ccc94a9 100644
  				  MII_LAN83C185_CTRL_STATUS);
  		if (rc < 0)
  			return rc;
-@@ -210,10 +212,16 @@ static int lan87xx_read_status(struct phy_device *phydev)
+@@ -213,10 +215,16 @@ static int lan87xx_read_status(struct phy_device *phydev)
  		if (rc < 0)
  			return rc;
  
@@ -117309,7 +117245,7 @@ index 99fd12be2..99381e6be 100644
  obj-$(CONFIG_USB_NET_DM9601)	+= dm9601.o
  obj-$(CONFIG_USB_NET_SR9700)	+= sr9700.o
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index 6f7b70522..54b3eb586 100644
+index 667984efe..607703748 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
 @@ -427,6 +427,20 @@ static int msg_level = -1;
@@ -117333,7 +117269,7 @@ index 6f7b70522..54b3eb586 100644
  static int lan78xx_read_reg(struct lan78xx_net *dev, u32 index, u32 *data)
  {
  	u32 *buf = kmalloc(sizeof(u32), GFP_KERNEL);
-@@ -1169,6 +1183,9 @@ static int lan78xx_link_reset(struct lan78xx_net *dev)
+@@ -1165,6 +1179,9 @@ static int lan78xx_link_reset(struct lan78xx_net *dev)
  	if (unlikely(ret < 0))
  		return -EIO;
  
@@ -117343,7 +117279,7 @@ index 6f7b70522..54b3eb586 100644
  	mutex_lock(&phydev->lock);
  	phy_read_status(phydev);
  	link = phydev->link;
-@@ -1668,6 +1685,7 @@ static const struct ethtool_ops lan78xx_ethtool_ops = {
+@@ -1664,6 +1681,7 @@ static const struct ethtool_ops lan78xx_ethtool_ops = {
  	.set_link_ksettings = lan78xx_set_link_ksettings,
  	.get_regs_len	= lan78xx_get_regs_len,
  	.get_regs	= lan78xx_get_regs,
@@ -117351,7 +117287,7 @@ index 6f7b70522..54b3eb586 100644
  };
  
  static void lan78xx_init_mac_address(struct lan78xx_net *dev)
-@@ -2168,6 +2186,22 @@ static int lan78xx_phy_init(struct lan78xx_net *dev)
+@@ -2136,6 +2154,22 @@ static int lan78xx_phy_init(struct lan78xx_net *dev)
  	mii_adv_to_linkmode_adv_t(fc, mii_adv);
  	linkmode_or(phydev->advertising, fc, phydev->advertising);
  
@@ -117374,7 +117310,7 @@ index 6f7b70522..54b3eb586 100644
  	if (phydev->mdio.dev.of_node) {
  		u32 reg;
  		int len;
-@@ -2463,6 +2497,11 @@ static int lan78xx_reset(struct lan78xx_net *dev)
+@@ -2427,6 +2461,11 @@ static int lan78xx_reset(struct lan78xx_net *dev)
  	int ret = 0;
  	unsigned long timeout;
  	u8 sig;
@@ -117386,7 +117322,7 @@ index 6f7b70522..54b3eb586 100644
  
  	ret = lan78xx_read_reg(dev, HW_CFG, &buf);
  	buf |= HW_CFG_LRST_;
-@@ -2516,6 +2555,9 @@ static int lan78xx_reset(struct lan78xx_net *dev)
+@@ -2480,6 +2519,9 @@ static int lan78xx_reset(struct lan78xx_net *dev)
  
  	ret = lan78xx_read_reg(dev, HW_CFG, &buf);
  	buf |= HW_CFG_MEF_;
@@ -117396,7 +117332,7 @@ index 6f7b70522..54b3eb586 100644
  	ret = lan78xx_write_reg(dev, HW_CFG, buf);
  
  	ret = lan78xx_read_reg(dev, USB_CFG0, &buf);
-@@ -2571,6 +2613,9 @@ static int lan78xx_reset(struct lan78xx_net *dev)
+@@ -2535,6 +2577,9 @@ static int lan78xx_reset(struct lan78xx_net *dev)
  			buf |= MAC_CR_AUTO_DUPLEX_ | MAC_CR_AUTO_SPEED_;
  		}
  	}
@@ -117406,7 +117342,7 @@ index 6f7b70522..54b3eb586 100644
  	ret = lan78xx_write_reg(dev, MAC_CR, buf);
  
  	ret = lan78xx_read_reg(dev, MAC_TX, &buf);
-@@ -2900,8 +2945,14 @@ static int lan78xx_bind(struct lan78xx_net *dev, struct usb_interface *intf)
+@@ -2864,8 +2909,14 @@ static int lan78xx_bind(struct lan78xx_net *dev, struct usb_interface *intf)
  	if (DEFAULT_RX_CSUM_ENABLE)
  		dev->net->features |= NETIF_F_RXCSUM;
  
@@ -117423,7 +117359,7 @@ index 6f7b70522..54b3eb586 100644
  
  	if (DEFAULT_VLAN_RX_OFFLOAD)
  		dev->net->features |= NETIF_F_HW_VLAN_CTAG_RX;
-@@ -3124,7 +3175,7 @@ static int rx_submit(struct lan78xx_net *dev, struct urb *urb, gfp_t flags)
+@@ -3088,7 +3139,7 @@ static int rx_submit(struct lan78xx_net *dev, struct urb *urb, gfp_t flags)
  	size_t size = dev->rx_urb_size;
  	int ret = 0;
  
@@ -117432,7 +117368,7 @@ index 6f7b70522..54b3eb586 100644
  	if (!skb) {
  		usb_free_urb(urb);
  		return -ENOMEM;
-@@ -3728,7 +3779,13 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3692,7 +3743,13 @@ static int lan78xx_probe(struct usb_interface *intf,
  	netdev->max_mtu = MAX_SINGLE_PACKET_SIZE;
  	netif_set_gso_max_size(netdev, MAX_SINGLE_PACKET_SIZE - MAX_HEADER);
  
@@ -117448,7 +117384,7 @@ index 6f7b70522..54b3eb586 100644
  	buf = kmalloc(maxp, GFP_KERNEL);
  	if (buf) {
 diff --git a/drivers/net/usb/r8152.c b/drivers/net/usb/r8152.c
-index f9a79d67d..77d9735c5 100644
+index 0d6f10c9b..190973813 100644
 --- a/drivers/net/usb/r8152.c
 +++ b/drivers/net/usb/r8152.c
 @@ -26,9 +26,10 @@
@@ -118047,7 +117983,7 @@ index f9a79d67d..77d9735c5 100644
  
  	if (test_bit(RTL8152_UNPLUG, &tp->flags))
  		return;
-@@ -2614,7 +2774,7 @@ static netdev_tx_t rtl8152_start_xmit(struct sk_buff *skb,
+@@ -2617,7 +2777,7 @@ static netdev_tx_t rtl8152_start_xmit(struct sk_buff *skb,
  
  static void r8152b_reset_packet_filter(struct r8152 *tp)
  {
@@ -118056,7 +117992,7 @@ index f9a79d67d..77d9735c5 100644
  
  	ocp_data = ocp_read_word(tp, MCU_TYPE_PLA, PLA_FMC);
  	ocp_data &= ~FMC_FCR_MCU_EN;
-@@ -2625,45 +2785,78 @@ static void r8152b_reset_packet_filter(struct r8152 *tp)
+@@ -2628,45 +2788,78 @@ static void r8152b_reset_packet_filter(struct r8152 *tp)
  
  static void rtl8152_nic_reset(struct r8152 *tp)
  {
@@ -118157,7 +118093,7 @@ index f9a79d67d..77d9735c5 100644
  }
  
  static void rxdy_gated_en(struct r8152 *tp, bool enable)
-@@ -2761,6 +2954,29 @@ static int rtl_stop_rx(struct r8152 *tp)
+@@ -2764,6 +2957,29 @@ static int rtl_stop_rx(struct r8152 *tp)
  	return 0;
  }
  
@@ -118187,7 +118123,7 @@ index f9a79d67d..77d9735c5 100644
  static inline void r8153b_rx_agg_chg_indicate(struct r8152 *tp)
  {
  	ocp_write_byte(tp, MCU_TYPE_USB, USB_UPT_RXDMA_OWN,
-@@ -2780,6 +2996,7 @@ static int rtl_enable(struct r8152 *tp)
+@@ -2783,6 +2999,7 @@ static int rtl_enable(struct r8152 *tp)
  	switch (tp->version) {
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -118195,7 +118131,7 @@ index f9a79d67d..77d9735c5 100644
  		r8153b_rx_agg_chg_indicate(tp);
  		break;
  	default:
-@@ -2817,6 +3034,7 @@ static void r8153_set_rx_early_timeout(struct r8152 *tp)
+@@ -2820,6 +3037,7 @@ static void r8153_set_rx_early_timeout(struct r8152 *tp)
  
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -118203,7 +118139,7 @@ index f9a79d67d..77d9735c5 100644
  		/* The RTL8153B uses USB_RX_EXTRA_AGGR_TMR for rx timeout
  		 * primarily. For USB_RX_EARLY_TIMEOUT, we fix it to 128ns.
  		 */
-@@ -2826,6 +3044,18 @@ static void r8153_set_rx_early_timeout(struct r8152 *tp)
+@@ -2829,6 +3047,18 @@ static void r8153_set_rx_early_timeout(struct r8152 *tp)
  			       ocp_data);
  		break;
  
@@ -118222,7 +118158,7 @@ index f9a79d67d..77d9735c5 100644
  	default:
  		break;
  	}
-@@ -2845,8 +3075,19 @@ static void r8153_set_rx_early_size(struct r8152 *tp)
+@@ -2848,8 +3078,19 @@ static void r8153_set_rx_early_size(struct r8152 *tp)
  		break;
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -118242,7 +118178,7 @@ index f9a79d67d..77d9735c5 100644
  		break;
  	default:
  		WARN_ON_ONCE(1);
-@@ -2856,6 +3097,8 @@ static void r8153_set_rx_early_size(struct r8152 *tp)
+@@ -2859,6 +3100,8 @@ static void r8153_set_rx_early_size(struct r8152 *tp)
  
  static int rtl8153_enable(struct r8152 *tp)
  {
@@ -118251,7 +118187,7 @@ index f9a79d67d..77d9735c5 100644
  	if (test_bit(RTL8152_UNPLUG, &tp->flags))
  		return -ENODEV;
  
-@@ -2864,15 +3107,20 @@ static int rtl8153_enable(struct r8152 *tp)
+@@ -2867,15 +3110,20 @@ static int rtl8153_enable(struct r8152 *tp)
  	r8153_set_rx_early_timeout(tp);
  	r8153_set_rx_early_size(tp);
  
@@ -118274,7 +118210,7 @@ index f9a79d67d..77d9735c5 100644
  	}
  
  	return rtl_enable(tp);
-@@ -2937,12 +3185,40 @@ static void rtl_rx_vlan_en(struct r8152 *tp, bool enable)
+@@ -2940,12 +3188,40 @@ static void rtl_rx_vlan_en(struct r8152 *tp, bool enable)
  {
  	u32 ocp_data;
  
@@ -118321,7 +118257,7 @@ index f9a79d67d..77d9735c5 100644
  }
  
  static int rtl8152_set_features(struct net_device *dev,
-@@ -3035,6 +3311,40 @@ static void __rtl_set_wol(struct r8152 *tp, u32 wolopts)
+@@ -3038,6 +3314,40 @@ static void __rtl_set_wol(struct r8152 *tp, u32 wolopts)
  		device_set_wakeup_enable(&tp->udev->dev, false);
  }
  
@@ -118362,7 +118298,7 @@ index f9a79d67d..77d9735c5 100644
  static void r8153_u1u2en(struct r8152 *tp, bool enable)
  {
  	u8 u1u2[8];
-@@ -3094,6 +3404,9 @@ static void r8153b_ups_flags(struct r8152 *tp)
+@@ -3097,6 +3407,9 @@ static void r8153b_ups_flags(struct r8152 *tp)
  	if (tp->ups_info.eee_cmod_lv)
  		ups_flags |= UPS_FLAGS_EEE_CMOD_LV_EN;
  
@@ -118372,7 +118308,7 @@ index f9a79d67d..77d9735c5 100644
  	if (tp->ups_info._10m_ckdiv)
  		ups_flags |= UPS_FLAGS_EN_10M_CKDIV;
  
-@@ -3144,10 +3457,104 @@ static void r8153b_ups_flags(struct r8152 *tp)
+@@ -3147,10 +3460,104 @@ static void r8153b_ups_flags(struct r8152 *tp)
  	ocp_write_dword(tp, MCU_TYPE_USB, USB_UPS_FLAGS, ups_flags);
  }
  
@@ -118478,7 +118414,7 @@ index f9a79d67d..77d9735c5 100644
  	if (enable) {
  		sram_write(tp, 0x8045, 0);	/* 10M abiq&ldvbias */
  		sram_write(tp, 0x804d, 0x1222);	/* 100M short abiq&ldvbias */
-@@ -3158,11 +3565,7 @@ static void r8153b_green_en(struct r8152 *tp, bool enable)
+@@ -3161,11 +3568,7 @@ static void r8153b_green_en(struct r8152 *tp, bool enable)
  		sram_write(tp, 0x805d, 0x2444);	/* 1000M short abiq&ldvbias */
  	}
  
@@ -118491,7 +118427,7 @@ index f9a79d67d..77d9735c5 100644
  }
  
  static u16 r8153_phy_status(struct r8152 *tp, u16 desired)
-@@ -3199,61 +3602,137 @@ static void r8153b_ups_en(struct r8152 *tp, bool enable)
+@@ -3202,61 +3605,137 @@ static void r8153b_ups_en(struct r8152 *tp, bool enable)
  		ocp_data |= UPS_EN | USP_PREWAKE | PHASE2_EN;
  		ocp_write_byte(tp, MCU_TYPE_USB, USB_POWER_CUT, ocp_data);
  
@@ -118669,7 +118605,7 @@ index f9a79d67d..77d9735c5 100644
  	ocp_write_word(tp, MCU_TYPE_USB, USB_MISC_0, ocp_data);
  }
  
-@@ -3365,7 +3844,39 @@ static void rtl8153b_runtime_enable(struct r8152 *tp, bool enable)
+@@ -3368,7 +3847,39 @@ static void rtl8153b_runtime_enable(struct r8152 *tp, bool enable)
  		r8153b_ups_en(tp, false);
  		r8153_queue_wake(tp, false);
  		rtl_runtime_suspend_enable(tp, false);
@@ -118710,7 +118646,7 @@ index f9a79d67d..77d9735c5 100644
  			r8153b_u1u2en(tp, true);
  	}
  }
-@@ -3390,14 +3901,19 @@ static void r8153_teredo_off(struct r8152 *tp)
+@@ -3393,14 +3904,19 @@ static void r8153_teredo_off(struct r8152 *tp)
  
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -118733,7 +118669,7 @@ index f9a79d67d..77d9735c5 100644
  	}
  
  	ocp_write_word(tp, MCU_TYPE_PLA, PLA_WDT6_CTRL, WDT6_SET_MODE);
-@@ -3432,6 +3948,12 @@ static void rtl_clear_bp(struct r8152 *tp, u16 type)
+@@ -3435,6 +3951,12 @@ static void rtl_clear_bp(struct r8152 *tp, u16 type)
  		break;
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -118746,7 +118682,7 @@ index f9a79d67d..77d9735c5 100644
  	default:
  		if (type == MCU_TYPE_USB) {
  			ocp_write_word(tp, MCU_TYPE_USB, USB_BP2_EN, 0);
-@@ -3464,65 +3986,238 @@ static void rtl_clear_bp(struct r8152 *tp, u16 type)
+@@ -3467,65 +3989,238 @@ static void rtl_clear_bp(struct r8152 *tp, u16 type)
  	ocp_write_word(tp, type, PLA_BP_BA, 0);
  }
  
@@ -119010,7 +118946,7 @@ index f9a79d67d..77d9735c5 100644
  static bool rtl8152_is_fw_phy_nc_ok(struct r8152 *tp, struct fw_phy_nc *phy)
  {
  	u32 length;
-@@ -3624,6 +4319,11 @@ static bool rtl8152_is_fw_mac_ok(struct r8152 *tp, struct fw_mac *mac)
+@@ -3627,6 +4322,11 @@ static bool rtl8152_is_fw_mac_ok(struct r8152 *tp, struct fw_mac *mac)
  		case RTL_VER_06:
  		case RTL_VER_08:
  		case RTL_VER_09:
@@ -119022,7 +118958,7 @@ index f9a79d67d..77d9735c5 100644
  			fw_reg = 0xf800;
  			bp_ba_addr = PLA_BP_BA;
  			bp_en_addr = PLA_BP_EN;
-@@ -3647,6 +4347,11 @@ static bool rtl8152_is_fw_mac_ok(struct r8152 *tp, struct fw_mac *mac)
+@@ -3650,6 +4350,11 @@ static bool rtl8152_is_fw_mac_ok(struct r8152 *tp, struct fw_mac *mac)
  			break;
  		case RTL_VER_08:
  		case RTL_VER_09:
@@ -119034,7 +118970,7 @@ index f9a79d67d..77d9735c5 100644
  			fw_reg = 0xe600;
  			bp_ba_addr = USB_BP_BA;
  			bp_en_addr = USB_BP2_EN;
-@@ -3774,10 +4479,7 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
+@@ -3777,10 +4482,7 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
  {
  	const struct firmware *fw = rtl_fw->fw;
  	struct fw_header *fw_hdr = (struct fw_header *)fw->data;
@@ -119046,7 +118982,7 @@ index f9a79d67d..77d9735c5 100644
  	long ret = -EFAULT;
  	int i;
  
-@@ -3806,50 +4508,56 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
+@@ -3809,50 +4511,56 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
  				goto fail;
  			goto fw_end;
  		case RTL_FW_PLA:
@@ -119114,7 +119050,7 @@ index f9a79d67d..77d9735c5 100644
  				dev_err(&tp->intf->dev,
  					"Check PHY_STOP fail\n");
  				goto fail;
-@@ -3860,53 +4568,336 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
+@@ -3863,53 +4571,336 @@ static long rtl8152_check_firmware(struct r8152 *tp, struct rtl_fw *rtl_fw)
  					"Invalid length for PHY_STOP\n");
  				goto fail;
  			}
@@ -119477,7 +119413,7 @@ index f9a79d67d..77d9735c5 100644
  	u16 mode_reg, bp_index;
  	u32 length, i, num;
  	__le16 *data;
-@@ -3958,6 +4949,12 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
+@@ -3961,6 +4952,12 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
  		return;
  	}
  
@@ -119490,7 +119426,7 @@ index f9a79d67d..77d9735c5 100644
  	rtl_clear_bp(tp, type);
  
  	/* Enable backup/restore of MACDBG. This is required after clearing PLA
-@@ -3993,7 +4990,6 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
+@@ -3996,7 +4993,6 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
  		ocp_write_word(tp, type, bp_en_addr,
  			       __le16_to_cpu(mac->bp_en_value));
  
@@ -119498,7 +119434,7 @@ index f9a79d67d..77d9735c5 100644
  	if (fw_ver_reg)
  		ocp_write_byte(tp, MCU_TYPE_USB, fw_ver_reg,
  			       mac->fw_ver_data);
-@@ -4001,14 +4997,14 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
+@@ -4004,14 +5000,14 @@ static void rtl8152_fw_mac_apply(struct r8152 *tp, struct fw_mac *mac)
  	dev_dbg(&tp->intf->dev, "successfully applied %s\n", mac->info);
  }
  
@@ -119515,7 +119451,7 @@ index f9a79d67d..77d9735c5 100644
  
  	if (IS_ERR_OR_NULL(rtl_fw->fw))
  		return;
-@@ -4030,18 +5026,40 @@ static void rtl8152_apply_firmware(struct r8152 *tp)
+@@ -4033,18 +5029,40 @@ static void rtl8152_apply_firmware(struct r8152 *tp)
  			rtl8152_fw_mac_apply(tp, (struct fw_mac *)block);
  			break;
  		case RTL_FW_PHY_START:
@@ -119559,7 +119495,7 @@ index f9a79d67d..77d9735c5 100644
  		default:
  			break;
  		}
-@@ -4188,6 +5206,22 @@ static void r8153_eee_en(struct r8152 *tp, bool enable)
+@@ -4191,6 +5209,22 @@ static void r8153_eee_en(struct r8152 *tp, bool enable)
  	tp->ups_info.eee = enable;
  }
  
@@ -119582,7 +119518,7 @@ index f9a79d67d..77d9735c5 100644
  static void rtl_eee_enable(struct r8152 *tp, bool enable)
  {
  	switch (tp->version) {
-@@ -4209,6 +5243,7 @@ static void rtl_eee_enable(struct r8152 *tp, bool enable)
+@@ -4212,6 +5246,7 @@ static void rtl_eee_enable(struct r8152 *tp, bool enable)
  	case RTL_VER_06:
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -119590,7 +119526,7 @@ index f9a79d67d..77d9735c5 100644
  		if (enable) {
  			r8153_eee_en(tp, true);
  			ocp_reg_write(tp, OCP_EEE_ADV, tp->eee_adv);
-@@ -4217,6 +5252,19 @@ static void rtl_eee_enable(struct r8152 *tp, bool enable)
+@@ -4220,6 +5255,19 @@ static void rtl_eee_enable(struct r8152 *tp, bool enable)
  			ocp_reg_write(tp, OCP_EEE_ADV, 0);
  		}
  		break;
@@ -119610,7 +119546,7 @@ index f9a79d67d..77d9735c5 100644
  	default:
  		break;
  	}
-@@ -4242,7 +5290,7 @@ static void rtl8152_disable(struct r8152 *tp)
+@@ -4245,7 +5293,7 @@ static void rtl8152_disable(struct r8152 *tp)
  
  static void r8152b_hw_phy_cfg(struct r8152 *tp)
  {
@@ -119619,7 +119555,7 @@ index f9a79d67d..77d9735c5 100644
  	rtl_eee_enable(tp, tp->eee_en);
  	r8152_aldps_en(tp, true);
  	r8152b_enable_fc(tp);
-@@ -4263,6 +5311,20 @@ static void wait_oob_link_list_ready(struct r8152 *tp)
+@@ -4266,6 +5314,20 @@ static void wait_oob_link_list_ready(struct r8152 *tp)
  	}
  }
  
@@ -119640,7 +119576,7 @@ index f9a79d67d..77d9735c5 100644
  static void r8152b_exit_oob(struct r8152 *tp)
  {
  	u32 ocp_data;
-@@ -4313,7 +5375,7 @@ static void r8152b_exit_oob(struct r8152 *tp)
+@@ -4316,7 +5378,7 @@ static void r8152b_exit_oob(struct r8152 *tp)
  	}
  
  	/* TX share fifo free credit full threshold */
@@ -119649,7 +119585,7 @@ index f9a79d67d..77d9735c5 100644
  
  	ocp_write_byte(tp, MCU_TYPE_USB, USB_TX_AGG, TX_AGG_MAX_THRESHOLD);
  	ocp_write_dword(tp, MCU_TYPE_USB, USB_RX_BUF_TH, RX_THR_HIGH);
-@@ -4490,6 +5552,36 @@ static int r8153b_post_firmware_1(struct r8152 *tp)
+@@ -4493,6 +5555,36 @@ static int r8153b_post_firmware_1(struct r8152 *tp)
  	return 0;
  }
  
@@ -119686,7 +119622,7 @@ index f9a79d67d..77d9735c5 100644
  static void r8153_aldps_en(struct r8152 *tp, bool enable)
  {
  	u16 data;
-@@ -4524,7 +5616,7 @@ static void r8153_hw_phy_cfg(struct r8152 *tp)
+@@ -4527,7 +5619,7 @@ static void r8153_hw_phy_cfg(struct r8152 *tp)
  	/* disable EEE before updating the PHY parameters */
  	rtl_eee_enable(tp, false);
  
@@ -119695,7 +119631,7 @@ index f9a79d67d..77d9735c5 100644
  
  	if (tp->version == RTL_VER_03) {
  		data = ocp_reg_read(tp, OCP_EEE_CFG);
-@@ -4592,13 +5684,37 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
+@@ -4595,13 +5687,37 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
  	u32 ocp_data;
  	u16 data;
  
@@ -119734,7 +119670,7 @@ index f9a79d67d..77d9735c5 100644
  
  	r8153b_green_en(tp, test_bit(GREEN_ETHERNET, &tp->flags));
  
-@@ -4639,7 +5755,7 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
+@@ -4642,7 +5758,7 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
  	ocp_write_word(tp, MCU_TYPE_PLA, PLA_PHY_PWR, ocp_data);
  
  	/* Advnace EEE */
@@ -119743,7 +119679,7 @@ index f9a79d67d..77d9735c5 100644
  		data = ocp_reg_read(tp, OCP_POWER_CFG);
  		data |= EEE_CLKDIV_EN;
  		ocp_reg_write(tp, OCP_POWER_CFG, data);
-@@ -4656,7 +5772,7 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
+@@ -4659,7 +5775,7 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
  		ocp_reg_write(tp, OCP_SYSCLK_CFG, clk_div_expo(5));
  		tp->ups_info._250m_ckdiv = true;
  
@@ -119752,7 +119688,7 @@ index f9a79d67d..77d9735c5 100644
  	}
  
  	if (tp->eee_en)
-@@ -4668,6 +5784,19 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
+@@ -4671,6 +5787,19 @@ static void r8153b_hw_phy_cfg(struct r8152 *tp)
  	set_bit(PHY_RESET, &tp->flags);
  }
  
@@ -119772,7 +119708,7 @@ index f9a79d67d..77d9735c5 100644
  static void r8153_first_init(struct r8152 *tp)
  {
  	u32 ocp_data;
-@@ -4700,9 +5829,7 @@ static void r8153_first_init(struct r8152 *tp)
+@@ -4703,9 +5832,7 @@ static void r8153_first_init(struct r8152 *tp)
  
  	rtl_rx_vlan_en(tp, tp->netdev->features & NETIF_F_HW_VLAN_CTAG_RX);
  
@@ -119783,7 +119719,7 @@ index f9a79d67d..77d9735c5 100644
  
  	ocp_data = ocp_read_word(tp, MCU_TYPE_PLA, PLA_TCR0);
  	ocp_data |= TCR0_AUTO_FIFO;
-@@ -4737,8 +5864,7 @@ static void r8153_enter_oob(struct r8152 *tp)
+@@ -4740,8 +5867,7 @@ static void r8153_enter_oob(struct r8152 *tp)
  
  	wait_oob_link_list_ready(tp);
  
@@ -119793,7 +119729,7 @@ index f9a79d67d..77d9735c5 100644
  
  	switch (tp->version) {
  	case RTL_VER_03:
-@@ -4752,6 +5878,7 @@ static void r8153_enter_oob(struct r8152 *tp)
+@@ -4755,6 +5881,7 @@ static void r8153_enter_oob(struct r8152 *tp)
  
  	case RTL_VER_08:
  	case RTL_VER_09:
@@ -119801,7 +119737,7 @@ index f9a79d67d..77d9735c5 100644
  		/* Clear teredo wake event. bit[15:8] is the teredo wakeup
  		 * type. Set it to zero. bits[7:0] are the W1C bits about
  		 * the events. Set them to all 1 to clear them.
-@@ -4788,27 +5915,117 @@ static void rtl8153_disable(struct r8152 *tp)
+@@ -4791,27 +5918,117 @@ static void rtl8153_disable(struct r8152 *tp)
  	r8153_aldps_en(tp, true);
  }
  
@@ -119937,7 +119873,7 @@ index f9a79d67d..77d9735c5 100644
  			bmcr = BMCR_SPEED100;
  			if (duplex == DUPLEX_FULL) {
  				bmcr |= BMCR_FULLDPLX;
-@@ -4836,58 +6053,73 @@ static int rtl8152_set_speed(struct r8152 *tp, u8 autoneg, u32 speed, u8 duplex,
+@@ -4839,58 +6056,73 @@ static int rtl8152_set_speed(struct r8152 *tp, u8 autoneg, u32 speed, u8 duplex,
  
  		tp->mii.force_media = 1;
  	} else {
@@ -120029,7 +119965,7 @@ index f9a79d67d..77d9735c5 100644
  		}
  
  		bmcr = BMCR_ANENABLE | BMCR_ANRESTART;
-@@ -5018,7 +6250,7 @@ static void rtl8153b_up(struct r8152 *tp)
+@@ -5021,7 +6253,7 @@ static void rtl8153b_up(struct r8152 *tp)
  
  	r8153_aldps_en(tp, true);
  
@@ -120038,7 +119974,7 @@ index f9a79d67d..77d9735c5 100644
  		r8153b_u1u2en(tp, true);
  }
  
-@@ -5043,239 +6275,486 @@ static void rtl8153b_down(struct r8152 *tp)
+@@ -5046,239 +6278,486 @@ static void rtl8153b_down(struct r8152 *tp)
  	r8153_aldps_en(tp, true);
  }
  
@@ -120698,7 +120634,7 @@ index f9a79d67d..77d9735c5 100644
  		rtl_drop_queued_tx(tp);
  		rtl_stop_rx(tp);
  	} else {
-@@ -5283,95 +6762,775 @@ static int rtl8152_close(struct net_device *netdev)
+@@ -5286,95 +6765,775 @@ static int rtl8152_close(struct net_device *netdev)
  
  		tp->rtl_ops.down(tp);
  
@@ -121522,7 +121458,7 @@ index f9a79d67d..77d9735c5 100644
  
  	data = r8152_mdio_read(tp, MII_BMCR);
  	if (data & BMCR_PDOWN) {
-@@ -5379,119 +7538,450 @@ static void r8153_init(struct r8152 *tp)
+@@ -5382,119 +7541,450 @@ static void r8153_init(struct r8152 *tp)
  		r8152_mdio_write(tp, MII_BMCR, data);
  	}
  
@@ -122057,7 +121993,7 @@ index f9a79d67d..77d9735c5 100644
  {
  	u32 ocp_data;
  	u16 data;
-@@ -5500,8 +7990,31 @@ static void r8153b_init(struct r8152 *tp)
+@@ -5503,8 +7993,31 @@ static void r8153b_init(struct r8152 *tp)
  	if (test_bit(RTL8152_UNPLUG, &tp->flags))
  		return;
  
@@ -122089,7 +122025,7 @@ index f9a79d67d..77d9735c5 100644
  	for (i = 0; i < 500; i++) {
  		if (ocp_read_word(tp, MCU_TYPE_PLA, PLA_BOOT_CTRL) &
  		    AUTOLOAD_DONE)
-@@ -5509,10 +8022,19 @@ static void r8153b_init(struct r8152 *tp)
+@@ -5512,10 +8025,19 @@ static void r8153b_init(struct r8152 *tp)
  
  		msleep(20);
  		if (test_bit(RTL8152_UNPLUG, &tp->flags))
@@ -122110,7 +122046,7 @@ index f9a79d67d..77d9735c5 100644
  
  	data = r8152_mdio_read(tp, MII_BMCR);
  	if (data & BMCR_PDOWN) {
-@@ -5531,39 +8053,50 @@ static void r8153b_init(struct r8152 *tp)
+@@ -5534,39 +8056,50 @@ static void r8153b_init(struct r8152 *tp)
  	ocp_write_word(tp, MCU_TYPE_USB, USB_U1U2_TIMER, 500);
  
  	r8153b_power_cut_en(tp, false);
@@ -122183,7 +122119,7 @@ index f9a79d67d..77d9735c5 100644
  
  	set_bit(GREEN_ETHERNET, &tp->flags);
  
-@@ -5577,6 +8110,39 @@ static void r8153b_init(struct r8152 *tp)
+@@ -5580,6 +8113,39 @@ static void r8153b_init(struct r8152 *tp)
  	tp->coalesce = 15000;	/* 15 us */
  }
  
@@ -122223,7 +122159,7 @@ index f9a79d67d..77d9735c5 100644
  static int rtl8152_pre_reset(struct usb_interface *intf)
  {
  	struct r8152 *tp = usb_get_intfdata(intf);
-@@ -5727,6 +8293,9 @@ static int rtl8152_runtime_suspend(struct r8152 *tp)
+@@ -5730,6 +8296,9 @@ static int rtl8152_runtime_suspend(struct r8152 *tp)
  	struct net_device *netdev = tp->netdev;
  	int ret = 0;
  
@@ -122233,7 +122169,7 @@ index f9a79d67d..77d9735c5 100644
  	set_bit(SELECTIVE_SUSPEND, &tp->flags);
  	smp_mb__after_atomic();
  
-@@ -5937,6 +8506,22 @@ int rtl8152_get_link_ksettings(struct net_device *netdev,
+@@ -5940,6 +8509,22 @@ int rtl8152_get_link_ksettings(struct net_device *netdev,
  
  	mii_ethtool_get_link_ksettings(&tp->mii, cmd);
  
@@ -122256,7 +122192,7 @@ index f9a79d67d..77d9735c5 100644
  	mutex_unlock(&tp->control);
  
  	usb_autopm_put_interface(tp->intf);
-@@ -5980,6 +8565,10 @@ static int rtl8152_set_link_ksettings(struct net_device *dev,
+@@ -5983,6 +8568,10 @@ static int rtl8152_set_link_ksettings(struct net_device *dev,
  		     cmd->link_modes.advertising))
  		advertising |= RTL_ADVERTISED_1000_FULL;
  
@@ -122267,7 +122203,7 @@ index f9a79d67d..77d9735c5 100644
  	mutex_lock(&tp->control);
  
  	ret = rtl8152_set_speed(tp, cmd->base.autoneg, cmd->base.speed,
-@@ -6126,6 +8715,11 @@ rtl_ethtool_get_eee(struct net_device *net, struct ethtool_eee *edata)
+@@ -6129,6 +8718,11 @@ rtl_ethtool_get_eee(struct net_device *net, struct ethtool_eee *edata)
  	struct r8152 *tp = netdev_priv(net);
  	int ret;
  
@@ -122279,7 +122215,7 @@ index f9a79d67d..77d9735c5 100644
  	ret = usb_autopm_get_interface(tp->intf);
  	if (ret < 0)
  		goto out;
-@@ -6148,6 +8742,11 @@ rtl_ethtool_set_eee(struct net_device *net, struct ethtool_eee *edata)
+@@ -6151,6 +8745,11 @@ rtl_ethtool_set_eee(struct net_device *net, struct ethtool_eee *edata)
  	struct r8152 *tp = netdev_priv(net);
  	int ret;
  
@@ -122291,16 +122227,16 @@ index f9a79d67d..77d9735c5 100644
  	ret = usb_autopm_get_interface(tp->intf);
  	if (ret < 0)
  		goto out;
-@@ -6428,12 +9027,21 @@ static int rtl8152_change_mtu(struct net_device *dev, int new_mtu)
+@@ -6431,12 +9030,21 @@ static int rtl8152_change_mtu(struct net_device *dev, int new_mtu)
  	dev->mtu = new_mtu;
  
  	if (netif_running(dev)) {
 -		u32 rms = new_mtu + VLAN_ETH_HLEN + ETH_FCS_LEN;
+-
+-		ocp_write_word(tp, MCU_TYPE_PLA, PLA_RMS, rms);
 +		if (tp->rtl_ops.change_mtu)
 +			tp->rtl_ops.change_mtu(tp);
  
--		ocp_write_word(tp, MCU_TYPE_PLA, PLA_RMS, rms);
--
 -		if (netif_carrier_ok(dev))
 -			r8153_set_rx_early_size(tp);
 +		if (netif_carrier_ok(dev)) {
@@ -122318,7 +122254,7 @@ index f9a79d67d..77d9735c5 100644
  	}
  
  	mutex_unlock(&tp->control);
-@@ -6522,6 +9130,7 @@ static int rtl_ops_init(struct r8152 *tp)
+@@ -6525,6 +9133,7 @@ static int rtl_ops_init(struct r8152 *tp)
  		ops->in_nway		= rtl8153_in_nway;
  		ops->hw_phy_cfg		= r8153_hw_phy_cfg;
  		ops->autosuspend_en	= rtl8153_runtime_enable;
@@ -122326,7 +122262,7 @@ index f9a79d67d..77d9735c5 100644
  		if (tp->udev->speed < USB_SPEED_SUPER)
  			tp->rx_buf_sz	= 16 * 1024;
  		else
-@@ -6543,6 +9152,68 @@ static int rtl_ops_init(struct r8152 *tp)
+@@ -6546,6 +9155,68 @@ static int rtl_ops_init(struct r8152 *tp)
  		ops->in_nway		= rtl8153_in_nway;
  		ops->hw_phy_cfg		= r8153b_hw_phy_cfg;
  		ops->autosuspend_en	= rtl8153b_runtime_enable;
@@ -122395,7 +122331,7 @@ index f9a79d67d..77d9735c5 100644
  		tp->rx_buf_sz		= 32 * 1024;
  		tp->eee_en		= true;
  		tp->eee_adv		= MDIO_EEE_1000T | MDIO_EEE_100TX;
-@@ -6550,7 +9221,7 @@ static int rtl_ops_init(struct r8152 *tp)
+@@ -6553,7 +9224,7 @@ static int rtl_ops_init(struct r8152 *tp)
  
  	default:
  		ret = -ENODEV;
@@ -122404,7 +122340,7 @@ index f9a79d67d..77d9735c5 100644
  		break;
  	}
  
-@@ -6561,11 +9232,17 @@ static int rtl_ops_init(struct r8152 *tp)
+@@ -6564,11 +9235,17 @@ static int rtl_ops_init(struct r8152 *tp)
  #define FIRMWARE_8153A_3	"rtl_nic/rtl8153a-3.fw"
  #define FIRMWARE_8153A_4	"rtl_nic/rtl8153a-4.fw"
  #define FIRMWARE_8153B_2	"rtl_nic/rtl8153b-2.fw"
@@ -122422,7 +122358,7 @@ index f9a79d67d..77d9735c5 100644
  
  static int rtl_fw_init(struct r8152 *tp)
  {
-@@ -6591,6 +9268,19 @@ static int rtl_fw_init(struct r8152 *tp)
+@@ -6594,6 +9271,19 @@ static int rtl_fw_init(struct r8152 *tp)
  		rtl_fw->pre_fw		= r8153b_pre_firmware_1;
  		rtl_fw->post_fw		= r8153b_post_firmware_1;
  		break;
@@ -122442,7 +122378,7 @@ index f9a79d67d..77d9735c5 100644
  	default:
  		break;
  	}
-@@ -6598,7 +9288,7 @@ static int rtl_fw_init(struct r8152 *tp)
+@@ -6601,7 +9291,7 @@ static int rtl_fw_init(struct r8152 *tp)
  	return 0;
  }
  
@@ -122451,7 +122387,7 @@ index f9a79d67d..77d9735c5 100644
  {
  	struct usb_device *udev = interface_to_usbdev(intf);
  	u32 ocp_data = 0;
-@@ -6646,6 +9336,27 @@ static u8 rtl_get_version(struct usb_interface *intf)
+@@ -6650,6 +9340,27 @@ static u8 rtl_get_version(struct usb_interface *intf)
  	case 0x6010:
  		version = RTL_VER_09;
  		break;
@@ -122479,7 +122415,7 @@ index f9a79d67d..77d9735c5 100644
  	default:
  		version = RTL_VER_UNKNOWN;
  		dev_info(&intf->dev, "Unknown version 0x%04x\n", ocp_data);
-@@ -6656,12 +9367,13 @@ static u8 rtl_get_version(struct usb_interface *intf)
+@@ -6660,12 +9371,13 @@ static u8 rtl_get_version(struct usb_interface *intf)
  
  	return version;
  }
@@ -122494,7 +122430,7 @@ index f9a79d67d..77d9735c5 100644
  	struct r8152 *tp;
  	struct net_device *netdev;
  	int ret;
-@@ -6669,10 +9381,8 @@ static int rtl8152_probe(struct usb_interface *intf,
+@@ -6673,10 +9385,8 @@ static int rtl8152_probe(struct usb_interface *intf,
  	if (version == RTL_VER_UNKNOWN)
  		return -ENODEV;
  
@@ -122506,7 +122442,7 @@ index f9a79d67d..77d9735c5 100644
  
  	if (intf->cur_altsetting->desc.bNumEndpoints < 3)
  		return -ENODEV;
-@@ -6713,7 +9423,7 @@ static int rtl8152_probe(struct usb_interface *intf,
+@@ -6717,7 +9427,7 @@ static int rtl8152_probe(struct usb_interface *intf,
  	mutex_init(&tp->control);
  	INIT_DELAYED_WORK(&tp->schedule, rtl_work_func_t);
  	INIT_DELAYED_WORK(&tp->hw_phy_work, rtl_hw_phy_work_func_t);
@@ -122515,7 +122451,7 @@ index f9a79d67d..77d9735c5 100644
  	tasklet_disable(&tp->tx_tl);
  
  	netdev->netdev_ops = &rtl8152_netdev_ops;
-@@ -6757,12 +9467,29 @@ static int rtl8152_probe(struct usb_interface *intf,
+@@ -6761,12 +9471,29 @@ static int rtl8152_probe(struct usb_interface *intf,
  	/* MTU range: 68 - 1500 or 9194 */
  	netdev->min_mtu = ETH_MIN_MTU;
  	switch (tp->version) {
@@ -122548,7 +122484,7 @@ index f9a79d67d..77d9735c5 100644
  		break;
  	}
  
-@@ -6778,7 +9505,13 @@ static int rtl8152_probe(struct usb_interface *intf,
+@@ -6782,7 +9509,13 @@ static int rtl8152_probe(struct usb_interface *intf,
  	tp->advertising = RTL_ADVERTISED_10_HALF | RTL_ADVERTISED_10_FULL |
  			  RTL_ADVERTISED_100_HALF | RTL_ADVERTISED_100_FULL;
  	if (tp->mii.supports_gmii) {
@@ -122563,7 +122499,7 @@ index f9a79d67d..77d9735c5 100644
  		tp->advertising |= RTL_ADVERTISED_1000_FULL;
  	}
  	tp->duplex = DUPLEX_FULL;
-@@ -6802,11 +9535,15 @@ static int rtl8152_probe(struct usb_interface *intf,
+@@ -6806,11 +9539,15 @@ static int rtl8152_probe(struct usb_interface *intf,
  	set_ethernet_addr(tp);
  
  	usb_set_intfdata(intf, tp);
@@ -122581,7 +122517,7 @@ index f9a79d67d..77d9735c5 100644
  		goto out1;
  	}
  
-@@ -6838,7 +9575,8 @@ static void rtl8152_disconnect(struct usb_interface *intf)
+@@ -6846,7 +9583,8 @@ static void rtl8152_disconnect(struct usb_interface *intf)
  		unregister_netdev(tp->netdev);
  		tasklet_kill(&tp->tx_tl);
  		cancel_delayed_work_sync(&tp->hw_phy_work);
@@ -122591,7 +122527,7 @@ index f9a79d67d..77d9735c5 100644
  		rtl8152_release_firmware(tp);
  		free_netdev(tp->netdev);
  	}
-@@ -6858,13 +9596,28 @@ static void rtl8152_disconnect(struct usb_interface *intf)
+@@ -6866,13 +9604,28 @@ static void rtl8152_disconnect(struct usb_interface *intf)
  	.idProduct = (prod), \
  	.bInterfaceClass = USB_CLASS_COMM, \
  	.bInterfaceSubClass = USB_CDC_SUBCLASS_ETHERNET, \
@@ -122789,7 +122725,7 @@ index 000000000..2c3fabd38
 +MODULE_DESCRIPTION("Realtek USB ECM device");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/net/usb/smsc95xx.c b/drivers/net/usb/smsc95xx.c
-index e1cd4c2de..0fba826e2 100644
+index 569be0170..d292fb578 100644
 --- a/drivers/net/usb/smsc95xx.c
 +++ b/drivers/net/usb/smsc95xx.c
 @@ -50,6 +50,7 @@
@@ -122819,7 +122755,7 @@ index e1cd4c2de..0fba826e2 100644
  static int __must_check __smsc95xx_read_reg(struct usbnet *dev, u32 index,
  					    u32 *data, int in_pm)
  {
-@@ -766,6 +779,53 @@ static int smsc95xx_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd)
+@@ -768,6 +781,53 @@ static int smsc95xx_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd)
  	return phy_mii_ioctl(netdev->phydev, rq, cmd);
  }
  
@@ -122873,7 +122809,7 @@ index e1cd4c2de..0fba826e2 100644
  static void smsc95xx_init_mac_address(struct usbnet *dev)
  {
  	/* maybe the boot loader passed the MAC address in devicetree */
-@@ -788,6 +848,10 @@ static void smsc95xx_init_mac_address(struct usbnet *dev)
+@@ -790,6 +850,10 @@ static void smsc95xx_init_mac_address(struct usbnet *dev)
  		}
  	}
  
@@ -122884,7 +122820,7 @@ index e1cd4c2de..0fba826e2 100644
  	/* no useful static MAC address found. generate a random one */
  	eth_hw_addr_random(dev->net);
  	netif_dbg(dev, ifup, dev->net, "MAC address set to eth_random_addr\n");
-@@ -914,13 +978,13 @@ static int smsc95xx_reset(struct usbnet *dev)
+@@ -916,13 +980,13 @@ static int smsc95xx_reset(struct usbnet *dev)
  
  	if (!turbo_mode) {
  		burst_cap = 0;
@@ -122903,7 +122839,7 @@ index e1cd4c2de..0fba826e2 100644
  	}
  
  	netif_dbg(dev, ifup, dev->net, "rx_urb_size=%ld\n",
-@@ -1853,7 +1917,8 @@ static int smsc95xx_rx_fixup(struct usbnet *dev, struct sk_buff *skb)
+@@ -1861,7 +1925,8 @@ static int smsc95xx_rx_fixup(struct usbnet *dev, struct sk_buff *skb)
  				if (dev->net->features & NETIF_F_RXCSUM)
  					smsc95xx_rx_csum_offload(skb);
  				skb_trim(skb, skb->len - 4); /* remove fcs */
@@ -122913,7 +122849,7 @@ index e1cd4c2de..0fba826e2 100644
  
  				return 1;
  			}
-@@ -1871,7 +1936,8 @@ static int smsc95xx_rx_fixup(struct usbnet *dev, struct sk_buff *skb)
+@@ -1879,7 +1944,8 @@ static int smsc95xx_rx_fixup(struct usbnet *dev, struct sk_buff *skb)
  			if (dev->net->features & NETIF_F_RXCSUM)
  				smsc95xx_rx_csum_offload(ax_skb);
  			skb_trim(ax_skb, ax_skb->len - 4); /* remove fcs */
@@ -122953,7 +122889,7 @@ index 3f5da3bb6..ba3c58caa 100644
  
  static inline
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
-index 66fdd0730..fb46e3b9a 100644
+index fd4e598e3..972685e17 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
 @@ -9,6 +9,7 @@
@@ -122964,7 +122900,7 @@ index 66fdd0730..fb46e3b9a 100644
  #include <net/cfg80211.h>
  #include <net/netlink.h>
  #include <uapi/linux/if_arp.h>
-@@ -2940,7 +2941,7 @@ brcmf_cfg80211_set_power_mgmt(struct wiphy *wiphy, struct net_device *ndev,
+@@ -2944,7 +2945,7 @@ brcmf_cfg80211_set_power_mgmt(struct wiphy *wiphy, struct net_device *ndev,
  		brcmf_dbg(INFO, "Do not enable power save for P2P clients\n");
  		pm = PM_OFF;
  	}
@@ -122973,7 +122909,7 @@ index 66fdd0730..fb46e3b9a 100644
  
  	err = brcmf_fil_cmd_int_set(ifp, BRCMF_C_SET_PM, pm);
  	if (err) {
-@@ -2950,6 +2951,7 @@ brcmf_cfg80211_set_power_mgmt(struct wiphy *wiphy, struct net_device *ndev,
+@@ -2954,6 +2955,7 @@ brcmf_cfg80211_set_power_mgmt(struct wiphy *wiphy, struct net_device *ndev,
  			bphy_err(drvr, "error (%d)\n", err);
  	}
  
@@ -122981,7 +122917,7 @@ index 66fdd0730..fb46e3b9a 100644
  	err = brcmf_fil_iovar_int_set(ifp, "pm2_sleep_ret",
  				min_t(u32, timeout, BRCMF_PS_MAX_TIMEOUT_MS));
  	if (err)
-@@ -7361,12 +7363,18 @@ static s32 brcmf_translate_country_code(struct brcmf_pub *drvr, char alpha2[2],
+@@ -7379,12 +7381,18 @@ static s32 brcmf_translate_country_code(struct brcmf_pub *drvr, char alpha2[2],
  	struct brcmfmac_pd_cc *country_codes;
  	struct brcmfmac_pd_cc_entry *cc;
  	s32 found_index;
@@ -123002,7 +122938,7 @@ index 66fdd0730..fb46e3b9a 100644
  	}
  
  	if ((alpha2[0] == ccreq->country_abbrev[0]) &&
-@@ -7390,10 +7398,14 @@ static s32 brcmf_translate_country_code(struct brcmf_pub *drvr, char alpha2[2],
+@@ -7408,10 +7416,14 @@ static s32 brcmf_translate_country_code(struct brcmf_pub *drvr, char alpha2[2],
  		brcmf_dbg(TRACE, "No country code match found\n");
  		return -EINVAL;
  	}
@@ -123020,7 +122956,7 @@ index 66fdd0730..fb46e3b9a 100644
  	ccreq->country_abbrev[0] = alpha2[0];
  	ccreq->country_abbrev[1] = alpha2[1];
  	ccreq->country_abbrev[2] = 0;
-@@ -7408,31 +7420,45 @@ static void brcmf_cfg80211_reg_notifier(struct wiphy *wiphy,
+@@ -7426,31 +7438,45 @@ static void brcmf_cfg80211_reg_notifier(struct wiphy *wiphy,
  	struct brcmf_if *ifp = brcmf_get_ifp(cfg->pub, 0);
  	struct brcmf_pub *drvr = cfg->pub;
  	struct brcmf_fil_country_le ccreq;
@@ -123079,7 +123015,7 @@ index 66fdd0730..fb46e3b9a 100644
  		return;
  
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/common.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/common.c
-index e3758bd86..9047a0813 100644
+index f29de6309..7597a06cd 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/common.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/common.c
 @@ -134,13 +134,23 @@ static int brcmf_c_process_clm_blob(struct brcmf_if *ifp)
@@ -123257,7 +123193,7 @@ index 10bf52253..5b39a3981 100644
 +}
  #endif /* CONFIG_OF */
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
-index 6a5621f17..efa610d0e 100644
+index 721d58742..9e2625007 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
 @@ -1376,7 +1376,8 @@ static int brcmf_pcie_get_memdump(struct device *dev, void *data, size_t len)
@@ -123902,7 +123838,7 @@ index 000000000..ac04301da
 +}
 +late_initcall(of_cfs_init);
 diff --git a/drivers/of/overlay.c b/drivers/of/overlay.c
-index 67b404f36..d2f1393c7 100644
+index 3ac874e2b..e4d9a3530 100644
 --- a/drivers/of/overlay.c
 +++ b/drivers/of/overlay.c
 @@ -243,6 +243,8 @@ static struct property *dup_and_fixup_symbol_prop(
@@ -123915,7 +123851,7 @@ index 67b404f36..d2f1393c7 100644
  	new_prop = kzalloc(sizeof(*new_prop), GFP_KERNEL);
  	if (!new_prop)
 diff --git a/drivers/of/platform.c b/drivers/of/platform.c
-index b557a0fcd..281856ac1 100644
+index 43748c648..815c99d96 100644
 --- a/drivers/of/platform.c
 +++ b/drivers/of/platform.c
 @@ -511,6 +511,7 @@ static const struct of_device_id reserved_mem_matches[] = {
@@ -124680,10 +124616,10 @@ index 000000000..5ae2bdaa8
 +MODULE_LICENSE("GPL");
 +
 diff --git a/drivers/pinctrl/bcm/pinctrl-bcm2835.c b/drivers/pinctrl/bcm/pinctrl-bcm2835.c
-index 39d2024dc..cd8a0d559 100644
+index e3f49d0ed..0fb3d5dbd 100644
 --- a/drivers/pinctrl/bcm/pinctrl-bcm2835.c
 +++ b/drivers/pinctrl/bcm/pinctrl-bcm2835.c
-@@ -378,7 +378,7 @@ static const struct gpio_chip bcm2835_gpio_chip = {
+@@ -374,7 +374,7 @@ static const struct gpio_chip bcm2835_gpio_chip = {
  	.get = bcm2835_gpio_get,
  	.set = bcm2835_gpio_set,
  	.set_config = gpiochip_generic_config,
@@ -124692,7 +124628,7 @@ index 39d2024dc..cd8a0d559 100644
  	.ngpio = BCM2835_NUM_GPIOS,
  	.can_sleep = false,
  	.of_gpio_ranges_fallback = bcm2835_of_gpio_ranges_fallback,
-@@ -395,7 +395,7 @@ static const struct gpio_chip bcm2711_gpio_chip = {
+@@ -391,7 +391,7 @@ static const struct gpio_chip bcm2711_gpio_chip = {
  	.get = bcm2835_gpio_get,
  	.set = bcm2835_gpio_set,
  	.set_config = gpiochip_generic_config,
@@ -124701,7 +124637,7 @@ index 39d2024dc..cd8a0d559 100644
  	.ngpio = BCM2711_NUM_GPIOS,
  	.can_sleep = false,
  	.of_gpio_ranges_fallback = bcm2835_of_gpio_ranges_fallback,
-@@ -1308,9 +1308,13 @@ static int bcm2835_pinctrl_probe(struct platform_device *pdev)
+@@ -1304,9 +1304,13 @@ static int bcm2835_pinctrl_probe(struct platform_device *pdev)
  		char *name;
  
  		girq->parents[i] = irq_of_parse_and_map(np, i);
@@ -124717,7 +124653,7 @@ index 39d2024dc..cd8a0d559 100644
  		/* Skip over the all banks interrupts */
  		pc->wake_irq[i] = irq_of_parse_and_map(np, i +
  						       BCM2835_NUM_IRQS + 1);
-@@ -1336,7 +1340,7 @@ static int bcm2835_pinctrl_probe(struct platform_device *pdev)
+@@ -1332,7 +1336,7 @@ static int bcm2835_pinctrl_probe(struct platform_device *pdev)
  	girq->default_type = IRQ_TYPE_NONE;
  	girq->handler = handle_level_irq;
  
@@ -125735,10 +125671,10 @@ index bb9d8386b..417b37084 100644
  	if (err) {
  		dev_err(&pdev->dev, "could not request IRQ: %d\n", err);
 diff --git a/drivers/spi/spi.c b/drivers/spi/spi.c
-index 857a13998..7667278a0 100644
+index d5bc995de..6428626c1 100644
 --- a/drivers/spi/spi.c
 +++ b/drivers/spi/spi.c
-@@ -3340,6 +3340,7 @@ static int __spi_validate_bits_per_word(struct spi_controller *ctlr,
+@@ -3335,6 +3335,7 @@ static int __spi_validate_bits_per_word(struct spi_controller *ctlr,
   */
  int spi_setup(struct spi_device *spi)
  {
@@ -125746,7 +125682,7 @@ index 857a13998..7667278a0 100644
  	unsigned	bad_bits, ugly_bits;
  	int		status;
  
-@@ -3357,6 +3358,14 @@ int spi_setup(struct spi_device *spi)
+@@ -3352,6 +3353,14 @@ int spi_setup(struct spi_device *spi)
  		(SPI_TX_DUAL | SPI_TX_QUAD | SPI_TX_OCTAL |
  		 SPI_RX_DUAL | SPI_RX_QUAD | SPI_RX_OCTAL)))
  		return -EINVAL;
@@ -125762,7 +125698,7 @@ index 857a13998..7667278a0 100644
  	 * that aren't supported with their current controller
  	 * SPI_CS_WORD has a fallback software implementation,
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
-index 9c5ec9943..2b1b343f3 100644
+index aee960a7d..ffde42bcd 100644
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c
 @@ -413,7 +413,6 @@ spidev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
@@ -125784,7 +125720,7 @@ index 9c5ec9943..2b1b343f3 100644
  			tmp |= spi->mode & ~SPI_MODE_MASK;
  			spi->mode = (u16)tmp;
  			retval = spi_setup(spi);
-@@ -748,7 +743,7 @@ static int spidev_probe(struct spi_device *spi)
+@@ -746,7 +741,7 @@ static int spidev_probe(struct spi_device *spi)
  	 * compatible string, it is a Linux implementation thing
  	 * rather than a description of the hardware.
  	 */
@@ -138088,7 +138024,7 @@ index 8782ebe0b..2a1d8d654 100644
  	pagelistinfo->scatterlist_mapped = 0;
  
 diff --git a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
-index 3d378da11..a936102db 100644
+index 178cf90fb..c6a47eb0f 100644
 --- a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
 +++ b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
 @@ -109,6 +109,9 @@ static struct class  *vchiq_class;
@@ -138113,7 +138049,7 @@ index 3d378da11..a936102db 100644
  static const char *const ioctl_names[] = {
  	"CONNECT",
  	"SHUTDOWN",
-@@ -2679,6 +2687,7 @@ void vchiq_platform_conn_state_changed(struct vchiq_state *state,
+@@ -2681,6 +2689,7 @@ void vchiq_platform_conn_state_changed(struct vchiq_state *state,
  static const struct of_device_id vchiq_of_match[] = {
  	{ .compatible = "brcm,bcm2835-vchiq", .data = &bcm2835_drvdata },
  	{ .compatible = "brcm,bcm2836-vchiq", .data = &bcm2836_drvdata },
@@ -138121,7 +138057,7 @@ index 3d378da11..a936102db 100644
  	{},
  };
  MODULE_DEVICE_TABLE(of, vchiq_of_match);
-@@ -2688,6 +2697,7 @@ vchiq_register_child(struct platform_device *pdev, const char *name)
+@@ -2690,6 +2699,7 @@ vchiq_register_child(struct platform_device *pdev, const char *name)
  {
  	struct platform_device_info pdevinfo;
  	struct platform_device *child;
@@ -138129,7 +138065,7 @@ index 3d378da11..a936102db 100644
  
  	memset(&pdevinfo, 0, sizeof(pdevinfo));
  
-@@ -2696,12 +2706,32 @@ vchiq_register_child(struct platform_device *pdev, const char *name)
+@@ -2698,12 +2708,32 @@ vchiq_register_child(struct platform_device *pdev, const char *name)
  	pdevinfo.id = PLATFORM_DEVID_NONE;
  	pdevinfo.dma_mask = DMA_BIT_MASK(32);
  
@@ -138162,7 +138098,7 @@ index 3d378da11..a936102db 100644
  	return child;
  }
  
-@@ -2759,8 +2789,11 @@ static int vchiq_probe(struct platform_device *pdev)
+@@ -2761,8 +2791,11 @@ static int vchiq_probe(struct platform_device *pdev)
  		VCHIQ_VERSION, VCHIQ_VERSION_MIN,
  		MAJOR(vchiq_devid), MINOR(vchiq_devid));
  
@@ -138174,7 +138110,7 @@ index 3d378da11..a936102db 100644
  
  	return 0;
  
-@@ -2773,8 +2806,11 @@ static int vchiq_probe(struct platform_device *pdev)
+@@ -2775,8 +2808,11 @@ static int vchiq_probe(struct platform_device *pdev)
  
  static int vchiq_remove(struct platform_device *pdev)
  {
@@ -138187,7 +138123,7 @@ index 3d378da11..a936102db 100644
  	device_destroy(vchiq_class, vchiq_devid);
  	cdev_del(&vchiq_cdev);
 diff --git a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.h b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.h
-index 0784c5002..f8b1c005a 100644
+index 77d8fb180..6fd7aacca 100644
 --- a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.h
 +++ b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.h
 @@ -52,6 +52,7 @@ struct vchiq_arm_state {
@@ -142244,7 +142180,7 @@ index fd95860cd..fc36e5963 100644
  	ret = serial8250_register_8250_port(&up);
  	if (ret < 0) {
 diff --git a/drivers/tty/serial/amba-pl011.c b/drivers/tty/serial/amba-pl011.c
-index 348d4b2a3..048805aed 100644
+index d4a93a94b..0a9f11fdf 100644
 --- a/drivers/tty/serial/amba-pl011.c
 +++ b/drivers/tty/serial/amba-pl011.c
 @@ -41,6 +41,7 @@
@@ -142255,7 +142191,7 @@ index 348d4b2a3..048805aed 100644
  
  #include "amba-pl011.h"
  
-@@ -265,6 +266,7 @@ struct uart_amba_port {
+@@ -267,6 +268,7 @@ struct uart_amba_port {
  	unsigned int		old_cr;		/* state during shutdown */
  	unsigned int		fixed_baud;	/* vendor-set fixed baud rate */
  	char			type[12];
@@ -142263,7 +142199,7 @@ index 348d4b2a3..048805aed 100644
  #ifdef CONFIG_DMA_ENGINE
  	/* DMA stuff */
  	bool			using_tx_dma;
-@@ -811,6 +813,7 @@ __acquires(&uap->port.lock)
+@@ -806,6 +808,7 @@ __acquires(&uap->port.lock)
  	if (!uap->using_tx_dma)
  		return;
  
@@ -142271,7 +142207,7 @@ index 348d4b2a3..048805aed 100644
  	dmaengine_terminate_async(uap->dmatx.chan);
  
  	if (uap->dmatx.queued) {
-@@ -937,6 +940,7 @@ static void pl011_dma_rx_chars(struct uart_amba_port *uap,
+@@ -932,6 +935,7 @@ static void pl011_dma_rx_chars(struct uart_amba_port *uap,
  		fifotaken = pl011_fifo_to_tty(uap);
  	}
  
@@ -142279,7 +142215,7 @@ index 348d4b2a3..048805aed 100644
  	spin_unlock(&uap->port.lock);
  	dev_vdbg(uap->port.dev,
  		 "Took %d chars from DMA buffer and %d chars from the FIFO\n",
-@@ -1317,6 +1321,32 @@ static void pl011_start_tx(struct uart_port *port)
+@@ -1313,6 +1317,32 @@ static void pl011_start_tx(struct uart_port *port)
  		pl011_start_tx_pio(uap);
  }
  
@@ -142312,7 +142248,7 @@ index 348d4b2a3..048805aed 100644
  static void pl011_stop_rx(struct uart_port *port)
  {
  	struct uart_amba_port *uap =
-@@ -1353,6 +1383,7 @@ __acquires(&uap->port.lock)
+@@ -1349,6 +1379,7 @@ __acquires(&uap->port.lock)
  {
  	pl011_fifo_to_tty(uap);
  
@@ -142320,7 +142256,7 @@ index 348d4b2a3..048805aed 100644
  	spin_unlock(&uap->port.lock);
  	tty_flip_buffer_push(&uap->port.state->port);
  	/*
-@@ -1389,6 +1420,7 @@ static bool pl011_tx_char(struct uart_amba_port *uap, unsigned char c,
+@@ -1385,6 +1416,7 @@ static bool pl011_tx_char(struct uart_amba_port *uap, unsigned char c,
  		return false; /* unable to transmit character */
  
  	pl011_write(c, uap, REG_DR);
@@ -142328,7 +142264,7 @@ index 348d4b2a3..048805aed 100644
  	uap->port.icount.tx++;
  
  	return true;
-@@ -1419,6 +1451,10 @@ static bool pl011_tx_chars(struct uart_amba_port *uap, bool from_irq)
+@@ -1415,6 +1447,10 @@ static bool pl011_tx_chars(struct uart_amba_port *uap, bool from_irq)
  		if (likely(from_irq) && count-- == 0)
  			break;
  
@@ -142339,7 +142275,7 @@ index 348d4b2a3..048805aed 100644
  		if (!pl011_tx_char(uap, xmit->buf[xmit->tail], from_irq))
  			break;
  
-@@ -1477,6 +1513,67 @@ static void check_apply_cts_event_workaround(struct uart_amba_port *uap)
+@@ -1473,6 +1509,67 @@ static void check_apply_cts_event_workaround(struct uart_amba_port *uap)
  	pl011_read(uap, REG_ICR);
  }
  
@@ -142407,7 +142343,7 @@ index 348d4b2a3..048805aed 100644
  static irqreturn_t pl011_int(int irq, void *dev_id)
  {
  	struct uart_amba_port *uap = dev_id;
-@@ -1485,6 +1582,7 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
+@@ -1481,6 +1578,7 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
  	int handled = 0;
  
  	spin_lock_irqsave(&uap->port.lock, flags);
@@ -142415,7 +142351,7 @@ index 348d4b2a3..048805aed 100644
  	status = pl011_read(uap, REG_RIS) & uap->im;
  	if (status) {
  		do {
-@@ -1504,7 +1602,7 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
+@@ -1500,7 +1598,7 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
  				      UART011_CTSMIS|UART011_RIMIS))
  				pl011_modem_status(uap);
  			if (status & UART011_TXIS)
@@ -142424,7 +142360,7 @@ index 348d4b2a3..048805aed 100644
  
  			if (pass_counter-- == 0)
  				break;
-@@ -1514,6 +1612,11 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
+@@ -1510,6 +1608,11 @@ static irqreturn_t pl011_int(int irq, void *dev_id)
  		handled = 1;
  	}
  
@@ -142436,7 +142372,7 @@ index 348d4b2a3..048805aed 100644
  	spin_unlock_irqrestore(&uap->port.lock, flags);
  
  	return IRQ_RETVAL(handled);
-@@ -1654,6 +1757,23 @@ static void pl011_put_poll_char(struct uart_port *port,
+@@ -1650,6 +1753,23 @@ static void pl011_put_poll_char(struct uart_port *port,
  
  #endif /* CONFIG_CONSOLE_POLL */
  
@@ -142460,7 +142396,7 @@ index 348d4b2a3..048805aed 100644
  static int pl011_hwinit(struct uart_port *port)
  {
  	struct uart_amba_port *uap =
-@@ -1670,7 +1790,7 @@ static int pl011_hwinit(struct uart_port *port)
+@@ -1666,7 +1786,7 @@ static int pl011_hwinit(struct uart_port *port)
  	if (retval)
  		return retval;
  
@@ -142469,7 +142405,7 @@ index 348d4b2a3..048805aed 100644
  
  	/* Clear pending error and receive interrupts */
  	pl011_write(UART011_OEIS | UART011_BEIS | UART011_PEIS |
-@@ -1691,6 +1811,8 @@ static int pl011_hwinit(struct uart_port *port)
+@@ -1687,6 +1807,8 @@ static int pl011_hwinit(struct uart_port *port)
  		if (plat->init)
  			plat->init();
  	}
@@ -142478,7 +142414,7 @@ index 348d4b2a3..048805aed 100644
  	return 0;
  }
  
-@@ -2145,8 +2267,8 @@ static const struct uart_ops amba_pl011_pops = {
+@@ -2141,8 +2263,8 @@ static const struct uart_ops amba_pl011_pops = {
  	.stop_tx	= pl011_stop_tx,
  	.start_tx	= pl011_start_tx,
  	.stop_rx	= pl011_stop_rx,
@@ -142489,7 +142425,7 @@ index 348d4b2a3..048805aed 100644
  	.enable_ms	= pl011_enable_ms,
  	.break_ctl	= pl011_break_ctl,
  	.startup	= pl011_startup,
-@@ -2323,7 +2445,7 @@ static int pl011_console_setup(struct console *co, char *options)
+@@ -2319,7 +2441,7 @@ static int pl011_console_setup(struct console *co, char *options)
  			plat->init();
  	}
  
@@ -142498,7 +142434,7 @@ index 348d4b2a3..048805aed 100644
  
  	if (uap->vendor->fixed_options) {
  		baud = uap->fixed_baud;
-@@ -2540,6 +2662,7 @@ static struct uart_driver amba_reg = {
+@@ -2536,6 +2658,7 @@ static struct uart_driver amba_reg = {
  	.cons			= AMBA_CONSOLE,
  };
  
@@ -142506,7 +142442,7 @@ index 348d4b2a3..048805aed 100644
  static int pl011_probe_dt_alias(int index, struct device *dev)
  {
  	struct device_node *np;
-@@ -2571,6 +2694,7 @@ static int pl011_probe_dt_alias(int index, struct device *dev)
+@@ -2567,6 +2690,7 @@ static int pl011_probe_dt_alias(int index, struct device *dev)
  
  	return ret;
  }
@@ -142514,7 +142450,7 @@ index 348d4b2a3..048805aed 100644
  
  /* unregisters the driver also if no more ports are left */
  static void pl011_unregister_port(struct uart_amba_port *uap)
-@@ -2609,7 +2733,12 @@ static int pl011_setup_port(struct device *dev, struct uart_amba_port *uap,
+@@ -2605,7 +2729,12 @@ static int pl011_setup_port(struct device *dev, struct uart_amba_port *uap,
  	if (IS_ERR(base))
  		return PTR_ERR(base);
  
@@ -142527,7 +142463,7 @@ index 348d4b2a3..048805aed 100644
  
  	uap->old_cr = 0;
  	uap->port.dev = dev;
-@@ -2671,13 +2800,27 @@ static int pl011_probe(struct amba_device *dev, const struct amba_id *id)
+@@ -2667,13 +2796,27 @@ static int pl011_probe(struct amba_device *dev, const struct amba_id *id)
  	if (IS_ERR(uap->clk))
  		return PTR_ERR(uap->clk);
  
@@ -142557,7 +142493,7 @@ index 348d4b2a3..048805aed 100644
  
  	ret = pl011_setup_port(&dev->dev, uap, &dev->res, portnr);
 diff --git a/drivers/tty/serial/sc16is7xx.c b/drivers/tty/serial/sc16is7xx.c
-index 04b4ed5d0..5fcac9eba 100644
+index fd9be81bc..1f4393f71 100644
 --- a/drivers/tty/serial/sc16is7xx.c
 +++ b/drivers/tty/serial/sc16is7xx.c
 @@ -523,8 +523,9 @@ static int sc16is7xx_set_baud(struct uart_port *port, int baud)
@@ -142572,8 +142508,8 @@ index 04b4ed5d0..5fcac9eba 100644
  	regcache_cache_bypass(s->regmap, false);
  
  	/* Put LCR back to the normal mode */
-@@ -696,6 +697,8 @@ static bool sc16is7xx_port_irq(struct sc16is7xx_port *s, int portno)
- 			rxlen = sc16is7xx_port_read(port, SC16IS7XX_RXLVL_REG);
+@@ -708,6 +709,8 @@ static bool sc16is7xx_port_irq(struct sc16is7xx_port *s, int portno)
+ 
  			if (rxlen)
  				sc16is7xx_handle_rx(port, rxlen, iir);
 +			else
@@ -142581,7 +142517,7 @@ index 04b4ed5d0..5fcac9eba 100644
  			break;
  		case SC16IS7XX_IIR_THRI_SRC:
  			sc16is7xx_handle_tx(port);
-@@ -840,7 +843,7 @@ static unsigned int sc16is7xx_get_mctrl(struct uart_port *port)
+@@ -852,7 +855,7 @@ static unsigned int sc16is7xx_get_mctrl(struct uart_port *port)
  	/* DCD and DSR are not wired and CTS/RTS is handled automatically
  	 * so just indicate DSR and CAR asserted
  	 */
@@ -142590,7 +142526,7 @@ index 04b4ed5d0..5fcac9eba 100644
  }
  
  static void sc16is7xx_set_mctrl(struct uart_port *port, unsigned int mctrl)
-@@ -927,14 +930,19 @@ static void sc16is7xx_set_termios(struct uart_port *port,
+@@ -939,14 +942,19 @@ static void sc16is7xx_set_termios(struct uart_port *port,
  	regcache_cache_bypass(s->regmap, true);
  	sc16is7xx_port_write(port, SC16IS7XX_XON1_REG, termios->c_cc[VSTART]);
  	sc16is7xx_port_write(port, SC16IS7XX_XOFF1_REG, termios->c_cc[VSTOP]);
@@ -142636,10 +142572,10 @@ index 26f9fb9f6..fe8c7a85e 100644
  	return i;
  }
 diff --git a/drivers/usb/core/hcd.c b/drivers/usb/core/hcd.c
-index ac347f9d5..ea7c074c9 100644
+index 0a77717d6..3be1cc9d8 100644
 --- a/drivers/usb/core/hcd.c
 +++ b/drivers/usb/core/hcd.c
-@@ -1969,6 +1969,16 @@ int usb_hcd_alloc_bandwidth(struct usb_device *udev,
+@@ -1973,6 +1973,16 @@ int usb_hcd_alloc_bandwidth(struct usb_device *udev,
  	return ret;
  }
  
@@ -142657,10 +142593,10 @@ index ac347f9d5..ea7c074c9 100644
   * endpoint state is gone from hardware.  usb_hcd_flush_endpoint() must
   * have been called previously.  Use for set_configuration, set_interface,
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index f2a3c0b5b..2cb336e51 100644
+index 331f41c6c..69c00a4f0 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -5506,7 +5506,7 @@ static void port_event(struct usb_hub *hub, int port1)
+@@ -5663,7 +5663,7 @@ static void port_event(struct usb_hub *hub, int port1)
  		port_dev->over_current_count++;
  		port_over_current_notify(port_dev);
  
@@ -142670,10 +142606,10 @@ index f2a3c0b5b..2cb336e51 100644
  		usb_clear_port_feature(hdev, port1,
  				USB_PORT_FEAT_C_OVER_CURRENT);
 diff --git a/drivers/usb/core/message.c b/drivers/usb/core/message.c
-index dba2baca4..62611141f 100644
+index d64aaff22..083b94af2 100644
 --- a/drivers/usb/core/message.c
 +++ b/drivers/usb/core/message.c
-@@ -1265,6 +1265,21 @@ static void remove_intf_ep_devs(struct usb_interface *intf)
+@@ -1260,6 +1260,21 @@ static void remove_intf_ep_devs(struct usb_interface *intf)
  	intf->ep_devs_created = 0;
  }
  
@@ -142695,7 +142631,7 @@ index dba2baca4..62611141f 100644
  /**
   * usb_disable_endpoint -- Disable an endpoint by address
   * @dev: the device whose endpoint is being disabled
-@@ -2135,6 +2150,85 @@ int usb_set_configuration(struct usb_device *dev, int configuration)
+@@ -2130,6 +2145,85 @@ int usb_set_configuration(struct usb_device *dev, int configuration)
  	if (cp->string == NULL &&
  			!(dev->quirks & USB_QUIRK_CONFIG_INTF_STRINGS))
  		cp->string = usb_cache_string(dev, cp->desc.iConfiguration);
@@ -202711,7 +202647,7 @@ index 000000000..cdc996317
 +test_main();
 +0;
 diff --git a/drivers/usb/host/xhci-mem.c b/drivers/usb/host/xhci-mem.c
-index d1a42300a..3ec4f7e1f 100644
+index 006e1b15f..906c1357e 100644
 --- a/drivers/usb/host/xhci-mem.c
 +++ b/drivers/usb/host/xhci-mem.c
 @@ -98,6 +98,7 @@ static void xhci_free_segments_for_ring(struct xhci_hcd *xhci,
@@ -202852,7 +202788,7 @@ index d1a42300a..3ec4f7e1f 100644
  	if (ret)
  		return -ENOMEM;
  
-@@ -1834,7 +1849,7 @@ int xhci_alloc_erst(struct xhci_hcd *xhci,
+@@ -1838,7 +1853,7 @@ int xhci_alloc_erst(struct xhci_hcd *xhci,
  	for (val = 0; val < evt_ring->num_segs; val++) {
  		entry = &erst->entries[val];
  		entry->seg_addr = cpu_to_le64(seg->dma);
@@ -202861,7 +202797,7 @@ index d1a42300a..3ec4f7e1f 100644
  		entry->rsvd = 0;
  		seg = seg->next;
  	}
-@@ -2534,9 +2549,11 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
+@@ -2562,9 +2577,11 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
  	 * Event ring setup: Allocate a normal ring, but also setup
  	 * the event ring segment table (ERST).  Section 4.9.3.
  	 */
@@ -202875,7 +202811,7 @@ index d1a42300a..3ec4f7e1f 100644
  	if (!xhci->event_ring)
  		goto fail;
  	if (xhci_check_trb_in_td_math(xhci) < 0)
-@@ -2549,7 +2566,7 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
+@@ -2577,7 +2594,7 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
  	/* set ERST count with the number of entries in the segment table */
  	val = readl(&xhci->ir_set->erst_size);
  	val &= ERST_SIZE_MASK;
@@ -202885,10 +202821,10 @@ index d1a42300a..3ec4f7e1f 100644
  			"// Write ERST size = %i to ir_set 0 (some bits preserved)",
  			val);
 diff --git a/drivers/usb/host/xhci-pci.c b/drivers/usb/host/xhci-pci.c
-index 9168b492c..280578f4f 100644
+index 53f832787..0e64cbefd 100644
 --- a/drivers/usb/host/xhci-pci.c
 +++ b/drivers/usb/host/xhci-pci.c
-@@ -288,6 +288,8 @@ static void xhci_pci_quirks(struct device *dev, struct xhci_hcd *xhci)
+@@ -291,6 +291,8 @@ static void xhci_pci_quirks(struct device *dev, struct xhci_hcd *xhci)
  	if (pdev->vendor == PCI_VENDOR_ID_VIA && pdev->device == 0x3483) {
  		xhci->quirks |= XHCI_LPM_SUPPORT;
  		xhci->quirks |= XHCI_EP_CTX_BROKEN_DCS;
@@ -202898,7 +202834,7 @@ index 9168b492c..280578f4f 100644
  
  	if (pdev->vendor == PCI_VENDOR_ID_ASMEDIA &&
 diff --git a/drivers/usb/host/xhci-ring.c b/drivers/usb/host/xhci-ring.c
-index fa3a7ac15..b01cc54ae 100644
+index 4fa387e44..39bd80ecb 100644
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
 @@ -87,15 +87,16 @@ static bool trb_is_link(union xhci_trb *trb)
@@ -202961,7 +202897,7 @@ index fa3a7ac15..b01cc54ae 100644
  	state->new_deq_seg = new_seg;
  	state->new_deq_ptr = new_deq;
  
-@@ -2966,7 +2984,7 @@ irqreturn_t xhci_irq(struct usb_hcd *hcd)
+@@ -3019,7 +3037,7 @@ irqreturn_t xhci_irq(struct usb_hcd *hcd)
  	 * that clears the EHB.
  	 */
  	while (xhci_handle_event(xhci) > 0) {
@@ -202970,7 +202906,7 @@ index fa3a7ac15..b01cc54ae 100644
  			continue;
  		xhci_update_erst_dequeue(xhci, event_ring_deq);
  		event_ring_deq = xhci->event_ring->dequeue;
-@@ -4260,9 +4278,9 @@ void xhci_queue_new_dequeue_state(struct xhci_hcd *xhci,
+@@ -4318,9 +4336,9 @@ void xhci_queue_new_dequeue_state(struct xhci_hcd *xhci,
  	}
  	ep = &xhci->devs[slot_id]->eps[ep_index];
  	if ((ep->ep_state & SET_DEQ_PENDING)) {
@@ -202984,10 +202920,10 @@ index fa3a7ac15..b01cc54ae 100644
  
  	/* This function gets called from contexts where it cannot sleep */
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index c968dd865..4eb20a50d 100644
+index b069fe3f8..ce3d7a4ae 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
-@@ -875,8 +875,8 @@ static void xhci_clear_command_ring(struct xhci_hcd *xhci)
+@@ -881,8 +881,8 @@ static void xhci_clear_command_ring(struct xhci_hcd *xhci)
  	seg = ring->deq_seg;
  	do {
  		memset(seg->trbs, 0,
@@ -202998,7 +202934,7 @@ index c968dd865..4eb20a50d 100644
  			cpu_to_le32(~TRB_CYCLE);
  		seg = seg->next;
  	} while (seg != ring->deq_seg);
-@@ -887,7 +887,7 @@ static void xhci_clear_command_ring(struct xhci_hcd *xhci)
+@@ -893,7 +893,7 @@ static void xhci_clear_command_ring(struct xhci_hcd *xhci)
  	ring->enq_seg = ring->deq_seg;
  	ring->enqueue = ring->dequeue;
  
@@ -203007,7 +202943,7 @@ index c968dd865..4eb20a50d 100644
  	/*
  	 * Ring is now zeroed, so the HW should look for change of ownership
  	 * when the cycle bit is set to 1.
-@@ -1491,6 +1491,103 @@ static int xhci_check_maxpacket(struct xhci_hcd *xhci, unsigned int slot_id,
+@@ -1497,6 +1497,103 @@ static int xhci_check_maxpacket(struct xhci_hcd *xhci, unsigned int slot_id,
  	return ret;
  }
  
@@ -203111,7 +203047,7 @@ index c968dd865..4eb20a50d 100644
  /*
   * non-error returns are a promise to giveback() the urb later
   * we drop ownership so next owner (or urb unlink) can get it
-@@ -5398,6 +5495,7 @@ static const struct hc_driver xhci_hc_driver = {
+@@ -5418,6 +5515,7 @@ static const struct hc_driver xhci_hc_driver = {
  	.endpoint_reset =	xhci_endpoint_reset,
  	.check_bandwidth =	xhci_check_bandwidth,
  	.reset_bandwidth =	xhci_reset_bandwidth,
@@ -203120,10 +203056,10 @@ index c968dd865..4eb20a50d 100644
  	.enable_device =	xhci_enable_device,
  	.update_hub_device =	xhci_update_hub_device,
 diff --git a/drivers/usb/host/xhci.h b/drivers/usb/host/xhci.h
-index 059050f13..fdbcaf558 100644
+index 5a8443f6e..7575eba8d 100644
 --- a/drivers/usb/host/xhci.h
 +++ b/drivers/usb/host/xhci.h
-@@ -1618,6 +1618,7 @@ struct xhci_ring {
+@@ -1625,6 +1625,7 @@ struct xhci_ring {
  	unsigned int		num_trbs_free;
  	unsigned int		num_trbs_free_temp;
  	unsigned int		bounce_buf_len;
@@ -203131,7 +203067,7 @@ index 059050f13..fdbcaf558 100644
  	enum xhci_ring_type	type;
  	bool			last_td_was_short;
  	struct radix_tree_root	*trb_address_map;
-@@ -1656,8 +1657,8 @@ struct urb_priv {
+@@ -1663,8 +1664,8 @@ struct urb_priv {
   * Each segment table entry is 4*32bits long.  1K seems like an ok size:
   * (1K bytes * 8bytes/bit) / (4*32 bits) = 64 segment entries in the table,
   * meaning 64 ring segments.
@@ -203142,13 +203078,13 @@ index 059050f13..fdbcaf558 100644
  /* Initial allocated size of the ERST, in number of entries */
  #define	ERST_SIZE	64
  /* Initial number of event segment rings allocated */
-@@ -1890,6 +1891,9 @@ struct xhci_hcd {
- #define XHCI_EP_CTX_BROKEN_DCS	BIT_ULL(42)
- #define XHCI_SUSPEND_RESUME_CLKS	BIT_ULL(43)
+@@ -1899,6 +1900,9 @@ struct xhci_hcd {
  #define XHCI_RESET_TO_DEFAULT	BIT_ULL(44)
-+#define XHCI_VLI_TRB_CACHE_BUG	BIT_ULL(45)
-+#define XHCI_VLI_SS_BULK_OUT_BUG	BIT_ULL(46)
-+#define XHCI_AVOID_DQ_ON_LINK	BIT_ULL(47)
+ #define XHCI_ZHAOXIN_TRB_FETCH	BIT_ULL(45)
+ #define XHCI_ZHAOXIN_HOST	BIT_ULL(46)
++#define XHCI_VLI_TRB_CACHE_BUG	BIT_ULL(47)
++#define XHCI_VLI_SS_BULK_OUT_BUG	BIT_ULL(48)
++#define XHCI_AVOID_DQ_ON_LINK	BIT_ULL(49)
  
  	unsigned int		num_active_eps;
  	unsigned int		limit_active_eps;
@@ -203308,7 +203244,7 @@ index 000000000..14a0d9b03
 +MODULE_DESCRIPTION("Raspberry Pi mailbox based Backlight Driver");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/video/fbdev/Kconfig b/drivers/video/fbdev/Kconfig
-index 3ac78db17..2ddaf037d 100644
+index dd5958463..43a2ba028 100644
 --- a/drivers/video/fbdev/Kconfig
 +++ b/drivers/video/fbdev/Kconfig
 @@ -219,6 +219,20 @@ config FB_TILEBLITTING
@@ -204830,7 +204766,7 @@ index a2bb276a8..436494fba 100644
  					start_index, pitch_index);
  	} else
 diff --git a/drivers/video/fbdev/core/fbmem.c b/drivers/video/fbdev/core/fbmem.c
-index d787a344b..68203a093 100644
+index 1704deaf4..e16aceb9b 100644
 --- a/drivers/video/fbdev/core/fbmem.c
 +++ b/drivers/video/fbdev/core/fbmem.c
 @@ -1095,6 +1095,30 @@ fb_blank(struct fb_info *info, int blank)
@@ -204872,7 +204808,7 @@ index d787a344b..68203a093 100644
  	void __user *argp = (void __user *)arg;
  	long ret = 0;
  
-@@ -1180,6 +1205,15 @@ static long do_fb_ioctl(struct fb_info *info, unsigned int cmd,
+@@ -1182,6 +1207,15 @@ static long do_fb_ioctl(struct fb_info *info, unsigned int cmd,
  		unlock_fb_info(info);
  		console_unlock();
  		break;
@@ -204888,7 +204824,7 @@ index d787a344b..68203a093 100644
  	default:
  		lock_fb_info(info);
  		fb = info->fbops;
-@@ -1325,6 +1359,7 @@ static long fb_compat_ioctl(struct file *file, unsigned int cmd,
+@@ -1327,6 +1361,7 @@ static long fb_compat_ioctl(struct file *file, unsigned int cmd,
  	case FBIOPAN_DISPLAY:
  	case FBIOGET_CON2FBMAP:
  	case FBIOPUT_CON2FBMAP:
@@ -207833,10 +207769,10 @@ index 85df04c8e..dc7e3aef7 100644
  /**
   * drm_atomic_crtc_for_each_plane - iterate over planes currently attached to CRTC
 diff --git a/include/drm/drm_connector.h b/include/drm/drm_connector.h
-index 928136556..42cbacd1a 100644
+index 03d39532c..ad6129fa6 100644
 --- a/include/drm/drm_connector.h
 +++ b/include/drm/drm_connector.h
-@@ -1622,6 +1622,10 @@ int drm_connector_attach_scaling_mode_property(struct drm_connector *connector,
+@@ -1647,6 +1647,10 @@ int drm_connector_attach_scaling_mode_property(struct drm_connector *connector,
  					       u32 scaling_mode_mask);
  int drm_connector_attach_vrr_capable_property(
  		struct drm_connector *connector);
@@ -208856,7 +208792,7 @@ index 000000000..3c7079237
 +
 +#endif  /* _VC_MEM_H */
 diff --git a/include/linux/clk.h b/include/linux/clk.h
-index 7fd6a1feb..ab53a0873 100644
+index 12c85ba60..cda227c6b 100644
 --- a/include/linux/clk.h
 +++ b/include/linux/clk.h
 @@ -15,6 +15,7 @@
@@ -208867,7 +208803,7 @@ index 7fd6a1feb..ab53a0873 100644
  struct device_node;
  struct of_phandle_args;
  
-@@ -743,6 +744,9 @@ int clk_save_context(void);
+@@ -836,6 +837,9 @@ int clk_save_context(void);
   */
  void clk_restore_context(void);
  
@@ -209230,10 +209166,10 @@ index 000000000..6ca874d33
 +
 +#endif /* _PLAT_BCM2708_DMA_H */
 diff --git a/include/linux/usb.h b/include/linux/usb.h
-index a09366799..f2da7ddac 100644
+index e02cf70ca..cf6636444 100644
 --- a/include/linux/usb.h
 +++ b/include/linux/usb.h
-@@ -1840,6 +1840,8 @@ extern int usb_clear_halt(struct usb_device *dev, int pipe);
+@@ -1843,6 +1843,8 @@ extern int usb_clear_halt(struct usb_device *dev, int pipe);
  extern int usb_reset_configuration(struct usb_device *dev);
  extern int usb_set_interface(struct usb_device *dev, int ifnum, int alternate);
  extern void usb_reset_endpoint(struct usb_device *dev, unsigned int epaddr);
@@ -209243,7 +209179,7 @@ index a09366799..f2da7ddac 100644
  /* this request isn't really synchronous, but it belongs with the others */
  extern int usb_driver_set_configuration(struct usb_device *udev, int config);
 diff --git a/include/linux/usb/hcd.h b/include/linux/usb/hcd.h
-index c0cf20b19..a1bf85366 100644
+index 528be6700..cc5bee8ad 100644
 --- a/include/linux/usb/hcd.h
 +++ b/include/linux/usb/hcd.h
 @@ -385,6 +385,11 @@ struct hc_driver {
@@ -209440,7 +209376,7 @@ index bbb3f26fb..7a4aa9cb2 100644
   * vb2_core_expbuf() - Export a buffer as a file descriptor.
   * @q:		pointer to &struct vb2_queue with videobuf2 queue.
 diff --git a/include/soc/bcm2835/raspberrypi-firmware.h b/include/soc/bcm2835/raspberrypi-firmware.h
-index fdfef7fe4..b2c462446 100644
+index 73ad784fc..dd3bbc75e 100644
 --- a/include/soc/bcm2835/raspberrypi-firmware.h
 +++ b/include/soc/bcm2835/raspberrypi-firmware.h
 @@ -36,6 +36,8 @@ struct rpi_firmware_property_tag_header {
@@ -210071,7 +210007,7 @@ index a184c4939..773e24a14 100644
  
  /* Image processing controls */
 diff --git a/include/uapi/linux/videodev2.h b/include/uapi/linux/videodev2.h
-index b28817c59..5a220bff1 100644
+index 55b8c4b82..9a252bb63 100644
 --- a/include/uapi/linux/videodev2.h
 +++ b/include/uapi/linux/videodev2.h
 @@ -82,6 +82,11 @@
@@ -210116,10 +210052,10 @@ index b28817c59..5a220bff1 100644
  /* priv field value to indicates that subsequent fields are valid. */
  #define V4L2_PIX_FMT_PRIV_MAGIC		0xfeedcafe
 diff --git a/kernel/cgroup/cgroup.c b/kernel/cgroup/cgroup.c
-index 08769c68e..ffb91d886 100644
+index 6979947aa..a423c0aa5 100644
 --- a/kernel/cgroup/cgroup.c
 +++ b/kernel/cgroup/cgroup.c
-@@ -5767,6 +5767,9 @@ int __init cgroup_init_early(void)
+@@ -5782,6 +5782,9 @@ int __init cgroup_init_early(void)
  	return 0;
  }
  
@@ -210129,7 +210065,7 @@ index 08769c68e..ffb91d886 100644
  /**
   * cgroup_init - cgroup initialization
   *
-@@ -5805,6 +5808,12 @@ int __init cgroup_init(void)
+@@ -5820,6 +5823,12 @@ int __init cgroup_init(void)
  
  	mutex_unlock(&cgroup_mutex);
  
@@ -210142,7 +210078,7 @@ index 08769c68e..ffb91d886 100644
  	for_each_subsys(ss, ssid) {
  		if (ss->early_init) {
  			struct cgroup_subsys_state *css =
-@@ -6343,6 +6352,10 @@ static int __init cgroup_disable(char *str)
+@@ -6360,6 +6369,10 @@ static int __init cgroup_disable(char *str)
  			    strcmp(token, ss->legacy_name))
  				continue;
  
@@ -210153,7 +210089,7 @@ index 08769c68e..ffb91d886 100644
  			static_branch_disable(cgroup_subsys_enabled_key[i]);
  			pr_info("Disabling %s control group subsystem\n",
  				ss->name);
-@@ -6352,6 +6365,31 @@ static int __init cgroup_disable(char *str)
+@@ -6369,6 +6382,31 @@ static int __init cgroup_disable(char *str)
  }
  __setup("cgroup_disable=", cgroup_disable);
  
@@ -210186,7 +210122,7 @@ index 08769c68e..ffb91d886 100644
  
  static int __init enable_cgroup_debug(char *str)
 diff --git a/kernel/resource.c b/kernel/resource.c
-index 817545ff8..375a43d99 100644
+index 100253d49..fb32fdc53 100644
 --- a/kernel/resource.c
 +++ b/kernel/resource.c
 @@ -214,6 +214,12 @@ static int __release_resource(struct resource *old, bool release_child)
@@ -210203,10 +210139,10 @@ index 817545ff8..375a43d99 100644
  	for (;;) {
  		tmp = *p;
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index e86758a81..f245bf93c 100644
+index 576e7a576..6a1b1e199 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -7148,8 +7148,6 @@ static void clear_eas_migration_request(int cpu)
+@@ -7145,8 +7145,6 @@ static void clear_eas_migration_request(int cpu)
  			put_task_struct(push_task);
  	}
  }
@@ -210215,7 +210151,7 @@ index e86758a81..f245bf93c 100644
  #endif
  
  #ifdef CONFIG_CPU_ISOLATION_OPT
-@@ -7184,8 +7182,9 @@ int do_isolation_work_cpu_stop(void *data)
+@@ -7181,8 +7179,9 @@ int do_isolation_work_cpu_stop(void *data)
  	if (rq->rd)
  		set_rq_online(rq);
  	rq_unlock(rq, &rf);
@@ -210226,7 +210162,7 @@ index e86758a81..f245bf93c 100644
  	local_irq_enable();
  	return 0;
  }
-@@ -7555,7 +7554,9 @@ int sched_cpu_starting(unsigned int cpu)
+@@ -7552,7 +7551,9 @@ int sched_cpu_starting(unsigned int cpu)
  {
  	sched_rq_cpu_starting(cpu);
  	sched_tick_start(cpu);
@@ -210236,7 +210172,7 @@ index e86758a81..f245bf93c 100644
  	return 0;
  }
  
-@@ -7578,7 +7579,9 @@ int sched_cpu_dying(unsigned int cpu)
+@@ -7575,7 +7576,9 @@ int sched_cpu_dying(unsigned int cpu)
  	BUG_ON(rq->nr_running != 1);
  	rq_unlock_irqrestore(rq, &rf);
  
@@ -210247,10 +210183,10 @@ index e86758a81..f245bf93c 100644
  	calc_load_migrate(rq);
  	update_max_interval();
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index 468e20610..3c71b0641 100644
+index fabeabbb1..84e41660f 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -8743,8 +8743,6 @@ int alloc_contig_range(unsigned long start, unsigned long end,
+@@ -8762,8 +8762,6 @@ int alloc_contig_range(unsigned long start, unsigned long end,
  
  	/* Make sure the range is really isolated. */
  	if (test_pages_isolated(outer_start, end, 0)) {
@@ -210367,10 +210303,10 @@ index cf2798903..8d6546ec5 100644
  	cpuhp_remove_state(CPUHP_MM_ZSWP_MEM_PREPARE);
  dstmem_fail:
 diff --git a/net/bluetooth/smp.c b/net/bluetooth/smp.c
-index b7374dbee..d41fb220f 100644
+index 27381e742..1b1f67cfc 100644
 --- a/net/bluetooth/smp.c
 +++ b/net/bluetooth/smp.c
-@@ -883,16 +883,9 @@ static int tk_request(struct l2cap_conn *conn, u8 remote_oob, u8 auth,
+@@ -884,16 +884,9 @@ static int tk_request(struct l2cap_conn *conn, u8 remote_oob, u8 auth,
  	    hcon->io_capability == HCI_IO_NO_INPUT_OUTPUT)
  		smp->method = JUST_WORKS;
  
@@ -210389,7 +210325,7 @@ index b7374dbee..d41fb220f 100644
  		return 0;
  	}
  
-@@ -2201,7 +2194,7 @@ static u8 smp_cmd_pairing_random(struct l2cap_conn *conn, struct sk_buff *skb)
+@@ -2215,7 +2208,7 @@ static u8 smp_cmd_pairing_random(struct l2cap_conn *conn, struct sk_buff *skb)
  	if (err)
  		return SMP_UNSPECIFIED;
  
@@ -210398,7 +210334,7 @@ index b7374dbee..d41fb220f 100644
  		if (hcon->out) {
  			sc_dhkey_check(smp);
  			SMP_ALLOW_CMD(smp, SMP_CMD_DHKEY_CHECK);
-@@ -2216,9 +2209,6 @@ static u8 smp_cmd_pairing_random(struct l2cap_conn *conn, struct sk_buff *skb)
+@@ -2230,9 +2223,6 @@ static u8 smp_cmd_pairing_random(struct l2cap_conn *conn, struct sk_buff *skb)
  	confirm_hint = 0;
  
  confirm:
@@ -223086,7 +223022,7 @@ index 000000000..835d0f942
 +MODULE_DESCRIPTION("ASoC Raspberry Pi Hat generic digi driver for WM8804 based cards");
 +MODULE_LICENSE("GPL v2");
 diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
-index 25f331551..890cd6d07 100644
+index 04a7070c7..9862f21ac 100644
 --- a/sound/soc/codecs/Kconfig
 +++ b/sound/soc/codecs/Kconfig
 @@ -100,12 +100,14 @@ config SND_SOC_ALL_CODECS
@@ -223169,7 +223105,7 @@ index 25f331551..890cd6d07 100644
  config SND_SOC_RT5631
  	tristate "Realtek ALC5631/RT5631 CODEC"
  	depends on I2C
-@@ -1349,6 +1364,9 @@ config SND_SOC_TFA9879
+@@ -1350,6 +1365,9 @@ config SND_SOC_TFA9879
  	tristate "NXP Semiconductors TFA9879 amplifier"
  	depends on I2C
  
@@ -223179,7 +223115,7 @@ index 25f331551..890cd6d07 100644
  config SND_SOC_TLV320AIC23
  	tristate
  
-@@ -1787,4 +1805,8 @@ config SND_SOC_TPA6130A2
+@@ -1788,4 +1806,8 @@ config SND_SOC_TPA6130A2
  	tristate "Texas Instruments TPA6130A2 headphone amplifier"
  	depends on I2C
  
@@ -226151,7 +226087,7 @@ index e9da95ebc..c17bb2eed 100644
  			dev_warn(codec_dai->dev,
  				 "ASoC: Failed to set DAI format: %d\n", ret);
 diff --git a/sound/usb/quirks-table.h b/sound/usb/quirks-table.h
-index ec74aead0..af53f7963 100644
+index 97fe2fadc..aa89182fe 100644
 --- a/sound/usb/quirks-table.h
 +++ b/sound/usb/quirks-table.h
 @@ -46,6 +46,15 @@
