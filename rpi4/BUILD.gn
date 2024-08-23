@@ -11,18 +11,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/ohos.gni")
-import("device.gni")
+if (defined(ohos_lite)) {
+  group("rpi4_group") {
+    deps = [
+      "kernel:kernel",
+    ]
+  }
+} else {
+  import("//build/ohos.gni")
+  import("device.gni")
 
-print("rpi4_group in")
-group("rpi4_group") {
-  deps = [
-    "cfg:init_configs",
-    "distributedhardware:distributedhardware",
-    # "kernel:rpi4_kernel",
-    "firmware:firmware",
-    # "bluetooth:libbt_vendor",
-    # "modules:modules_group",
-    "test:test",
-  ]
+  print("rpi4_group in")
+  group("rpi4_group") {
+    deps = [
+      "cfg:init_configs",
+      "distributedhardware:distributedhardware",
+      "kernel:kernel",
+      "firmware:firmware",
+      # "bluetooth:libbt_vendor",
+      # "modules:modules_group",
+      "test:test",
+    ]
+  }
 }

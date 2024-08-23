@@ -15,7 +15,7 @@
 set -e
 
 ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
-export PRODUCT_PATH=/home/diemit/ohos_40/vendor/opc/rpi4
+export PRODUCT_PATH=${ROOT_DIR}/vendor/opc/rpi4
 export DEVICE_COMPANY=opc
 export DEVICE_NAME=rpi4
 export PRODUCT_COMPANY=opc

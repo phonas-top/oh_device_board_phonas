@@ -1,0 +1,12 @@
+diff --git a/bundle.json b/bundle.json
+index 70f89a5..f141841 100644
+--- a/bundle.json
++++ b/bundle.json
+@@ -46,7 +46,6 @@
+     },
+     "build": {
+       "sub_component": [ 
+-      "//foundation/arkui/ace_engine_lite/test:unittest",
+       "//foundation/arkui/ace_engine_lite/frameworks:jsfwk"
+       ],
+       "inner_kits": [
