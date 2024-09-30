@@ -26,6 +26,15 @@ KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/linux-5.10
 # KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10
 KERNEL_PATCH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/patches/rpi4.patch
 # HDF_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/hdf.patch
+NEWIP_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/newip/apply_newip.sh
+TZDRIVER_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/tzdriver/apply_tzdriver.sh
+XPM_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/xpm/apply_xpm.sh
+CED_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/container_escape_detection/apply_ced.sh
+HIDEADDR_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/memory_security/apply_hideaddr.sh
+QOS_AUTH_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/qos_auth/apply_qos_auth.sh
+UNIFIED_COLLECTION_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/ucollection/apply_ucollection.sh
+CODE_SIGN_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/code_sign/apply_code_sign.sh
+
 KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/opc/rpi4/kernel/configs/bcm2711_oh_defconfig
 
 rm -rf ${KERNEL_SRC_TMP_PATH}
@@ -46,6 +55,46 @@ cd ${KERNEL_SRC_TMP_PATH}
 
 #kernel patch
 patch -p1 < ${KERNEL_PATCH}
+
+#newip
+if [ -f $NEWIP_PATCH_FILE ]; then
+    bash $NEWIP_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#tzdriver
+if [ -f $TZDRIVER_PATCH_FILE ]; then
+    bash $TZDRIVER_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#xpm
+if [ -f $XPM_PATCH_FILE ]; then
+    bash $XPM_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ced
+if [ -f $CED_PATCH_FILE ]; then
+    bash $CED_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#qos_auth
+if [ -f $QOS_AUTH_PATCH_FILE ]; then
+    bash $QOS_AUTH_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#hideaddr
+if [ -f $HIDEADDR_PATCH_FILE ]; then
+    bash $HIDEADDR_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ucollection
+if [ -f $UNIFIED_COLLECTION_PATCH_FILE ]; then
+    bash $UNIFIED_COLLECTION_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#code_sign
+if [ -f $CODE_SIGN_PATCH_FILE ]; then
+    bash $CODE_SIGN_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
 
 #config
 cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/arm64/configs/bcm2711_oh_defconfig
