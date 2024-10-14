@@ -26,6 +26,7 @@ ID_IMAGE=5
 ID_CONF=6
 model_list=(
 	"orangepi_5p          arm64 0xfeb50000 rk3588-orangepi-5-plus Image orangepi5plus_oh_defconfig"
+	"orangepi_cm5         arm64 0xfeb50000 rk3588s-orangepi-cm5   Image orangepi5plus_oh_defconfig"
 )
 
 

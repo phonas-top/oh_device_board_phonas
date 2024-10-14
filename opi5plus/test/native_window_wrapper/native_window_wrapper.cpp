@@ -24,20 +24,6 @@ private:
 extern "C" {
 struct NativeWindow* CreateNativeWindowFromSurface(void* pSuface);
 int32_t NativeWindowHandleOpt(struct NativeWindow *window, int code, ...);
-enum NativeWindowOperation {
-    SET_BUFFER_GEOMETRY,
-    GET_BUFFER_GEOMETRY,
-    GET_FORMAT,
-    SET_FORMAT,
-    GET_USAGE,
-    SET_USAGE,
-    SET_STRIDE,
-    GET_STRIDE,
-    SET_SWAP_INTERVAL,
-    GET_SWAP_INTERVAL,
-    SET_COLOR_GAMUT,
-    GET_COLOR_GAMUT,
-};
 
 void* CreateWindowWrapper()
 {
