@@ -12,6 +12,4 @@
 # limitations under the License.
 
 modules_files = [
-  "ko/8852be.ko",
-  "ko/rtkm.ko",
   ]

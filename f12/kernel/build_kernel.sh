@@ -26,6 +26,8 @@ KERNEL_SRC_TMP_PATH=${OUT_DIR}/kernel/src_tmp/${KERNEL_VERSION}
 KERNEL_OBJ_TMP_PATH=${OUT_DIR}/kernel/OBJ/${KERNEL_VERSION}
 DEVICE_DIR=${PROJECT_ROOT}/device/board/opc/f12
 KERNEL_CONFIG_FILE=${DEVICE_DIR}/kernel/configs/${DEFCONFIG_FILE}
+PATCHES_PATH=${DEVICE_DIR}/patches
+HDF_PATCH_FILE=${PATCHES_PATH}/hdf.patch
 
 rm -rf ${KERNEL_SRC_TMP_PATH}
 mkdir -p ${KERNEL_SRC_TMP_PATH}
@@ -39,6 +41,9 @@ echo "cp kernel source"
 cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
 
 cd ${KERNEL_SRC_TMP_PATH}
+
+#hdf patch 打入HDF补丁
+bash ${PATCHES_PATH}/hdf_patch.sh ${PROJECT_ROOT} ${KERNEL_SRC_TMP_PATH} ${HDF_PATCH_FILE}
 
 cp -rf ${DEVICE_DIR}/kernel/make*.sh ${KERNEL_SRC_TMP_PATH}/
 #config

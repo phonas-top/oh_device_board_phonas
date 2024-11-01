@@ -330,11 +330,49 @@ index 505c562a5..67d451beb 100644
  		mousedev->open_device = mixdev_open_devices;
  		mousedev->close_device = mixdev_close_devices;
  	} else {
+diff --git a/drivers/usb/core/notify.c b/drivers/usb/core/notify.c
+index e61436637..8256d576c 100644
+--- a/drivers/usb/core/notify.c
++++ b/drivers/usb/core/notify.c
+@@ -66,3 +66,12 @@ void usb_notify_remove_bus(struct usb_bus *ubus)
+ {
+ 	blocking_notifier_call_chain(&usb_notifier_list, USB_BUS_REMOVE, ubus);
+ }
++
++void usb_notify_online_status(bool online)
++{
++	if (online) {
++		blocking_notifier_call_chain(&usb_notifier_list, USB_GADGET_ADD, NULL);
++	} else {
++		blocking_notifier_call_chain(&usb_notifier_list, USB_GADGET_REMOVE, NULL);
++	}
++}
+diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
+index b75fe5680..8b236394a 100644
+--- a/drivers/usb/dwc3/gadget.c
++++ b/drivers/usb/dwc3/gadget.c
+@@ -4306,6 +4306,7 @@ static void dwc3_gadget_interrupt(struct dwc3 *dwc,
+ {
+ 	switch (event->type) {
+ 	case DWC3_DEVICE_EVENT_DISCONNECT:
++		usb_notify_online_status(false);
+ 		dev_info(dwc->dev, "device disconnect\n");
+ 		dwc3_gadget_disconnect_interrupt(dwc);
+ 		break;
+ 	case DWC3_DEVICE_EVENT_RESET:
+@@ -4317,6 +4317,7 @@ static void dwc3_gadget_interrupt(struct dwc3 *dwc,
+ 		break;
+ 	case DWC3_DEVICE_EVENT_CONNECT_DONE:
+ 		dwc3_gadget_conndone_interrupt(dwc);
++		usb_notify_online_status(true);
+ 		break;
+ 	case DWC3_DEVICE_EVENT_WAKEUP:
+ 		dwc3_gadget_wakeup_interrupt(dwc);
 diff --git a/include/linux/hid.h b/include/linux/hid.h
 index 6ed2a97eb..1d1445a23 100644
 --- a/include/linux/hid.h
 +++ b/include/linux/hid.h
-@@ -622,6 +622,7 @@ struct hid_device {							/* device report descriptor */
+@@ -624,6 +624,7 @@ struct hid_device {							/* device report descriptor */
  	struct list_head debug_list;
  	spinlock_t  debug_list_lock;
  	wait_queue_head_t debug_wait;
@@ -342,3 +380,19 @@ index 6ed2a97eb..1d1445a23 100644
  };
  
  #define to_hid_device(pdev) \
+diff --git a/include/linux/usb.h b/include/linux/usb.h
+index d6a41841b..de3232ee5 100644
+--- a/include/linux/usb.h
++++ b/include/linux/usb.h
+@@ -2019,8 +2019,11 @@ static inline int usb_translate_errors(int error_code)
+ #define USB_DEVICE_REMOVE	0x0002
+ #define USB_BUS_ADD		0x0003
+ #define USB_BUS_REMOVE		0x0004
++#define USB_GADGET_ADD		0x0005
++#define USB_GADGET_REMOVE	0x0006
+ extern void usb_register_notify(struct notifier_block *nb);
+ extern void usb_unregister_notify(struct notifier_block *nb);
++extern void usb_notify_online_status(bool online);
+ 
+ /* debugfs stuff */
+ extern struct dentry *usb_debug_root;
