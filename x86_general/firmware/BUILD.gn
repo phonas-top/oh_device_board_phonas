@@ -1,0 +1,159 @@
+# Copyright (c) 2023 Diemit <598757652@qq.com>
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/ohos.gni")
+
+amdgpu_lib_deps = []
+intel_lib_deps = []
+wifi_lib_deps = []
+
+amdgpu_lib_items = [
+    "oland_ce.bin",
+    "oland_k_smc.bin",
+    "oland_mc.bin",
+    "oland_me.bin",
+    "oland_pfp.bin",
+    "oland_rlc.bin",
+    "oland_smc.bin",
+    "oland_uvd.bin",
+    "si58_mc.bin",
+    "polaris10_pfp.bin",
+    "polaris10_sdma1.bin",
+    "polaris10_sdma.bin",
+    "polaris10_k_mc.bin",
+    "polaris10_k_smc.bin",
+    "polaris10_k2_smc.bin",
+    "polaris10_ce.bin",
+    "polaris10_mc.bin",
+    "polaris10_mec_2.bin",
+    "polaris10_mec2_2.bin",
+    "polaris10_rlc.bin",
+    "polaris10_vce.bin",
+    "polaris10_smc.bin",
+    "polaris10_mec.bin",
+    "polaris10_smc_sk.bin",
+    "polaris10_ce_2.bin",
+    "polaris10_me.bin",
+    "polaris10_uvd.bin",
+    "polaris10_me_2.bin",
+    "polaris10_mec2.bin",
+    "polaris10_pfp_2.bin",
+    "polaris12_32_mc.bin",
+    "polaris12_ce_2.bin",
+    "polaris12_ce.bin",
+    "polaris12_k_mc.bin",
+    "polaris12_k_smc.bin",
+    "polaris12_mc.bin",
+    "polaris12_me_2.bin",
+    "polaris12_me.bin",
+    "polaris12_mec_2.bin",
+    "polaris12_mec.bin",
+    "polaris12_mec2_2.bin",
+    "polaris12_mec2.bin",
+    "polaris12_pfp_2.bin",
+    "polaris12_pfp.bin",
+    "polaris12_rlc.bin",
+    "polaris12_sdma.bin",
+    "polaris12_sdma1.bin",
+    "polaris12_smc.bin",
+    "polaris12_uvd.bin",
+    "polaris12_vce.bin",
+    "yellow_carp_sdma.bin",
+    "yellow_carp_mec.bin",
+    "yellow_carp_mec2.bin",
+    "yellow_carp_pfp.bin",
+    "yellow_carp_vcn.bin",
+    "yellow_carp_ce.bin",
+    "yellow_carp_toc.bin",
+    "yellow_carp_me.bin",
+    "yellow_carp_ta.bin",
+    "yellow_carp_asd.bin",
+    "yellow_carp_dmcub.bin",
+    "yellow_carp_rlc.bin",
+]
+
+intel_lib_items = [
+  "kbl_dmc_ver1_04.bin",
+  "adlp_dmc_ver2_16.bin",
+  "adlp_guc_70.bin",
+  "tgl_guc_70.bin",
+  "tgl_huc.bin",
+]
+
+wifi_lib_items = [
+  "iwlwifi-7265D-29.ucode",
+  "iwlwifi-ty-a0-gf-a0-83.ucode",
+  "iwlwifi-ty-a0-gf-a0.pnvm",
+]
+
+foreach(item, amdgpu_lib_items) {
+    name = item
+    ohos_prebuilt_etc("amdgpu_$name") {
+        source = "amdgpu/$name"
+        install_enable = true
+        install_images = [ ramdisk_base_dir, system_base_dir ]
+        module_install_dir = "lib/firmware/amdgpu"
+        part_name = "device_x86_general"
+    }
+    amdgpu_lib_deps += [ ":amdgpu_$name" ]
+}
+
+foreach(item, intel_lib_items) {
+    name = item
+    ohos_prebuilt_etc("intel_$name") {
+        source = "i915/$name"
+        install_enable = true
+        install_images = [ ramdisk_base_dir, system_base_dir ]
+        module_install_dir = "lib/firmware/i915"
+        part_name = "device_x86_general"
+    }
+    intel_lib_deps += [ ":intel_$name" ]
+}
+
+foreach(item, wifi_lib_items) {
+    name = item
+    ohos_prebuilt_etc("wifi_$name") {
+        source = "wifi/$name"
+        install_enable = true
+        install_images = [ ramdisk_base_dir, system_base_dir ]
+        module_install_dir = "lib/firmware/"
+        part_name = "device_x86_general"
+    }
+    wifi_lib_deps += [ ":wifi_$name" ]
+}
+
+ohos_prebuilt_etc("regulatory.db") {
+  source = "regulatory.db"
+  part_name = "device_x86_general"
+  install_images = [ ramdisk_base_dir, system_base_dir ]
+  module_install_dir = "lib/firmware"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("regulatory.db.p7s") {
+  source = "regulatory.db.p7s"
+  part_name = "device_x86_general"
+  install_images = [ ramdisk_base_dir, system_base_dir ]
+  module_install_dir = "lib/firmware"
+  install_enable = true
+}
+
+group("firmware") {
+  deps = [
+    ":regulatory.db",
+    ":regulatory.db.p7s",
+  ]
+  deps += amdgpu_lib_deps
+  deps += intel_lib_deps
+  deps += wifi_lib_deps
+}

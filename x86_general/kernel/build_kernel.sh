@@ -1,0 +1,139 @@
+#!/bin/bash
+# Copyright (c) 2024 Diemit <598757652@qq.com>
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -e
+
+ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
+KERNEL_VERSION=linux-6.6
+DEFCONFIG_FILE=pocket2_oh_defconfig
+export DEVICE_NAME=x86_general
+export PRODUCT_COMPANY=opc
+export PRODUCT_PATH=${ROOT_DIR}/vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
+OUT_PKG_DIR=${ROOT_DIR}/out/${DEVICE_NAME}/packages/phone/images
+PATCHES_PATH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/patches
+
+KERNEL_SRC_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/src_tmp/${KERNEL_VERSION}
+KERNEL_OBJ_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/OBJ/${KERNEL_VERSION}
+KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/${KERNEL_VERSION}
+# KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10
+# KERNEL_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/kernel.patch
+# HDF_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/hdf.patch
+
+NEWIP_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/newip/apply_newip.sh
+TZDRIVER_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/tzdriver/apply_tzdriver.sh
+XPM_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/xpm/apply_xpm.sh
+CED_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/container_escape_detection/apply_ced.sh
+HIDEADDR_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/memory_security/apply_hideaddr.sh
+QOS_AUTH_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/qos_auth/apply_qos_auth.sh
+UNIFIED_COLLECTION_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/ucollection/apply_ucollection.sh
+CODE_SIGN_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/code_sign/apply_code_sign.sh
+
+KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/${DEFCONFIG_FILE}
+#编译ko模式（未启用）
+OH_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/oh_defconfig
+DEVICE_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/pocket2_defconfig
+
+rm -rf ${KERNEL_SRC_TMP_PATH}
+mkdir -p ${KERNEL_SRC_TMP_PATH}
+
+# rm -rf ${KERNEL_OBJ_TMP_PATH}
+mkdir -p ${KERNEL_OBJ_TMP_PATH}
+export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
+export INSTALL_MOD_PATH=${OUT_PKG_DIR}/../../../driver_modules
+
+echo "cp kernel source"
+cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
+
+cd ${KERNEL_SRC_TMP_PATH}
+
+#打入内核补丁
+if [ ${KERNEL_VERSION} == "linux-5.10" ]
+then
+    patch -p1 < ${PATCHES_PATH}/0001-remove-get_fs.patch
+fi
+
+if [ ${KERNEL_VERSION} == "linux-6.6" ]
+then
+patch -p1 < ${PATCHES_PATH}/0001-fix-hungtask.patch
+patch -p1 < ${PATCHES_PATH}/0001-fix-.h.patch
+patch -p1 < ${PATCHES_PATH}/0002-fix-watchdog.patch
+patch -p1 < ${PATCHES_PATH}/0003-fix-hyperhold.patch
+patch -p1 < ${PATCHES_PATH}/0001-OHPC-DRM-ioctl.patch
+patch -p1 < ${PATCHES_PATH}/0003-OHPC-ashmem-GKI6.6.patch
+fi
+
+patch -p1 < ${PATCHES_PATH}/0002-OHPC-sharefs.patch
+
+#HDF patch
+# echo "HDF patch"
+# bash ${ROOT_DIR}/drivers/hdf_core/adapter/khdf/linux/patch_hdf.sh ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${KERNEL_PATCH_PATH} ${DEVICE_NAME}
+
+#newip
+if [ -f $NEWIP_PATCH_FILE ]; then
+    bash $NEWIP_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#tzdriver
+if [ -f $TZDRIVER_PATCH_FILE ]; then
+    bash $TZDRIVER_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#xpm
+if [ -f $XPM_PATCH_FILE ]; then
+    bash $XPM_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ced
+if [ -f $CED_PATCH_FILE ]; then
+    bash $CED_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#qos_auth
+if [ -f $QOS_AUTH_PATCH_FILE ]; then
+    bash $QOS_AUTH_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#hideaddr
+if [ -f $HIDEADDR_PATCH_FILE ]; then
+    bash $HIDEADDR_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ucollection
+if [ -f $UNIFIED_COLLECTION_PATCH_FILE ]; then
+    bash $UNIFIED_COLLECTION_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#code_sign
+if [ -f $CODE_SIGN_PATCH_FILE ]; then
+    bash $CODE_SIGN_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#config
+cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/x86/configs/${DEFCONFIG_FILE}
+#编译ko模式（未启用）
+# bash ${KERNEL_SRC_TMP_PATH}/scripts/kconfig/merge_config.sh -O ${KERNEL_OBJ_TMP_PATH}/ -m ${DEVICE_CONFIG_FILE} ${OH_CONFIG_FILE}
+
+CLANG_HOST_TOOLCHAIN=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin
+export PATH=${CLANG_HOST_TOOLCHAIN}/:$PATH
+MAKE="make LLVM=1 LLVM_IAS=1 "
+
+${MAKE} ${DEFCONFIG_FILE}
+${MAKE} bzImage -j$(nproc)
+#编译ko模式（未启用）
+# ${MAKE} modules -j$(nproc)
+# ${MAKE} modules_install
+
+mkdir -p ${OUT_PKG_DIR}
+
+cp -f ${KERNEL_OBJ_TMP_PATH}/arch/x86/boot/bzImage ${OUT_PKG_DIR}
