@@ -19,16 +19,14 @@ KERNEL_VERSION=linux-6.6
 DEFCONFIG_FILE=pocket2_oh_defconfig
 export DEVICE_NAME=x86_general
 export PRODUCT_COMPANY=opc
-export PRODUCT_PATH=${ROOT_DIR}/vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
+export PRODUCT_PATH=vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
 OUT_PKG_DIR=${ROOT_DIR}/out/${DEVICE_NAME}/packages/phone/images
-PATCHES_PATH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/patches
 
 KERNEL_SRC_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/src_tmp/${KERNEL_VERSION}
 KERNEL_OBJ_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/OBJ/${KERNEL_VERSION}
 KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/${KERNEL_VERSION}
-# KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10
-# KERNEL_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/kernel.patch
-# HDF_PATCH=${ROOT_DIR}/device/board/hihope/dayu210/kernel/kernel_patch/linux-5.10/dayu210_patch/hdf.patch
+KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/kernel_patch/
+HDF_PATCH=${KERNEL_PATCH_PATH}/hdf.patch
 
 NEWIP_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/newip/apply_newip.sh
 TZDRIVER_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/tzdriver/apply_tzdriver.sh
@@ -60,24 +58,30 @@ cd ${KERNEL_SRC_TMP_PATH}
 #打入内核补丁
 if [ ${KERNEL_VERSION} == "linux-5.10" ]
 then
-    patch -p1 < ${PATCHES_PATH}/0001-remove-get_fs.patch
+    patch -p1 < ${KERNEL_PATCH_PATH}/0001-remove-get_fs.patch
 fi
 
 if [ ${KERNEL_VERSION} == "linux-6.6" ]
 then
-patch -p1 < ${PATCHES_PATH}/0001-fix-hungtask.patch
-patch -p1 < ${PATCHES_PATH}/0001-fix-.h.patch
-patch -p1 < ${PATCHES_PATH}/0002-fix-watchdog.patch
-patch -p1 < ${PATCHES_PATH}/0003-fix-hyperhold.patch
-patch -p1 < ${PATCHES_PATH}/0001-OHPC-DRM-ioctl.patch
-patch -p1 < ${PATCHES_PATH}/0003-OHPC-ashmem-GKI6.6.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-hungtask.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-.h.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0003-fix-hyperhold.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0001-OHPC-DRM-ioctl.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0003-OHPC-ashmem-GKI6.6.patch
 fi
 
-patch -p1 < ${PATCHES_PATH}/0002-OHPC-sharefs.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0002-OHPC-sharefs.patch
 
 #HDF patch
-# echo "HDF patch"
-# bash ${ROOT_DIR}/drivers/hdf_core/adapter/khdf/linux/patch_hdf.sh ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${KERNEL_PATCH_PATH} ${DEVICE_NAME}
+echo "HDF patch"
+bash ${KERNEL_PATCH_PATH}/hdf_patch.sh ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${HDF_PATCH}
+
+#update linux-6.6 kernel stdarg.h path to linux/stdarg.h
+if [ ${KERNEL_VERSION} == "linux-6.6" ]
+then
+    sed -i 's/<stdarg.h>/<linux\/stdarg.h>/' ${KERNEL_SRC_TMP_PATH}/bounds_checking_function/include/securec.h
+fi
 
 #newip
 if [ -f $NEWIP_PATCH_FILE ]; then
