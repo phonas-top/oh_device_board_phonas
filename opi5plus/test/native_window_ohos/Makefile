@@ -1,6 +1,9 @@
-OHOS_ROOT = /home/diemit/OpenHarmony
-CC = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang --sysroot=$(OHOS_ROOT)/out/sagit/obj/third_party/musl
-CXX = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang++ --sysroot=$(OHOS_ROOT)/out/sagit/obj/third_party/musl
+CURRENT_PATH := $(CURDIR)
+OHOS_ROOT := $(subst /device/board/opc/opi5plus/test/native_window_ohos,,$(CURRENT_PATH))
+$(info OHOS_ROOT value: $(OHOS_ROOT))
+
+CC = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang --sysroot=$(OHOS_ROOT)/out/opi5plus/obj/third_party/musl
+CXX = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang++ --sysroot=$(OHOS_ROOT)/out/opi5plus/obj/third_party/musl
 AR = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/llvm-ar
 LD = $(OHOS_ROOT)/prebuilts/clang/ohos/linux-x86_64/llvm/bin/llvm-link
 ARFLAG = -rcs
@@ -9,15 +12,15 @@ TARGET = gl_test
 PROJECT_PATH = $(shell pwd)
 
 CFLAGS := --target=aarch64-linux-ohosmusl \
-	--sysroot=$(OHOS_ROOT)/out/sagit/obj/third_party/musl
+	      --sysroot=$(OHOS_ROOT)/out/opi5plus/obj/third_party/musl
 
 # Warning
 CFLAGS += -Wno-c++11-narrowing
 
 # Lib
 CLIBS = -lm -ldl -lrt
-CLIBS += -L$(OHOS_ROOT)/device/soc/qualcomm/msm8998/hardware/gpu/lib64 -lgallium_dri
-CLIBS += -L$(OHOS_ROOT)/out/sagit/packages/phone/system/lib64 -lhilog -lsurface.z -lutils.z
+CLIBS += -L$(OHOS_ROOT)/device/soc/opc/rk3588/hardware/gpu/lib64 -lmali-g610-ohos
+CLIBS += -L$(OHOS_ROOT)/out/opi5plus/packages/phone/system/lib64/chipset-pub-sdk -lhilog -lsurface.z -lutils.z
 
 CFLAGS += -DOHOS_USE_DRM -DOHOS_USE_GLESv2 -DOHOS_USE_EGL
 INCLUDE_DIRS += \
