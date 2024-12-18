@@ -99,19 +99,6 @@ index 000000000000..4aec2a1bb3ec
 +
 +
 +#endif /* _LINUX_MEMCG_POLICY_H */
-diff --git a/include/linux/page-flags.h b/include/linux/page-flags.h
-index 4d2e0c913baf..3151a273aa0b 100644
---- a/include/linux/page-flags.h
-+++ b/include/linux/page-flags.h
-@@ -489,8 +489,8 @@ PAGEFLAG(Checked, checked, PF_NO_COMPOUND)	   /* Used by some filesystems */
- PAGEFLAG(XPMReadonly, xpm_readonly, PF_HEAD)
- PAGEFLAG(XPMWritetainted, xpm_writetainted, PF_HEAD)
- #else
--PAGEFLAG_FALSE(XPMReadonly)
--PAGEFLAG_FALSE(XPMWritetainted)
-+PAGEFLAG_FALSE(XPMReadonly, xpm_readonly)
-+PAGEFLAG_FALSE(XPMWritetainted, xpm_writetainted)
- #endif
  
  /* Xen */
 diff --git a/include/linux/reclaim_acct.h b/include/linux/reclaim_acct.h
