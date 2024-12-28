@@ -1,10 +1,29 @@
+diff --git a/arch/arm/kernel/vmlinux.lds.S b/arch/arm/kernel/vmlinux.lds.S
+index 8af654bd1..1e9ff41d6 100644
+--- a/arch/arm/kernel/vmlinux.lds.S
++++ b/arch/arm/kernel/vmlinux.lds.S
+@@ -131,6 +131,14 @@ SECTIONS
+ 		__pv_table_end = .;
+ 	}
+ 
++#ifdef CONFIG_DRIVERS_HDF
++	.init.hdf_table : {
++		_hdf_drivers_start = .;
++		*(.hdf.driver)
++		_hdf_drivers_end = .;
++	}
++#endif
++
+ 	INIT_DATA_SECTION(16)
+ 
+ 	.exit.data : {
 diff --git a/arch/arm64/kernel/vmlinux.lds.S b/arch/arm64/kernel/vmlinux.lds.S
-index 3cd7e76cc562..2a08002ea765 100644
+index 31fdb55cd..af8007128 100644
 --- a/arch/arm64/kernel/vmlinux.lds.S
 +++ b/arch/arm64/kernel/vmlinux.lds.S
-@@ -260,6 +260,15 @@ SECTIONS
+@@ -201,6 +201,15 @@ SECTIONS
  		INIT_RAM_FS
- 		*(.init.altinstructions .init.bss)	/* from the EFI stub */
+ 		*(.init.altinstructions .init.rodata.* .init.bss)	/* from the EFI stub */
  	}
 +
 +#ifdef CONFIG_DRIVERS_HDF
@@ -18,8 +37,28 @@ index 3cd7e76cc562..2a08002ea765 100644
  	.exit.data : {
  		EXIT_DATA
  	}
+diff --git a/arch/x86/kernel/vmlinux.lds.S b/arch/x86/kernel/vmlinux.lds.S
+index a21cd2381..b844dc9d8 100644
+--- a/arch/x86/kernel/vmlinux.lds.S
++++ b/arch/x86/kernel/vmlinux.lds.S
+@@ -333,6 +333,15 @@ SECTIONS
+ 		__apicdrivers_end = .;
+ 	}
+ 
++#ifdef CONFIG_DRIVERS_HDF
++	. = ALIGN(8);
++	.init.hdf_table : AT(ADDR(.init.hdf_table) - LOAD_OFFSET) {
++		_hdf_drivers_start = .;
++		*(.hdf.driver)
++		_hdf_drivers_end = .;
++	}
++#endif
++
+ 	. = ALIGN(8);
+ 	/*
+ 	 * .exit.text is discarded at runtime, not link time, to deal with
 diff --git a/drivers/Kconfig b/drivers/Kconfig
-index efb66e25fa2d..c03c41f408cb 100644
+index 216c52363..e104a7c94 100644
 --- a/drivers/Kconfig
 +++ b/drivers/Kconfig
 @@ -235,6 +235,8 @@ source "drivers/interconnect/Kconfig"
@@ -468,3 +507,18 @@ index a21074861f91..9e75513e4f7e 100644
  
  /* debugfs stuff */
  extern struct dentry *usb_debug_root;
+
+diff --git a/scripts/Makefile.build b/scripts/Makefile.build
+index 5c4e437f9..ecf65ad65 100644
+--- a/scripts/Makefile.build
++++ b/scripts/Makefile.build
+@@ -25,7 +25,7 @@ EXTRA_CFLAGS   :=
+ EXTRA_CPPFLAGS :=
+ EXTRA_LDFLAGS  :=
+ asflags-y  :=
+-ccflags-y  :=
++ccflags-y  := -Wno-unused-command-line-argument
+ rustflags-y :=
+ cppflags-y :=
+ ldflags-y  :=
+ 
