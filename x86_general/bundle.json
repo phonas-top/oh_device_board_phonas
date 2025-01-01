@@ -24,12 +24,14 @@
           "graphic_2d"
         ],
         "third_party": [
-          "libdrm"
+          "libdrm",
+          "alsa-lib"
         ]
       },
       "build": {
         "sub_component": [
-          "//device/board/opc/x86_general:x86_group"
+          "//device/board/opc/x86_general:x86_group",
+          "//third_party/alsa-utils:alsa-utils"
         ],
         "test": []
       }
