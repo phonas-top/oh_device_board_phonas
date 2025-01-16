@@ -19,7 +19,7 @@
 /* Playback Path */
 #define     SND_NUMID_PLAYBACK_PATH          1
 #define     SND_ELEM_PLAYBACK_PATH           "Playback Path"
-#define     SND_OUT_CARD_OFF                 "0"   /* close play path */
+// #define     SND_OUT_CARD_OFF                 "0"   /* close play path */
 #define     SND_OUT_CARD_RCV                 "1"   /* speaker */
 #define     SND_OUT_CARD_SPK                 "2"   /* speaker */
 #define     SND_OUT_CARD_HP                  "3"   /* headphone */
@@ -54,5 +54,17 @@
 /* DACR Capture Volume  */
 #define     SND_NUMID_DACR_CAPTURE_VOL       6
 #define     SND_ELEM_DACR_CAPTURE_VOL        "DACR Capture Volume"
+
+/* Master Playback Switch  */
+#define     SND_NUMID_MASTER_PLAYBACK_SWITCH      14
+#define     SND_ELEM_MASTER_PLAYBACK_SWITCH       "Master Playback Switch"
+#define     SND_OUT_CARD_ON                       "on"
+#define     SND_OUT_CARD_OFF                      "off"
+
+/* Master Playback Volume  */
+#define     SND_NUMID_MASTER_PLAYBACK_VOL      13
+#define     SND_ELEM_MASTER_PLAYBACK_VOL       "Master Playback Volume"
+#define     SND_OUT_PLAYBACK_DEFAULT_VOLUME   "87"  /* min:0 max:87  */
+
 
 #endif /* ALSA_SND_COMMON_H */
