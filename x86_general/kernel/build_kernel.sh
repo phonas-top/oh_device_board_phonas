@@ -65,7 +65,6 @@ if [ ${KERNEL_VERSION} == "linux-6.6" ]
 then
     patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-hungtask.patch
     patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-.h.patch
-    patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-build.patch
     patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
     patch -p1 < ${KERNEL_PATCH_PATH}/0003-fix-hyperhold.patch
     patch -p1 < ${KERNEL_PATCH_PATH}/0001-OHPC-DRM-ioctl.patch
