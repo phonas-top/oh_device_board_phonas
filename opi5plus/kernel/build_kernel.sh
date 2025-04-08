@@ -14,20 +14,31 @@
 
 set -e
 
-PROJECT_ROOT=$(cd $(dirname $0);cd ../../../../../; pwd)
-PRODUCT_PATH=vendor/opc/opi5plus
+export ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
 KERNEL_VERSION=linux-5.10-opi
 DEFCONFIG_FILE=orangepi5plus_oh_defconfig
-OUT_PKG_DIR=${PROJECT_ROOT}/out/opi5plus/packages/phone/images
+export DEVICE_NAME=opi5plus
+export PRODUCT_COMPANY=opc
+export PRODUCT_PATH=vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
+OUT_PKG_DIR=${ROOT_DIR}/out/${DEVICE_NAME}/packages/phone/images
 
-OUT_DIR=${PROJECT_ROOT}/out
-KERNEL_SOURCE=${PROJECT_ROOT}/kernel/linux/${KERNEL_VERSION}
-KERNEL_SRC_TMP_PATH=${OUT_DIR}/kernel/src_tmp/${KERNEL_VERSION}
-KERNEL_OBJ_TMP_PATH=${OUT_DIR}/kernel/OBJ/${KERNEL_VERSION}
-DEVICE_DIR=${PROJECT_ROOT}/device/board/opc/opi5plus
-KERNEL_CONFIG_FILE=${DEVICE_DIR}/kernel/configs/${DEFCONFIG_FILE}
-PATCHES_PATH=${DEVICE_DIR}/patches
-HDF_PATCH_FILE=${PATCHES_PATH}/hdf.patch
+KERNEL_SRC_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/src_tmp/${KERNEL_VERSION}
+KERNEL_OBJ_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/OBJ/${KERNEL_VERSION}
+KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/${KERNEL_VERSION}
+DEVICE_DIR=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}
+KERNEL_PATCH_PATH=${DEVICE_DIR}/kernel/kernel_patch/
+HDF_PATCH=${KERNEL_PATCH_PATH}/hdf.patch
+
+NEWIP_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/newip/apply_newip.sh
+TZDRIVER_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/tzdriver/apply_tzdriver.sh
+XPM_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/xpm/apply_xpm.sh
+CED_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/container_escape_detection/apply_ced.sh
+HIDEADDR_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/memory_security/apply_hideaddr.sh
+QOS_AUTH_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/qos_auth/apply_qos_auth.sh
+UNIFIED_COLLECTION_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/ucollection/apply_ucollection.sh
+CODE_SIGN_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/code_sign/apply_code_sign.sh
+
+KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/${DEFCONFIG_FILE}
 
 rm -rf ${KERNEL_SRC_TMP_PATH}
 mkdir -p ${KERNEL_SRC_TMP_PATH}
@@ -43,8 +54,49 @@ cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
 
 cd ${KERNEL_SRC_TMP_PATH}
 
-#hdf patch 打入HDF补丁
-bash ${PATCHES_PATH}/hdf_patch.sh ${PROJECT_ROOT} ${KERNEL_SRC_TMP_PATH} ${HDF_PATCH_FILE}
+#HDF patch
+echo "HDF patch"
+bash ${KERNEL_PATCH_PATH}/hdf_patch.sh ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${HDF_PATCH}
+
+#newip
+if [ -f $NEWIP_PATCH_FILE ]; then
+    bash $NEWIP_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#tzdriver
+if [ -f $TZDRIVER_PATCH_FILE ]; then
+    bash $TZDRIVER_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#xpm
+if [ -f $XPM_PATCH_FILE ]; then
+    bash $XPM_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ced
+if [ -f $CED_PATCH_FILE ]; then
+    bash $CED_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#qos_auth
+if [ -f $QOS_AUTH_PATCH_FILE ]; then
+    bash $QOS_AUTH_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#hideaddr
+if [ -f $HIDEADDR_PATCH_FILE ]; then
+    bash $HIDEADDR_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#ucollection
+if [ -f $UNIFIED_COLLECTION_PATCH_FILE ]; then
+    bash $UNIFIED_COLLECTION_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
+#code_sign
+if [ -f $CODE_SIGN_PATCH_FILE ]; then
+    bash $CODE_SIGN_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
 
 cp -rf ${DEVICE_DIR}/kernel/make*.sh ${KERNEL_SRC_TMP_PATH}/
 #config
