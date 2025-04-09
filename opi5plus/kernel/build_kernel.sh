@@ -44,9 +44,9 @@ rm -rf ${KERNEL_SRC_TMP_PATH}
 mkdir -p ${KERNEL_SRC_TMP_PATH}
 
 rm -rf ${KERNEL_OBJ_TMP_PATH}
-# mkdir -p ${KERNEL_OBJ_TMP_PATH}
+mkdir -p ${KERNEL_OBJ_TMP_PATH}
 
-export KBUILD_OUTPUT=${KERNEL_SRC_TMP_PATH}
+export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
 export INSTALL_MOD_PATH=${OUT_PKG_DIR}/../../../driver_modules
 
 echo "cp kernel source"
