@@ -98,6 +98,9 @@ if [ -f $CODE_SIGN_PATCH_FILE ]; then
     bash $CODE_SIGN_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
 fi
 
+#enable lcd
+# patch -p1 < ${KERNEL_PATCH_PATH}/0001-enable-lcd.patch
+
 cp -rf ${DEVICE_DIR}/kernel/make*.sh ${KERNEL_SRC_TMP_PATH}/
 #config
 cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/arm64/configs/${DEFCONFIG_FILE}
