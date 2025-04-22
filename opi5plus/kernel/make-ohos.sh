@@ -2,13 +2,12 @@
 
 set -e
 
-export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:$PATH
+export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
 IMAGE_SIZE=64  # 64M
 IMAGE_BLOCKS=4096
 
 CPUs=`sed -n "N;/processor/p" /proc/cpuinfo|wc -l`
-TOOLCHAIN_ARM64="${ROOT_DIR}/prebuilts/gcc/linux-x86/aarch64/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin"
-MAKE="make CROSS_COMPILE=${TOOLCHAIN_ARM64}/aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
+MAKE="make CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
 BUILD_PATH=boot_linux
 EXTLINUX_PATH=${BUILD_PATH}/extlinux
 EXTLINUX_CONF=${EXTLINUX_PATH}/extlinux.conf
@@ -24,8 +23,9 @@ ID_DTB=4
 ID_IMAGE=5
 ID_CONF=6
 model_list=(
-	"orangepi_5p          arm64 0xfeb50000 rk3588-orangepi-5-plus Image orangepi5plus_oh_defconfig"
-	"orangepi_cm5         arm64 0xfeb50000 rk3588s-orangepi-cm5   Image orangepi5plus_oh_defconfig"
+	"orangepi_5p          arm64 0xfeb50000 rk3588-orangepi-5-plus  Image orangepi5plus_oh_defconfig"
+	"orangepi_5u          arm64 0xfeb50000 rk3588-orangepi-5-ultra Image orangepi5ultra_oh_defconfig"
+	"orangepi_cm5         arm64 0xfeb50000 rk3588s-orangepi-cm5    Image orangepi5plus_oh_defconfig"
 )
 
 

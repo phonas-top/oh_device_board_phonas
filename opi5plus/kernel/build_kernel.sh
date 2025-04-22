@@ -43,7 +43,7 @@ KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/ke
 rm -rf ${KERNEL_SRC_TMP_PATH}
 mkdir -p ${KERNEL_SRC_TMP_PATH}
 
-rm -rf ${KERNEL_OBJ_TMP_PATH}
+# rm -rf ${KERNEL_OBJ_TMP_PATH}
 mkdir -p ${KERNEL_OBJ_TMP_PATH}
 
 export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
@@ -99,7 +99,8 @@ if [ -f $CODE_SIGN_PATCH_FILE ]; then
 fi
 
 #enable lcd
-# patch -p1 < ${KERNEL_PATCH_PATH}/0001-enable-lcd.patch
+patch -p1 < ${KERNEL_PATCH_PATH}/0001-enable-lcd.patch
+# patch -p1 < ${KERNEL_PATCH_PATH}/0001-tzdriver.patch
 
 cp -rf ${DEVICE_DIR}/kernel/make*.sh ${KERNEL_SRC_TMP_PATH}/
 #config

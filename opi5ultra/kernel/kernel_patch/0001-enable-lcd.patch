@@ -1,0 +1,60 @@
+From dce036268d20271f69c2f6646ba61d3f00d3356d Mon Sep 17 00:00:00 2001
+From: diemit <598757652@qq.com>
+Date: Tue, 22 Apr 2025 09:44:06 +0800
+Subject: [PATCH] enable lcd
+
+---
+ .../dts/rockchip/rk3588-orangepi-5-ultra.dts     | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3588-orangepi-5-ultra.dts b/arch/arm64/boot/dts/rockchip/rk3588-orangepi-5-ultra.dts
+index 34807047d3a1..ef1b94507d9e 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3588-orangepi-5-ultra.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588-orangepi-5-ultra.dts
+@@ -1322,11 +1322,11 @@ &spi4 {
+ };
+ 
+ &dsi1 {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &dsi1_panel {
+-	status = "disabled";
++	status = "okay";
+ 	reset-gpios = <&gpio1 RK_PD3 GPIO_ACTIVE_LOW>;
+ 	enable-gpios = <&gpio1 RK_PD2 GPIO_ACTIVE_HIGH>;
+ 	pinctrl-names = "default";
+@@ -1338,11 +1338,11 @@ &dsi1_in_vp2 {
+ };
+ 
+ &dsi1_in_vp3 {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &route_dsi1 {
+-	status = "disabled";
++	status = "okay";
+ 	connect = <&vp3_out_dsi1>;
+ };
+ 
+@@ -1356,11 +1356,11 @@ gt9xx_0: touchscreen@14 {
+ 		interrupts = <RK_PC1 IRQ_TYPE_LEVEL_LOW>;
+ 		irq-gpios = <&gpio2 RK_PC1 IRQ_TYPE_LEVEL_LOW>;
+ 		reset-gpios = <&gpio2 RK_PC2 GPIO_ACTIVE_HIGH>;
+-		touchscreen-inverted-x;
++		// touchscreen-inverted-x;
+ 		//touchscreen-inverted-y;
+-		touchscreen-swapped-x-y;
+-		touchscreen-size-x = <1280>;
+-		touchscreen-size-y = <800>;
++		// touchscreen-swapped-x-y;
++		touchscreen-size-x = <1080>;
++		touchscreen-size-y = <1920>;
+ 		status = "okay";
+ 	};
+ };
+-- 
+2.34.1
+
