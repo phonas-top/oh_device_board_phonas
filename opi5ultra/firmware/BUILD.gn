@@ -30,82 +30,45 @@ ohos_prebuilt_etc("regulatory.db.p7s") {
   install_enable = true
 }
 
-ohos_prebuilt_etc("brcm.BCM4345C0") {
-  source = "brcm/BCM4345C0.hcd"
+ohos_prebuilt_etc("clm_syn43711a0.blob") {
+  source = "bcmdhd/clm_syn43711a0.blob"
   part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
+  install_images = [ system_base_dir ]
+  module_install_dir = "lib/firmware"
   install_enable = true
 }
 
-ohos_prebuilt_etc("brcm.BCM4345C5") {
-  source = "brcm/BCM4345C5.hcd"
+ohos_prebuilt_etc("config.txt") {
+  source = "bcmdhd/config.txt"
   part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
+  install_images = [ system_base_dir ]
+  module_install_dir = "lib/firmware"
   install_enable = true
 }
 
-ohos_prebuilt_etc("brcm.brcmfmac43455-sdio") {
-  source = "brcm/brcmfmac43455-sdio.bin"
+ohos_prebuilt_etc("fw_syn43711a0_sdio.bin") {
+  source = "bcmdhd/fw_syn43711a0_sdio.bin"
   part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
+  install_images = [ system_base_dir ]
+  module_install_dir = "lib/firmware"
   install_enable = true
 }
 
-ohos_prebuilt_etc("brcm.brcmfmac43455-sdio.clm_blob") {
-  source = "brcm/brcmfmac43455-sdio.clm_blob"
+ohos_prebuilt_etc("nvram_ap6611s.txt") {
+  source = "bcmdhd/nvram_ap6611s.txt"
   part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
+  install_images = [ system_base_dir ]
+  module_install_dir = "lib/firmware"
   install_enable = true
 }
-
-ohos_prebuilt_etc("brcm.brcmfmac43455-sdio.txt") {
-  source = "brcm/brcmfmac43455-sdio.txt"
-  part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
-  install_enable = true
-}
-
-ohos_prebuilt_etc("brcm.brcmfmac43456-sdio") {
-  source = "brcm/brcmfmac43456-sdio.bin"
-  part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
-  install_enable = true
-}
-
-ohos_prebuilt_etc("brcm.brcmfmac43456-sdio.clm_blob") {
-  source = "brcm/brcmfmac43456-sdio.clm_blob"
-  part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
-  install_enable = true
-}
-
-ohos_prebuilt_etc("brcm.brcmfmac43456-sdio.txt") {
-  source = "brcm/brcmfmac43456-sdio.txt"
-  part_name = "device_opi5ultra"
-  install_images = [ ramdisk_base_dir ]
-  module_install_dir = "lib/firmware/brcm"
-  install_enable = true
-}
-
 
 group("firmware") {
   deps = [
     ":regulatory.db",
     ":regulatory.db.p7s",
-    ":brcm.BCM4345C0",
-    ":brcm.BCM4345C5",
-    ":brcm.brcmfmac43455-sdio",
-    ":brcm.brcmfmac43455-sdio.clm_blob",
-    ":brcm.brcmfmac43455-sdio.txt",
-    ":brcm.brcmfmac43456-sdio",
-    ":brcm.brcmfmac43456-sdio.clm_blob",
-    ":brcm.brcmfmac43456-sdio.txt",
+    ":clm_syn43711a0.blob",
+    ":config.txt",
+    ":fw_syn43711a0_sdio.bin",
+    ":nvram_ap6611s.txt",
   ]
 }

@@ -20,7 +20,7 @@ group("opi5ultra_group") {
     "cfg:init_configs",
     "distributedhardware:distributedhardware",
     "kernel:opi5ultra_kernel",
-    # "firmware:firmware",
+    "firmware:firmware",
     "modules:modules_group",
     "chipset:drivers_group",
     "test:test",
