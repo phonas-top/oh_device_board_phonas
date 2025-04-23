@@ -19,8 +19,7 @@
 #define HDF_LOG_TAG HDF_AUDIO_HAL_RENDER
 
 typedef struct _RENDER_DATA_ {
-    struct AlsaMixerCtlElement ctrlLeftVolume;
-    struct AlsaMixerCtlElement ctrlRightVolume;
+    struct AlsaMixerCtlElement ctrlVolume;
     long tempVolume;
 }RenderData;
 
@@ -37,12 +36,9 @@ static int32_t RenderInitImpl(struct AlsaRender *renderIns)
         return HDF_FAILURE;
     }
 
-    SndElementItemInit(&priData->ctrlLeftVolume);
-    SndElementItemInit(&priData->ctrlRightVolume);
-    priData->ctrlLeftVolume.numid = SND_NUMID_DACL_PLAYBACK_VOL;
-    priData->ctrlLeftVolume.name = SND_ELEM_DACL_PLAYBACK_VOL;
-    priData->ctrlRightVolume.numid = SND_NUMID_DACR_PLAYBACK_VOL;
-    priData->ctrlRightVolume.name = SND_ELEM_DACR_PLAYBACK_VOL;
+    SndElementItemInit(&priData->ctrlVolume);
+    priData->ctrlVolume.numid = SND_NUMID_MASTER_PLAYBACK_VOL;
+    priData->ctrlVolume.name = SND_ELEM_MASTER_PLAYBACK_VOL;
     RenderSetPriData(renderIns, (RenderPriData)priData);
 
     return HDF_SUCCESS;
@@ -65,7 +61,8 @@ static int32_t RenderGetVolThresholdImpl(struct AlsaRender *renderIns, long *vol
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementReadRange(cardIns, &priData->ctrlLeftVolume, &_volMin, &_volMax);
+    ret = SndElementReadRange(cardIns, &priData->ctrlVolume, &_volMin, &_volMax);
+    AUDIO_FUNC_LOGD("SndElementReadRange min:%ld, max:%ld", _volMin, _volMax);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("SndElementReadRange fail!");
         return HDF_FAILURE;
@@ -79,24 +76,17 @@ static int32_t RenderGetVolThresholdImpl(struct AlsaRender *renderIns, long *vol
 static int32_t RenderGetVolumeImpl(struct AlsaRender *renderIns, long *volume)
 {
     int32_t ret;
-    long volLeft = 0;
-    long volRight = 0;
     struct AlsaSoundCard *cardIns = (struct AlsaSoundCard *)renderIns;
     RenderData *priData = RenderGetPriData(renderIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementReadInt(cardIns, &priData->ctrlLeftVolume, &volLeft);
+    ret = SndElementReadInt(cardIns, &priData->ctrlVolume, volume);
+    AUDIO_FUNC_LOGD("SndElementReadInt volume:%ld", *volume);
     if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Read left volume fail!");
+        AUDIO_FUNC_LOGE("Read volume fail!");
         return HDF_FAILURE;
     }
-    ret = SndElementReadInt(cardIns, &priData->ctrlRightVolume, &volRight);
-    if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Read right volume fail!");
-        return HDF_FAILURE;
-    }
-    *volume = (volLeft + volRight) >> 1;
 
     return HDF_SUCCESS;
 }
@@ -109,14 +99,10 @@ static int32_t RenderSetVolumeImpl(struct AlsaRender *renderIns, long volume)
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementWriteInt(cardIns, &priData->ctrlLeftVolume, volume);
+    AUDIO_FUNC_LOGD("SndElementWriteInt volume:%ld", volume);
+    ret = SndElementWriteInt(cardIns, &priData->ctrlVolume, volume);
     if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Write left volume fail!");
-        return HDF_FAILURE;
-    }
-    ret = SndElementWriteInt(cardIns, &priData->ctrlRightVolume, volume);
-    if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Write right volume fail!");
+        AUDIO_FUNC_LOGE("Write volume fail!");
         return HDF_FAILURE;
     }
     
@@ -166,17 +152,22 @@ static int32_t RenderStartImpl(struct AlsaRender *renderIns)
     struct AlsaSoundCard *cardIns = (struct AlsaSoundCard *)renderIns;
 
     SndElementItemInit(&elem);
-    elem.numid = SND_NUMID_PLAYBACK_PATH;
-    elem.name = SND_ELEM_PLAYBACK_PATH;
+
     switch (renderIns->descPins) {
         case PIN_OUT_SPEAKER:
-            elem.value = SND_OUT_CARD_SPK_HP;
+            elem.numid = SND_NUMID_SPEAKER_SWITCH;
+            elem.name = SND_ELEM_SPEAKER_SWITCH;
+            elem.value = SND_CARD_ON;
             break;
         case PIN_OUT_HEADSET:
-            elem.value = SND_OUT_CARD_HP;
+            elem.numid = SND_NUMID_HEADPHONE_SWITCH;
+            elem.name = SND_ELEM_HEADPHONE_SWITCH;
+            elem.value = SND_CARD_ON;
             break;
         default:
-            elem.value = SND_OUT_CARD_SPK_HP;
+            elem.numid = SND_NUMID_HEADPHONE_SWITCH;
+            elem.name = SND_ELEM_HEADPHONE_SWITCH;
+            elem.value = SND_CARD_ON;
     }
 
     ret = SndElementWrite(cardIns, &elem);
@@ -198,9 +189,9 @@ static int32_t RenderStopImpl(struct AlsaRender *renderIns)
     CHECK_NULL_PTR_RETURN_DEFAULT(&renderIns->soundCard);
 
     SndElementItemInit(&elem);
-    elem.numid = SND_NUMID_PLAYBACK_PATH;
-    elem.name = SND_ELEM_PLAYBACK_PATH;
-    elem.value = SND_OUT_CARD_OFF;
+    elem.numid = SND_NUMID_SPEAKER_SWITCH;
+    elem.name = SND_ELEM_SPEAKER_SWITCH;
+    elem.value = SND_CARD_OFF;
     ret = SndElementWrite(cardIns, &elem);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("write render fail!");

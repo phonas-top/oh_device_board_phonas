@@ -19,8 +19,7 @@
 #define HDF_LOG_TAG HDF_AUDIO_HAL_CAPTURE
 
 typedef struct _CAPTURE_DATA_ {
-    struct AlsaMixerCtlElement ctrlLeftVolume;
-    struct AlsaMixerCtlElement ctrlRightVolume;
+    struct AlsaMixerCtlElement ctrlVolume;
     long tempVolume;
 }CaptureData;
 
@@ -37,13 +36,19 @@ static int32_t CaptureInitImpl(struct AlsaCapture* captureIns)
         return HDF_FAILURE;
     }
 
-    SndElementItemInit(&priData->ctrlLeftVolume);
-    SndElementItemInit(&priData->ctrlRightVolume);
-    priData->ctrlLeftVolume.numid = SND_NUMID_DACL_CAPTURE_VOL;
-    priData->ctrlLeftVolume.name = SND_ELEM_DACL_CAPTURE_VOL;
-    priData->ctrlRightVolume.numid = SND_NUMID_DACR_CAPTURE_VOL;
-    priData->ctrlRightVolume.name = SND_ELEM_DACR_CAPTURE_VOL;
+    SndElementItemInit(&priData->ctrlVolume);
+    priData->ctrlVolume.numid = SND_NUMID_CAPTURE_VOL;
+    priData->ctrlVolume.name = SND_ELEM_CAPTURE_VOL;
     CaptureSetPriData(captureIns, (CapturePriData)priData);
+
+    struct AlsaMixerCtlElement mixerItem;
+    CHECK_NULL_PTR_RETURN_DEFAULT(captureIns);
+
+    SndElementItemInit(&mixerItem);
+    mixerItem.numid = SND_NUMID_LEFT_PGA_MUX;
+    mixerItem.name = SND_ELEM_LEFT_PGA_MUX;
+    mixerItem.value = SND_LEFT_PGA_MUX_MAIN_MIC;
+    SndElementWrite(&captureIns->soundCard, &mixerItem);
 
     return HDF_SUCCESS;
 }
@@ -65,7 +70,7 @@ static int32_t CaptureGetVolThresholdImpl(struct AlsaCapture *captureIns, long *
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementReadRange(cardIns, &priData->ctrlLeftVolume, &_volMin, &_volMax);
+    ret = SndElementReadRange(cardIns, &priData->ctrlVolume, &_volMin, &_volMax);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("SndElementReadRange fail!");
         return HDF_FAILURE;
@@ -79,25 +84,17 @@ static int32_t CaptureGetVolThresholdImpl(struct AlsaCapture *captureIns, long *
 static int32_t CaptureGetVolumeImpl(struct AlsaCapture *captureIns, long *volume)
 {
     int32_t ret;
-    long volLeft = 0;
-    long volRight = 0;
     struct AlsaSoundCard *cardIns = (struct AlsaSoundCard *)captureIns;
     CaptureData *priData = CaptureGetPriData(captureIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementReadInt(cardIns, &priData->ctrlLeftVolume, &volLeft);
+    ret = SndElementReadInt(cardIns, &priData->ctrlVolume, volume);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("Read left volume fail!");
         return HDF_FAILURE;
     }
-    ret = SndElementReadInt(cardIns, &priData->ctrlRightVolume, &volRight);
-    if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Read right volume fail!");
-        return HDF_FAILURE;
-    }
-    *volume = (volLeft + volRight) >> 1;
-    
+
     return HDF_SUCCESS;
 }
 
@@ -108,14 +105,9 @@ static int32_t CaptureSetVolumeImpl(struct AlsaCapture *captureIns, long volume)
     CaptureData *priData = CaptureGetPriData(captureIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
-    ret = SndElementWriteInt(cardIns, &priData->ctrlLeftVolume, volume);
+    ret = SndElementWriteInt(cardIns, &priData->ctrlVolume, volume);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("Write left volume fail!");
-        return HDF_FAILURE;
-    }
-    ret = SndElementWriteInt(cardIns, &priData->ctrlRightVolume, volume);
-    if (ret != HDF_SUCCESS) {
-        AUDIO_FUNC_LOGE("Write right volume fail!");
         return HDF_FAILURE;
     }
 
@@ -156,9 +148,9 @@ static int32_t CaptureStartImpl(struct AlsaCapture *captureIns)
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns);
 
     SndElementItemInit(&mixerItem);
-    mixerItem.numid = SND_NUMID_CAPUTRE_MIC_PATH;
-    mixerItem.name = SND_ELEM_CAPUTRE_MIC_PATH;
-    mixerItem.value = SND_IN_CARD_MAIN_MIC;
+    mixerItem.numid = SND_NUMID_MAIN_MIC_SWITCH;
+    mixerItem.name = SND_ELEM_MAIN_MIC_SWITCH;
+    mixerItem.value = SND_CARD_ON;
     SndElementWrite(&captureIns->soundCard, &mixerItem);
     
     return HDF_SUCCESS;
@@ -171,9 +163,9 @@ static int32_t CaptureStopImpl(struct AlsaCapture *captureIns)
     CHECK_NULL_PTR_RETURN_DEFAULT(&captureIns->soundCard);
 
     SndElementItemInit(&mixerItem);
-    mixerItem.numid = SND_NUMID_CAPUTRE_MIC_PATH;
-    mixerItem.name = SND_ELEM_CAPUTRE_MIC_PATH;
-    mixerItem.value = SND_IN_CARD_MIC_OFF;
+    mixerItem.numid = SND_NUMID_MAIN_MIC_SWITCH;
+    mixerItem.name = SND_ELEM_MAIN_MIC_SWITCH;
+    mixerItem.value = SND_CARD_OFF;
     SndElementWrite(&captureIns->soundCard, &mixerItem);
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns->soundCard.pcmHandle);
     snd_pcm_drop(captureIns->soundCard.pcmHandle);
@@ -182,19 +174,19 @@ static int32_t CaptureStopImpl(struct AlsaCapture *captureIns)
 
 static int32_t CaptureGetGainThresholdImpl(struct AlsaCapture *captureIns, float *gainMin, float *gainMax)
 {
-    AUDIO_FUNC_LOGE("8541e not support gain operation");
+    AUDIO_FUNC_LOGE("not support gain operation");
     return HDF_SUCCESS;
 }
 
 static int32_t CaptureGetGainImpl(struct AlsaCapture *captureIns, float *volume)
 {
-    AUDIO_FUNC_LOGE("8541e not support gain operation");
+    AUDIO_FUNC_LOGE("not support gain operation");
     return HDF_SUCCESS;
 }
 
 static int32_t CaptureSetGainImpl(struct AlsaCapture *captureIns, float volume)
 {
-    AUDIO_FUNC_LOGE("8541e not support gain operation");
+    AUDIO_FUNC_LOGE("not support gain operation");
     return HDF_SUCCESS;
 }
 

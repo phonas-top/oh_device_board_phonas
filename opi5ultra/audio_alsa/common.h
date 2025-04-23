@@ -16,43 +16,37 @@
 #ifndef ALSA_SND_COMMON_H
 #define ALSA_SND_COMMON_H
 
-/* Playback Path */
-#define     SND_NUMID_PLAYBACK_PATH          1
-#define     SND_ELEM_PLAYBACK_PATH           "Playback Path"
-#define     SND_OUT_CARD_OFF                 "0"   /* close play path */
-#define     SND_OUT_CARD_RCV                 "1"   /* speaker */
-#define     SND_OUT_CARD_SPK                 "2"   /* speaker */
-#define     SND_OUT_CARD_HP                  "3"   /* headphone */
-#define     SND_OUT_CARD_HP_NO_MIC           "4"   /* headphone */
-#define     SND_OUT_CARD_BT                  "5"   /* bluetooth (Don't set!!!) */
-#define     SND_OUT_CARD_SPK_HP              "6"   /* speaker and headphone */
-#define     SND_OUT_CARD_RING_SPK            "7"   /* speaker */
-#define     SND_OUT_CARD_RING_HP             "8"   /* headphone */
-#define     SND_OUT_CARD_RING_HP_NO_MIC      "9"        /* headphone */
-#define     SND_OUT_CARD_RING_SPK_HP         "10"  /* speaker and headphone */
+#define     SND_CARD_ON                       "on"
+#define     SND_CARD_OFF                      "off"
 
-/* Capture MIC Path */
-#define     SND_NUMID_CAPUTRE_MIC_PATH       2
-#define     SND_ELEM_CAPUTRE_MIC_PATH        "Capture MIC Path"
-#define     SND_IN_CARD_MIC_OFF              "0"  /* close capture path */
-#define     SND_IN_CARD_MAIN_MIC             "1"  /* main mic */
-#define     SND_IN_CARD_HANDS_FREE_MIC       "2"  /* hands free mic */
-#define     SND_IN_CARD_BT_SCO_MIC           "3"  /* bluetooth sco mic (Don't set!!!) */
+/* Capture Digital Volume  */
+#define     SND_NUMID_CAPTURE_VOL       25
+#define     SND_ELEM_CAPTURE_VOL        "Capture Digital Volume"
 
-/* DACL Playback Volume  */
-#define     SND_NUMID_DACL_PLAYBACK_VOL      3
-#define     SND_ELEM_DACL_PLAYBACK_VOL       "DACL Playback Volume"
+/* Capture Mute  */
+#define     SND_NUMID_CAPUTRE_MUTE      26
+#define     SND_ELEM_CAPUTRE_MUTE       "Capture Mute"
 
-/* DACR Playback Volume  */
-#define     SND_NUMID_DACR_PLAYBACK_VOL      4
-#define     SND_ELEM_DACR_PLAYBACK_VOL       "DACR Playback Volume"
+/* Master Playback Volume  */
+#define     SND_NUMID_MASTER_PLAYBACK_VOL      31
+#define     SND_ELEM_MASTER_PLAYBACK_VOL       "PCM Volume"
+#define     SND_OUT_PLAYBACK_DEFAULT_VOLUME   "180"  /* min:0 max:192  */
 
-/* DACL Capture Volume  */
-#define     SND_NUMID_DACL_CAPTURE_VOL       5
-#define     SND_ELEM_DACL_CAPTURE_VOL        "DACL Capture Volume"
+/* Headphone Switch  */
+#define     SND_NUMID_HEADPHONE_SWITCH      38
+#define     SND_ELEM_HEADPHONE_SWITCH       "Headphone Switch"
 
-/* DACR Capture Volume  */
-#define     SND_NUMID_DACR_CAPTURE_VOL       6
-#define     SND_ELEM_DACR_CAPTURE_VOL        "DACR Capture Volume"
+/* Speaker Switch  */
+#define     SND_NUMID_SPEAKER_SWITCH      39
+#define     SND_ELEM_SPEAKER_SWITCH       "Speaker Switch"
+
+/* Main Mic Switch  */
+#define     SND_NUMID_MAIN_MIC_SWITCH      40
+#define     SND_ELEM_MAIN_MIC_SWITCH       "Main Mic Switch"
+
+/* Left PGA Mux  */
+#define     SND_NUMID_LEFT_PGA_MUX      42
+#define     SND_ELEM_LEFT_PGA_MUX       "Left PGA Mux"
+#define     SND_LEFT_PGA_MUX_MAIN_MIC    "1" /* Line 2L */
 
 #endif /* ALSA_SND_COMMON_H */
