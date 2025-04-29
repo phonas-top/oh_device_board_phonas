@@ -2,14 +2,12 @@
 
 set -e
 
-export PATH=../../../../prebuilts/clang/ohos/linux-x86_64/llvm/bin/:$PATH
-export PRODUCT_PATH=vendor/opc/f12
+export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
 IMAGE_SIZE=64  # 64M
 IMAGE_BLOCKS=4096
 
 CPUs=`sed -n "N;/processor/p" /proc/cpuinfo|wc -l`
-TOOLCHAIN_ARM64="../../../../prebuilts/gcc/linux-x86/aarch64/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin"
-MAKE="make CROSS_COMPILE=${TOOLCHAIN_ARM64}/aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
+MAKE="make CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
 BUILD_PATH=boot_linux
 EXTLINUX_PATH=${BUILD_PATH}/extlinux
 EXTLINUX_CONF=${EXTLINUX_PATH}/extlinux.conf
