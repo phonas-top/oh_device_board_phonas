@@ -26,6 +26,7 @@ ohos_executable("modetest") {
 
   cflags_c = [
     "-Wno-unused-variable",
+    "-Wno-unused-function",
   ]
 
   include_dirs = [
