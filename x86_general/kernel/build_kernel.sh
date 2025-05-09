@@ -27,6 +27,7 @@ KERNEL_OBJ_TMP_PATH=${ROOT_DIR}/out/${DEVICE_NAME}/kernel/OBJ/${KERNEL_VERSION}
 KERNEL_SOURCE=${ROOT_DIR}/kernel/linux/${KERNEL_VERSION}
 KERNEL_PATCH_PATH=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/kernel_patch/
 HDF_PATCH=${KERNEL_PATCH_PATH}/hdf.patch
+KERNEL_PATCH=${ROOT_DIR}/kernel/linux/patches/${KERNEL_VERSION}/rk3568_patch/kernel.patch
 
 NEWIP_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/newip/apply_newip.sh
 TZDRIVER_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/tzdriver/apply_tzdriver.sh
@@ -36,6 +37,7 @@ HIDEADDR_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/memory_security/appl
 QOS_AUTH_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/qos_auth/apply_qos_auth.sh
 UNIFIED_COLLECTION_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/ucollection/apply_ucollection.sh
 CODE_SIGN_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/code_sign/apply_code_sign.sh
+DEC_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/dec/apply_dec.sh
 
 KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/${DEFCONFIG_FILE}
 #编译ko模式（未启用）
@@ -63,12 +65,13 @@ fi
 
 if [ ${KERNEL_VERSION} == "linux-6.6" ]
 then
-    patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-hungtask.patch
-    patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-.h.patch
+    # patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-hungtask.patch
+    # patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-.h.patch
+    patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-build.patch
     patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
-    patch -p1 < ${KERNEL_PATCH_PATH}/0003-fix-hyperhold.patch
-    patch -p1 < ${KERNEL_PATCH_PATH}/0001-OHPC-DRM-ioctl.patch
-    patch -p1 < ${KERNEL_PATCH_PATH}/0003-OHPC-ashmem-GKI6.6.patch
+    # patch -p1 < ${KERNEL_PATCH_PATH}/0003-fix-hyperhold.patch
+    # patch -p1 < ${KERNEL_PATCH_PATH}/0001-OHPC-DRM-ioctl.patch
+    # patch -p1 < ${KERNEL_PATCH_PATH}/0003-OHPC-ashmem-GKI6.6.patch
 fi
 
 patch -p1 < ${KERNEL_PATCH_PATH}/0002-OHPC-sharefs.patch
@@ -82,6 +85,9 @@ if [ ${KERNEL_VERSION} == "linux-6.6" ]
 then
     sed -i 's/<stdarg.h>/<linux\/stdarg.h>/' ${KERNEL_SRC_TMP_PATH}/bounds_checking_function/include/securec.h
 fi
+
+#kernel patch
+patch -p1 < ${KERNEL_PATCH}
 
 #newip
 if [ -f $NEWIP_PATCH_FILE ]; then
@@ -123,13 +129,17 @@ if [ -f $CODE_SIGN_PATCH_FILE ]; then
     bash $CODE_SIGN_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
 fi
 
+#dec
+if [ -f $DEC_PATCH_FILE ]; then
+    bash $DEC_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
+fi
+
 #config
 cp -rf ${KERNEL_CONFIG_FILE} ${KERNEL_SRC_TMP_PATH}/arch/x86/configs/${DEFCONFIG_FILE}
 #编译ko模式（未启用）
 # bash ${KERNEL_SRC_TMP_PATH}/scripts/kconfig/merge_config.sh -O ${KERNEL_OBJ_TMP_PATH}/ -m ${DEVICE_CONFIG_FILE} ${OH_CONFIG_FILE}
 
-CLANG_HOST_TOOLCHAIN=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin
-export PATH=${CLANG_HOST_TOOLCHAIN}/:$PATH
+export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
 MAKE="make LLVM=1 LLVM_IAS=1 "
 
 ${MAKE} ${DEFCONFIG_FILE}
