@@ -47,6 +47,17 @@ static int32_t RenderInitImpl(struct AlsaRender *renderIns)
 
     
     SndElementItemInit(&elem);
+    elem.numid = SND_NUMID_AUTO_MUTE_MODE;
+    elem.name = SND_ELEM_AUTO_MUTE_MODE;
+    elem.value = 0;
+
+    ret = SndElementWrite(cardIns, &elem);
+    if (ret != HDF_SUCCESS) {
+        AUDIO_FUNC_LOGE("write Auto-Mute Mode fail!");
+        return HDF_FAILURE;
+    }
+
+    SndElementItemInit(&elem);
     elem.numid = SND_NUMID_MASTER_PLAYBACK_VOL;
     elem.name = SND_ELEM_MASTER_PLAYBACK_VOL;
     elem.value = SND_OUT_PLAYBACK_DEFAULT_VOLUME;
@@ -70,20 +81,17 @@ static int32_t RenderSelectSceneImpl(struct AlsaRender *renderIns, enum AudioPor
 static int32_t RenderGetVolThresholdImpl(struct AlsaRender *renderIns, long *volMin, long *volMax)
 {
     int32_t ret;
-    long _volMin = 0;
-    long _volMax = 0;
     struct AlsaSoundCard *cardIns = (struct AlsaSoundCard *)renderIns;
     RenderData *priData = RenderGetPriData(renderIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(cardIns);
     CHECK_NULL_PTR_RETURN_DEFAULT(priData);
 
-    ret = SndElementReadRange(cardIns, &priData->ctrlVolume, &_volMin, &_volMax);
+    ret = SndElementReadRange(cardIns, &priData->ctrlVolume, volMin, volMax);
+    AUDIO_FUNC_LOGD("SndElementReadRange min:%ld, max:%ld", *volMin, *volMax);
     if (ret != HDF_SUCCESS) {
         AUDIO_FUNC_LOGE("SndElementReadRange fail!");
         return HDF_FAILURE;
     }
-    *volMin = _volMin;
-    *volMax = _volMax;
     
     return HDF_SUCCESS;
 }

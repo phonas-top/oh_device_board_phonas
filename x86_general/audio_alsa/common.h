@@ -16,55 +16,31 @@
 #ifndef ALSA_SND_COMMON_H
 #define ALSA_SND_COMMON_H
 
-/* Playback Path */
-#define     SND_NUMID_PLAYBACK_PATH          1
-#define     SND_ELEM_PLAYBACK_PATH           "Playback Path"
-// #define     SND_OUT_CARD_OFF                 "0"   /* close play path */
-#define     SND_OUT_CARD_RCV                 "1"   /* speaker */
-#define     SND_OUT_CARD_SPK                 "2"   /* speaker */
-#define     SND_OUT_CARD_HP                  "3"   /* headphone */
-#define     SND_OUT_CARD_HP_NO_MIC           "4"   /* headphone */
-#define     SND_OUT_CARD_BT                  "5"   /* bluetooth (Don't set!!!) */
-#define     SND_OUT_CARD_SPK_HP              "6"   /* speaker and headphone */
-#define     SND_OUT_CARD_RING_SPK            "7"   /* speaker */
-#define     SND_OUT_CARD_RING_HP             "8"   /* headphone */
-#define     SND_OUT_CARD_RING_HP_NO_MIC      "9"        /* headphone */
-#define     SND_OUT_CARD_RING_SPK_HP         "10"  /* speaker and headphone */
+/* Auto-Mute Mode  */
+#define     SND_NUMID_AUTO_MUTE_MODE      8
+#define     SND_ELEM_AUTO_MUTE_MODE       "Auto-Mute Mode"
 
-/* Capture MIC Path */
-#define     SND_NUMID_CAPUTRE_MIC_PATH       2
-#define     SND_ELEM_CAPUTRE_MIC_PATH        "Capture MIC Path"
-#define     SND_IN_CARD_MIC_OFF              "0"  /* close capture path */
-#define     SND_IN_CARD_MAIN_MIC             "1"  /* main mic */
-#define     SND_IN_CARD_HANDS_FREE_MIC       "2"  /* hands free mic */
-#define     SND_IN_CARD_BT_SCO_MIC           "3"  /* bluetooth sco mic (Don't set!!!) */
+/* Capture Volume  */
+#define     SND_NUMID_CAPTURE_VOL      9
+#define     SND_ELEM_CAPTURE_VOL       "Capture Volume"
+#define     SND_IN_CAPTURE_DEFAULT_VOLUME   "50"  /* min:0 max:63  */
 
-/* DACL Playback Volume  */
-#define     SND_NUMID_DACL_PLAYBACK_VOL      3
-#define     SND_ELEM_DACL_PLAYBACK_VOL       "DACL Playback Volume"
+/* Capture Switch  */
+#define     SND_NUMID_CAPTURE_SWITCH      10
+#define     SND_ELEM_CAPTURE_SWITCH       "Capture Switch"
+#define     SND_IN_CARD_ON                       "on"
+#define     SND_IN_CARD_OFF                      "off"
 
-/* DACR Playback Volume  */
-#define     SND_NUMID_DACR_PLAYBACK_VOL      4
-#define     SND_ELEM_DACR_PLAYBACK_VOL       "DACR Playback Volume"
-
-/* DACL Capture Volume  */
-#define     SND_NUMID_DACL_CAPTURE_VOL       5
-#define     SND_ELEM_DACL_CAPTURE_VOL        "DACL Capture Volume"
-
-/* DACR Capture Volume  */
-#define     SND_NUMID_DACR_CAPTURE_VOL       6
-#define     SND_ELEM_DACR_CAPTURE_VOL        "DACR Capture Volume"
+/* Master Playback Volume  */
+#define     SND_NUMID_MASTER_PLAYBACK_VOL      13
+#define     SND_ELEM_MASTER_PLAYBACK_VOL       "Master Playback Volume"
+#define     SND_OUT_PLAYBACK_DEFAULT_VOLUME   "80"  /* min:0 max:87  */
 
 /* Master Playback Switch  */
 #define     SND_NUMID_MASTER_PLAYBACK_SWITCH      14
 #define     SND_ELEM_MASTER_PLAYBACK_SWITCH       "Master Playback Switch"
 #define     SND_OUT_CARD_ON                       "on"
 #define     SND_OUT_CARD_OFF                      "off"
-
-/* Master Playback Volume  */
-#define     SND_NUMID_MASTER_PLAYBACK_VOL      13
-#define     SND_ELEM_MASTER_PLAYBACK_VOL       "Master Playback Volume"
-#define     SND_OUT_PLAYBACK_DEFAULT_VOLUME   "87"  /* min:0 max:87  */
 
 
 #endif /* ALSA_SND_COMMON_H */
