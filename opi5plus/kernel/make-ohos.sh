@@ -2,7 +2,7 @@
 
 set -e
 
-export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
+export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/gcc/linux-x86/aarch64/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
 IMAGE_SIZE=64  # 64M
 IMAGE_BLOCKS=4096
 
