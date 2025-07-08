@@ -31,6 +31,7 @@
       "build": {
         "sub_component": [
           "//device/board/opc/x86_general:x86_group",
+          "//device/board/opc/x86_general/ptgenbuild:ptgen",
           "//third_party/alsa-utils:alsa-utils"
         ],
         "test": []
