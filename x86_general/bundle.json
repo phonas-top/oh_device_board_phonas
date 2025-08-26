@@ -21,11 +21,14 @@
           "ipc",
           "graphic_surface",
           "window_manager",
-          "graphic_2d"
+          "graphic_2d",
+          "safwk"
         ],
         "third_party": [
           "libdrm",
-          "alsa-lib"
+          "alsa-lib",
+          "vulkan-headers",
+          "zlib"
         ]
       },
       "build": {
