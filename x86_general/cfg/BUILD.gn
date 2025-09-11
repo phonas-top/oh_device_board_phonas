@@ -11,6 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import("//build/ohos.gni")
+import("//vendor/${product_company}/${device_name}/product.gni")
 
 ohos_prebuilt_etc("init.x86_general.cfg") {
   source = "init.x86_general.cfg"
@@ -28,6 +29,11 @@ ohos_prebuilt_etc("init.x86_general.usb.cfg") {
 
 ohos_prebuilt_etc("fstab.x86_general") {
   source = "fstab.x86_general"
+  if (is_qemu) {
+    source = "fstab.x86_general.qemu"
+  }
+  output = "fstab.x86_general"
+
   part_name = "device_x86_general"
   install_images = [ vendor_base_dir ]
   install_enable = true
