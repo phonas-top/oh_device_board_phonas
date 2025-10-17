@@ -21,7 +21,7 @@ group("opi5plus_group") {
     "distributedhardware:distributedhardware",
     "kernel:opi5plus_kernel",
     # "firmware:firmware",
-    "modules:modules_group",
+    # "modules:modules_group",
     "chipset:drivers_group",
     "test:test",
   ]
