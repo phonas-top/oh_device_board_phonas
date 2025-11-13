@@ -54,7 +54,7 @@ function copy_and_patch_kernel_source()
     rm -rf ${KERNEL_OBJ_TMP_PATH}
     mkdir -p ${KERNEL_OBJ_TMP_PATH}
 
-    cp -arf ${KERNEL_SOURCE}/. ${KERNEL_SRC_TMP_PATH}/
+    cp -arf ${KERNEL_SOURCE}/* ${KERNEL_SRC_TMP_PATH}/
 
     cd ${KERNEL_SRC_TMP_PATH}
 
@@ -76,6 +76,7 @@ function copy_and_patch_kernel_source()
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-build.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-scripts.patch
+        patch -p1 < ${KERNEL_PATCH_PATH}/0001-ashmem.patch
     fi
 
     patch -p1 < ${KERNEL_PATCH_PATH}/0002-OHPC-sharefs.patch
@@ -127,6 +128,9 @@ function copy_and_patch_kernel_source()
         bash $DEC_PATCH_FILE ${ROOT_DIR} ${KERNEL_SRC_TMP_PATH} ${DEVICE_NAME} ${KERNEL_VERSION}
     fi
 
+    cp -rf ${DEVICE_DIR}/kernel/dts/* ${KERNEL_SRC_TMP_PATH}/arch/arm64/boot/dts/rockchip
+
+    cp -rf ${DEVICE_DIR}/kernel/drivers ${KERNEL_SRC_TMP_PATH}/
 
     #enable lcd
     # patch -p1 < ${KERNEL_PATCH_PATH}/0001-enable-lcd.patch
@@ -136,7 +140,7 @@ function copy_and_patch_kernel_source()
 
 set +e
 is_kernel_change ${ROOT_DIR}
-KERNEL_SOURCE_CHANGED=$?
+KERNEL_SOURCE_CHANGED=1
 set -e
 if [ ${KERNEL_SOURCE_CHANGED}  -ne 0 ]; then
     echo "kernel or it's deps changed, start source update."

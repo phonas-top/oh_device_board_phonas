@@ -23,9 +23,9 @@ ID_DTB=4
 ID_IMAGE=5
 ID_CONF=6
 model_list=(
-	"orangepi_5p          arm64 0xfeb50000 rk3588-evb7-v11  Image orangepi5plus_oh_defconfig"
-	"orangepi_5u          arm64 0xfeb50000 rk3588-orangepi-5-ultra Image orangepi5ultra_oh_defconfig"
-	"orangepi_cm5         arm64 0xfeb50000 rk3588s-orangepi-cm5    Image orangepi5plus_oh_defconfig"
+	"orangepi_5p          arm64 0xfeb50000 rk3588-orangepi-5-plus      Image orangepi5plus_oh_defconfig"
+	"orangepi_5u          arm64 0xfeb50000 rk3588-orangepi-5-ultra     Image orangepi5ultra_oh_defconfig"
+	"orangepi_cm5         arm64 0xfeb50000 rk3588s-orangepi-cm5-tablet Image orangepi5plus_oh_defconfig"
 )
 
 
@@ -48,7 +48,7 @@ function make_extlinux_conf()
 	echo "label rockchip-kernel-5.10" > ${EXTLINUX_CONF}
 	echo "	kernel /extlinux/${image}" >> ${EXTLINUX_CONF}
 	echo "	fdt /extlinux/${TOYBRICK_DTB}" >> ${EXTLINUX_CONF}
-	cmdline="append earlycon=uart8250,mmio32,${uart} console=ttyFIQ0 root=PARTUUID=614e0000-0000 hardware=opi5p default_boot_device=fe2e0000.mmc rw rootwait ohos.boot.sn=/sys/block/mmcblk1/device/cid ohos.required_mount.system=/dev/block/platform/fe2e0000.mmc/by-name/system@/usr@ext4@ro,barrier=1@wait,required ohos.required_mount.vendor=/dev/block/platform/fe2e0000.mmc/by-name/vendor@/vendor@ext4@ro,barrier=1@wait,required ohos.required_mount.misc=/dev/block/platform/fe2e0000.mmc/by-name/misc@none@none@none@wait,required ohos.required_mount.bootctrl=/dev/block/platform/fe2e0000.mmc/by-name/bootctrl@none@none@none@wait,required"
+	cmdline="append earlycon=uart8250,mmio32,${uart} console=ttyFIQ0 root=PARTUUID=614e0000-0000 hardware=opi5p default_boot_device=fe2e0000.mmc rw rootwait ohos.boot.sn=/sys/block/mmcblk0/device/cid ohos.required_mount.system=/dev/block/platform/fe2e0000.mmc/by-name/system@/usr@ext4@ro,barrier=1@wait,required ohos.required_mount.vendor=/dev/block/platform/fe2e0000.mmc/by-name/vendor@/vendor@ext4@ro,barrier=1@wait,required ohos.required_mount.misc=/dev/block/platform/fe2e0000.mmc/by-name/misc@none@none@none@wait,required ohos.required_mount.bootctrl=/dev/block/platform/fe2e0000.mmc/by-name/bootctrl@none@none@none@wait,required"
 	echo "  ${cmdline}" >> ${EXTLINUX_CONF}
 }
 

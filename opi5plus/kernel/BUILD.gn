@@ -16,7 +16,7 @@ import("//build/ohos.gni")
 import("//build/ohos/kernel/kernel.gni")
 import("../modules/modules_path.gni")
 
-linux_kernel_version = "linux-5.10-opi"
+linux_kernel_version = "linux-6.6"
 kernel_source_dir = "//kernel/linux/$linux_kernel_version"
 
 action("opi5plus_kernel") {
