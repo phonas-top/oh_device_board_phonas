@@ -20,8 +20,8 @@ group("opi5plus_group") {
     "cfg:init_configs",
     "distributedhardware:distributedhardware",
     "kernel:opi5plus_kernel",
-    # "firmware:firmware",
-    # "modules:modules_group",
+    "firmware:firmware",
+    "modules:modules_group",
     "chipset:drivers_group",
     "test:test",
   ]
