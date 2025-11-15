@@ -1,21 +1,25 @@
-From ea7304f458a69c27b4098e3f0d04910995f1835f Mon Sep 17 00:00:00 2001
+From 5a9d5283ccba696c81cc11f2f79cc448f27a448b Mon Sep 17 00:00:00 2001
 From: diemit <598757652@qq.com>
-Date: Sat, 17 May 2025 10:19:15 +0800
-Subject: [PATCH] fix h
+Date: Sat, 15 Nov 2025 11:47:10 +0800
+Subject: [PATCH] fix .h
 
-Change-Id: If813dc3b8e5d4d50099be5f332928c8bd482551d
+Change-Id: Ib656006eb5e2dc0bcd8ce4158bce3335f8c814af
 ---
- include/linux/hyperhold_inf.h | 23 +++++++++++
- include/linux/memcg_policy.h  | 47 +++++++++++++++++++++
- include/linux/mm_purgeable.h  | 77 +++++++++++++++++++++++++++++++++++
- include/linux/reclaim_acct.h  | 48 ++++++++++++++++++++++
- include/linux/xpm_types.h     | 21 ++++++++++
- include/linux/zswapd.h        | 50 +++++++++++++++++++++++
- 6 files changed, 266 insertions(+)
+ include/linux/hyperhold_inf.h  | 23 ++++++++
+ include/linux/memcg_policy.h   | 47 ++++++++++++++++
+ include/linux/mm_purgeable.h   | 77 ++++++++++++++++++++++++++
+ include/linux/reclaim_acct.h   | 48 +++++++++++++++++
+ include/linux/sched.h          | 18 +++++++
+ include/linux/xpm.h            | 99 ++++++++++++++++++++++++++++++++++
+ include/linux/xpm_types.h      | 21 ++++++++
+ include/linux/zswapd.h         | 50 +++++++++++++++++
+ include/trace/events/mmflags.h | 37 +++++++++++++
+ 9 files changed, 420 insertions(+)
  create mode 100644 include/linux/hyperhold_inf.h
  create mode 100644 include/linux/memcg_policy.h
  create mode 100644 include/linux/mm_purgeable.h
  create mode 100644 include/linux/reclaim_acct.h
+ create mode 100644 include/linux/xpm.h
  create mode 100644 include/linux/xpm_types.h
  create mode 100644 include/linux/zswapd.h
 
@@ -238,6 +242,147 @@ index 000000000..5cf26f326
 +#endif
 +
 +#endif /* _RECLAIM_ACCT_H */
+diff --git a/include/linux/sched.h b/include/linux/sched.h
+index f6de62c81..814d06a87 100644
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -846,6 +846,20 @@ struct kmap_ctrl {
+ #endif
+ };
+ 
++#ifdef CONFIG_QOS_CTRL
++struct qos_task_struct {
++	/*
++	 * 'in_qos' marks the qos level o current task, greater value for
++	 * greater qos, range from (NO_QOS, NR_QOS)
++	 *
++	 *
++	 * 'qos_list' use to track task with qos supply in auth_struct
++	 */
++	int                 in_qos;
++	struct list_head    qos_list;
++};
++#endif
++
+ struct task_struct {
+ #ifdef CONFIG_THREAD_INFO_IN_TASK
+ 	/*
+@@ -1672,6 +1686,10 @@ struct task_struct {
+ 	u64				ftoken;
+ #endif
+ 
++#ifdef CONFIG_QOS_CTRL
++	struct qos_task_struct qts;
++#endif
++
+ 	/*
+ 	 * New fields for task_struct should be added above here, so that
+ 	 * they are included in the randomized portion of task_struct.
+diff --git a/include/linux/xpm.h b/include/linux/xpm.h
+new file mode 100644
+index 000000000..2373d9c23
+--- /dev/null
++++ b/include/linux/xpm.h
+@@ -0,0 +1,99 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/*
++ * Copyright (c) 2023 Huawei Device Co., Ltd.
++ */
++
++#ifndef _XPM_H
++#define _XPM_H
++
++#include <linux/mm.h>
++#include <linux/types.h>
++#include <linux/printk.h>
++#include <linux/xpm_types.h>
++#include <linux/hck/lite_hck_xpm.h>
++
++/**
++ * when inodes are destroyed, the corresponding cache must be destroyed
++ */
++static inline void xpm_delete_cache_node_hook(struct inode *file_node)
++{
++	CALL_HCK_LITE_HOOK(xpm_delete_cache_node_lhck, file_node);
++}
++
++/**
++ * check whether input address range is out of the xpm region
++ */
++static inline bool xpm_region_outer_hook(unsigned long addr_start,
++	unsigned long addr_end, unsigned long flags)
++{
++	bool ret = true;
++
++	CALL_HCK_LITE_HOOK(xpm_region_outer_lhck, addr_start,
++		addr_end, flags, &ret);
++	return ret;
++}
++
++/**
++ * get unmapped area in xpm region
++ */
++static inline unsigned long xpm_get_unmapped_area_hook(unsigned long addr,
++	unsigned long len, unsigned long map_flags,
++	unsigned long unmapped_flags)
++{
++	unsigned long ret = 0;
++
++	CALL_HCK_LITE_HOOK(xpm_get_unmapped_area_lhck, addr, len,
++		map_flags, unmapped_flags, &ret);
++	return ret;
++}
++
++/*
++ * check the confliction of a page's xpm flags, make sure a process will
++ * not map any RO page into a writable vma or a WT page into a execuable/XPM
++ * memory region.
++ */
++static inline vm_fault_t xpm_integrity_check_hook(struct vm_area_struct *vma,
++	unsigned int vflags, unsigned long addr, struct page *page)
++{
++	vm_fault_t ret = 0;
++
++	CALL_HCK_LITE_HOOK(xpm_integrity_check_lhck, vma, vflags,
++		addr, page, &ret);
++	return ret;
++}
++
++static inline
++vm_fault_t xpm_integrity_validate_hook(struct vm_area_struct *vma,
++	unsigned int vflags, unsigned long addr, struct page *page)
++{
++	vm_fault_t ret = 0;
++
++	CALL_HCK_LITE_HOOK(xpm_integrity_validate_lhck, vma, vflags,
++		addr, page, &ret);
++	return ret;
++}
++
++static inline
++void xpm_integrity_update_hook(struct vm_area_struct *vma,
++	unsigned int vflags, struct page *page)
++{
++	CALL_HCK_LITE_HOOK(xpm_integrity_update_lhck, vma, vflags, page);
++}
++
++static inline bool xpm_integrity_check_one_page_merge(struct page *page,
++	struct page *kpage)
++{
++	bool ret = true;
++
++	CALL_HCK_LITE_HOOK(xpm_integrity_equal_lhck, page, kpage, &ret);
++	return ret;
++}
++
++#ifdef CONFIG_ARM64
++#define pte_user_mkexec(oldpte, ptent) \
++	((!pte_user_exec(oldpte) && pte_user_exec(ptent)))
++#else
++#define pte_user_mkexec(oldpte, ptent) 1
++#endif
++
++#endif /* _XPM_H */
 diff --git a/include/linux/xpm_types.h b/include/linux/xpm_types.h
 new file mode 100644
 index 000000000..e8a0cec98
@@ -322,6 +467,61 @@ index 000000000..3a9768a35
 +#endif
 +
 +#endif /* _LINUX_ZSWAPD_H */
+diff --git a/include/trace/events/mmflags.h b/include/trace/events/mmflags.h
+index 5078d1dfc..1a8d8a5fc 100644
+--- a/include/trace/events/mmflags.h
++++ b/include/trace/events/mmflags.h
+@@ -109,6 +109,8 @@
+ 
+ #define DEF_PAGEFLAG_NAME(_name) { 1UL <<  PG_##_name, __stringify(_name) }
+ 
++#ifdef CONFIG_SECURITY_XPM
++
+ #define __def_pageflag_names						\
+ 	DEF_PAGEFLAG_NAME(locked),					\
+ 	DEF_PAGEFLAG_NAME(waiters),					\
+@@ -142,6 +144,41 @@ IF_HAVE_PG_ARCH_X(arch_3)						\
+ IF_HAVE_PG_ARCH_X(xpm_readonly)						\
+ IF_HAVE_PG_ARCH_X(xpm_writetainted)
+ 
++#else
++
++#define __def_pageflag_names						\
++	DEF_PAGEFLAG_NAME(locked),					\
++	DEF_PAGEFLAG_NAME(waiters),					\
++	DEF_PAGEFLAG_NAME(error),					\
++	DEF_PAGEFLAG_NAME(referenced),					\
++	DEF_PAGEFLAG_NAME(uptodate),					\
++	DEF_PAGEFLAG_NAME(dirty),					\
++	DEF_PAGEFLAG_NAME(lru),						\
++	DEF_PAGEFLAG_NAME(active),					\
++	DEF_PAGEFLAG_NAME(workingset),					\
++	DEF_PAGEFLAG_NAME(slab),					\
++	DEF_PAGEFLAG_NAME(owner_priv_1),				\
++	DEF_PAGEFLAG_NAME(arch_1),					\
++	DEF_PAGEFLAG_NAME(reserved),					\
++	DEF_PAGEFLAG_NAME(private),					\
++	DEF_PAGEFLAG_NAME(private_2),					\
++	DEF_PAGEFLAG_NAME(writeback),					\
++	DEF_PAGEFLAG_NAME(head),					\
++	DEF_PAGEFLAG_NAME(mappedtodisk),				\
++	DEF_PAGEFLAG_NAME(reclaim),					\
++	DEF_PAGEFLAG_NAME(swapbacked),					\
++	DEF_PAGEFLAG_NAME(unevictable)					\
++IF_HAVE_PG_PURGEABLE(purgeable)						\
++IF_HAVE_PG_MLOCK(mlocked)						\
++IF_HAVE_PG_UNCACHED(uncached)						\
++IF_HAVE_PG_HWPOISON(hwpoison)						\
++IF_HAVE_PG_IDLE(idle)							\
++IF_HAVE_PG_IDLE(young)							\
++IF_HAVE_PG_ARCH_X(arch_2)						\
++IF_HAVE_PG_ARCH_X(arch_3)						\
++
++#endif
++
+ #define show_page_flags(flags)						\
+ 	(flags) ? __print_flags(flags, "|",				\
+ 	__def_pageflag_names						\
 -- 
 2.25.1
 

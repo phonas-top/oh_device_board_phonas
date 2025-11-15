@@ -77,9 +77,8 @@ function copy_and_patch_kernel_source()
         patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-scripts.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-ashmem.patch
+        patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-kconfig.patch
     fi
-
-    patch -p1 < ${KERNEL_PATCH_PATH}/0002-OHPC-sharefs.patch
 
     patch -p1 < ${KERNEL_PATCH_PATH}/0001-add-rk.patch
 
