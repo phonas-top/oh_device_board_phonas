@@ -1,0 +1,479 @@
+#include <dt-bindings/display/drm_mipi_dsi.h>
+#include <dt-bindings/input/rk-input.h>
+#include <dt-bindings/suspend/rockchip-rk3506.h>
+
+/ {
+
+	model = "DIEMIT-M5PI-S Board";
+	compatible = "rockchip,rk3506b-evb1-v10", "rockchip,rk3506";
+
+	leds: leds {
+			compatible = "gpio-leds";
+			work_led: work {
+					gpios = <&gpio3 RK_PB5 GPIO_ACTIVE_LOW>;
+					linux,default-trigger = "heartbeat";
+					status = "okay";
+			};
+	};
+
+	vcc3v3_sd: vcc3v3-sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc3v3_sd";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&vcc_sys>;
+	};
+
+	vccio_sd: vccio_sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vccio_sd";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&vcc_sys>;
+	};
+
+	vcc5v0_otg0: vcc5v0-otg0-regulator {
+			compatible = "regulator-fixed";
+			regulator-name = "vcc5v0_otg0";
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			enable-active-high;
+			pinctrl-names = "default";
+	};
+
+	vcc5v0_otg1: vcc5v0-otg1-regulator {
+			compatible = "regulator-fixed";
+			regulator-name = "vcc5v0_otg1";
+			regulator-boot-on;
+			regulator-always-on;
+			regulator-min-microvolt = <5000000>;
+			regulator-max-microvolt = <5000000>;
+			enable-active-high;
+			pinctrl-names = "default";
+	};
+
+	wireless-bluetooth {
+		status = "disabled";
+	};
+
+	wireless-wlan {
+		status = "disabled";
+	};
+
+	bat: battery {
+		compatible = "simple-battery";
+		charge-full-design-microamp-hours = <3900000>;
+		voltage-max-design-microvolt = <4147000>;
+		voltage-min-design-microvolt = <3000000>;
+	};
+
+	//USB插入检测
+	usb_charger: usb-charger {
+		compatible = "gpio-charger";
+		charger-type = "usb-sdp";
+		gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_HIGH>;
+	};
+
+	vcc_backlight: vcc-backlight {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc_backlight";
+		gpio = <&gpio1 RK_PC3 GPIO_ACTIVE_HIGH>;
+		regulator-boot-on;
+		enable-active-high;
+		regulator-always-on;
+		status = "okay";
+	};
+
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwm0_4ch_2 0 100000000 0>;
+		pwm-names = "backlight";
+		brightness-levels = <
+			0 32 64 96 128 160 192 224 255
+		>;
+    	default-brightness-level = <7>;
+		power-supply = <&vcc_backlight>;
+		status = "okay";
+	};
+
+	vibrator: pwm-vibrator {
+		compatible = "pwm-vibrator";
+		pwm-names = "enable";
+		pwms = <&pwm0_4ch_1 0 20000 0>;
+		status = "okay";
+	};
+
+	/*LCD_DC*/
+    gpio2pb5 {
+        compatible = "regulator-fixed";
+        pinctrl-names = "default";
+        pinctrl-0 = <&gpio2_pb5>;
+        regulator-name = "gpio2_pb5";
+        regulator-always-on;
+    };
+
+    /*LCD_RES*/
+    gpio2pb7 {
+        compatible = "regulator-fixed";
+        pinctrl-names = "default";
+        pinctrl-0 = <&gpio2_pb7>;
+        regulator-name = "gpio2_pb7";
+        regulator-always-on;
+    };
+
+	//外置i2s测试
+	// max98357a_nsd: max98357a {
+	// 	compatible = "maxim,max98357a";
+	// 	#sound-dai-cells = <0>;
+	// 	status = "okay";
+	// };
+
+	// sound-max98357a {
+	// 	compatible = "simple-audio-card";
+	// 	simple-audio-card,name = "MAX98357A-Audio";
+	// 	simple-audio-card,format = "i2s"; /* 固定 I2S 格式（MAX98357A） */
+	// 	simple-audio-card,bitclock-master = <&cpu_dai>;
+	// 	simple-audio-card,frame-master = <&cpu_dai>;
+	// 	simple-audio-card,mclk-fs = <1024>;
+	// 	status = "okay";
+
+	// 	cpu_dai: simple-audio-card,cpu {
+	// 		sound-dai = <&sai2>; /* 绑定处理器 I2S/SAI 控制器 */
+	// 	};
+
+	// 	codec_dai: simple-audio-card,codec {
+	// 		sound-dai = <&max98357a_nsd>;
+	// 	};
+	// };
+};
+
+// &sai2 {
+//     status = "okay";
+// };
+
+&acodec_sound {
+	status = "disabled";
+};
+
+&sai3 {
+    status = "okay";
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+};
+
+//定制休眠
+// &rockchip_suspend {
+// 	rockchip,sleep-mode-config = <
+// 		(0
+// 		| RKPM_ARMOFF_DDRPD
+// 		| RKPM_24M_OSC_DIS
+// 		| RKPM_32K_CLK
+// 		| RKPM_32K_SRC_RC
+// 		| RKPM_PWM0_CH0_REGULATOR
+// 		)
+// 	>;
+
+// 	rockchip,apios-suspend = <
+// 		(0
+// 		| RKPM_PWREN_CORE_GPIO0A2 | RKPM_PWREN_CORE_ACT_LOW
+// 		| RKPM_PWREN_SLEEP_GPIO0A0 | RKPM_PWREN_SLEEP_ACT_LOW
+// 		)
+// 	>;
+
+// #define GPIO0_IOC_GPIO0A_PULL_REG	0xff950200
+// #define GPIO0_IOC_GPIO0B_PULL_REG	0xff950204
+// #define GPIO0_IOC_GPIO0C_PULL_REG	0xff950208
+// #define GPIO0A3_PULL_DOWN		0x00c00080
+// #define GPIO0B0_PULL_DOWN		0x00030002
+// #define GPIO0C5_PULL_DOWN		0x0c000800
+
+// 	/* Note: support max 16 pairs */
+// 	rockchip,sleep-io-config = <
+// 		GPIO0_IOC_GPIO0C_PULL_REG GPIO0C5_PULL_DOWN /* PWM0_CH0_CPU */
+// 		GPIO0_IOC_GPIO0A_PULL_REG GPIO0A3_PULL_DOWN /* PWM0_CH2_LCD_BL */
+// 		GPIO0_IOC_GPIO0B_PULL_REG GPIO0B0_PULL_DOWN /* SAI1_MCLK */
+// 	>;
+// };
+
+&adc_keys {
+	status = "okay";
+
+	/delete-node/ vol-up-key;
+	/delete-node/ vol-down-key;
+	/delete-node/ menu-key;
+	/delete-node/ esc-key;
+
+	key-power {
+		label = "Power";
+		linux,code = <KEY_SLEEP>;
+		press-threshold-microvolt = <16000>;
+		wakeup-source;
+	};
+	
+};
+
+&saradc {
+	status = "okay";
+};
+
+&gpio_keys {
+	/delete-property/ pinctrl-0;
+};
+
+&wake_up {
+	status = "disable";
+};
+
+//dsi未启用
+&dsi_dphy {
+        status = "disabled";
+};
+
+&dsi_in_vop {
+        status = "disabled";
+};
+
+// &dsi_panel {
+//         power-supply = <&vcc3v3_lcd_n>;
+// };
+
+&fspi {
+ flash@0 {
+  spi-max-frequency = <104000000>;
+ };
+};
+
+&gmac0 {
+        status = "disabled";
+};
+
+&gmac1 {
+        status = "disabled";
+};
+
+&i2c0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io25_i2c0_scl
+		     &rm_io24_i2c0_sda>;
+	
+	//陀螺仪驱动
+	icm42670: icm42670@68 {
+        compatible = "invensense,icm42670";
+        reg = <0x68>; // I2C 地址
+        interrupt-parent = <&gpio1>;
+		drive-open-drain = <1>;
+		int1-gpio = <&gpio1 RK_PA1 GPIO_ACTIVE_HIGH>;
+		interrupts = <RK_PA1 IRQ_TYPE_EDGE_FALLING>;
+		status = "okay";
+    };
+
+	ft6x06: ft6x06@38 {
+		compatible = "focaltech,ft6236";
+		reg = <0x38>;
+		interrupt-parent = <&gpio2>;
+		interrupts = <RK_PB6 IRQ_TYPE_LEVEL_LOW>;      /* GPIO2_B7 */
+		touchscreen-size-x = <320>;
+		touchscreen-size-y = <240>;
+		status = "okay";
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io0_i2c1_scl
+			&rm_io1_i2c1_sda>;
+
+	cw2015@62 {
+		status = "okay";
+		compatible = "cellwise,cw2015";
+		reg = <0x62>;
+		cellwise,battery-profile = /bits/ 8
+			<0x17 0x67 0x6C 0x66 0x65 0x64 0x61 0x5B
+			 0x5F 0x75 0x49 0x52 0x50 0x51 0x48 0x3D
+			 0x34 0x2C 0x29 0x21 0x23 0x2D 0x40 0x49
+			 0x25 0x5C 0x0B 0x85 0x10 0x1F 0x31 0x49
+			 0x58 0x5E 0x63 0x6C 0x3E 0x1D 0x9A 0x35
+			 0x0A 0x33 0x15 0x3B 0x70 0x99 0xAB 0x17
+			 0x40 0x75 0x99 0xC4 0x80 0xB5 0xDE 0xCB
+			 0x2F 0x00 0x64 0xA5 0xB5 0x00 0xF8 0x39>;
+		cellwise,monitor-interval-ms = <5000>;
+		monitored-battery = <&bat>;
+		power-supplies = <&usb_charger>;
+	};
+
+};
+
+&i2c2 {
+	status = "okay";
+	pinctrl-0 = <&rm_io2_i2c2_scl
+			&rm_io3_i2c2_sda>;
+};
+
+&sdio_pwrseq {
+        status = "disable";
+};
+
+&spi0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io18_spi0_csn0
+                     &rm_io16_spi0_csn1
+                     &rm_io19_spi0_mosi
+                     &rm_io17_spi0_miso
+                     &rm_io15_spi0_clk>;
+
+	spidev@0{
+		compatible = "rockchip,spidev";
+		spi-max-frequency = <80000000>;
+		reg = <0>;
+	};
+
+	spidev@1{
+		compatible = "rockchip,spidev";
+		spi-max-frequency = <50000000>;
+		reg = <1>;
+	};
+};
+
+&spi1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi1_csn0_pins &spi1_clk_pins>;
+
+	display@0{
+		compatible = "adafruit,yx240qv29", "ilitek,ili9341";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		dc-gpios = <&gpio2 RK_PB5 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio2 RK_PB7 GPIO_ACTIVE_HIGH>;
+		// backlight = <&backlight>;
+	};
+};
+
+
+&mmc {
+	bus-width = <4>;
+	supports-sd;
+	cap-sd-highspeed;
+	cap-mmc-highspeed;
+	no-sdio;
+	no-mmc;
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdmmc_clk_pins &sdmmc_cmd_pins &sdmmc_bus4_pins &sdmmc_det>;
+	cd-gpios = <&gpio2 RK_PC0 GPIO_ACTIVE_LOW>;
+	vmmc-supply = <&vcc3v3_sd>;
+	vqmmc-supply = <&vccio_sd>;
+	no-1-8-v;
+	status = "okay";
+	/delete-property/ ignore-pm-notify;
+	/delete-property/ keep-power-in-suspend;
+	/delete-property/ non-removable;
+	/delete-property/ mmc-pwrseq;
+	/delete-property/ no-sd;
+	/* Some TF cards do not support the SD3.0 */
+	/delete-property/ sd-uhs-sdr104;
+};
+
+&pwm0_4ch_1 {
+	status = "okay";
+	pinctrl-names = "active";
+	pinctrl-0 = <&rm_io13_pwm0_ch1>;
+	assigned-clocks = <&cru CLK_PWM0>;
+	assigned-clock-rates = <100000000>;
+};
+
+&pwm0_4ch_2 {
+	status = "okay";
+	pinctrl-names = "active";
+	pinctrl-0 = <&rm_io28_pwm0_ch2>;
+	assigned-clocks = <&cru CLK_PWM0>;
+	assigned-clock-rates = <100000000>;
+};
+
+&pinctrl {
+
+		/delete-node/ gpio-keys;
+		acodec-dsm {
+			dsm_spk_ctrl: dsm-spk-ctrl {
+				rockchip,pins = <1 RK_PC7 RK_FUNC_GPIO &pcfg_pull_none>;
+			};
+		};
+
+		lcd_pins {
+			/*LCD_DC*/
+			gpio2_pb5:gpio2-pb5 {
+				rockchip,pins = <2 RK_PB5 RK_FUNC_GPIO &pcfg_pull_none>;
+			};
+			/*LCD_RES*/
+			gpio2_pb7:gpio1-pb7 {
+				rockchip,pins = <2 RK_PB7 RK_FUNC_GPIO &pcfg_pull_none>;
+			};
+		};
+
+		gpio-ext {
+			gpio1_pd2: gpio1-pd2 {
+				rockchip,pins = <1 RK_PD2 RK_FUNC_GPIO &pcfg_pull_none>;
+			};
+			gpio1_pd3: gpio1-pd3 {
+				rockchip,pins = <1 RK_PD3 RK_FUNC_GPIO &pcfg_pull_none>;
+			};
+		};
+
+        sdmmc {
+			sdmmc_det: sdmmc-det {
+					rockchip,pins =
+					/* sdmmc_det */
+					<2 RK_PC0 1 &pcfg_pull_up>;
+			};
+        };
+
+};
+
+&acdcdig_dsm {
+	status = "okay";
+	pa-ctl-gpios = <&gpio1 RK_PC7 GPIO_ACTIVE_HIGH>;
+};
+
+&dsm_sound {
+	status = "okay";
+};
+
+// &route_dsi {
+//         status = "disabled";
+// };
+
+&uart1 {
+	dma-names = "tx","rx";
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io6_uart1_tx
+		     &rm_io7_uart1_rx>;
+	status = "okay";
+};
+
+&uart2 {
+	dma-names = "tx","rx";
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io4_uart2_tx
+		     &rm_io5_uart2_rx>;
+	status = "okay";
+};
+
+&u2phy_otg0 {
+        vbus-supply = <&vcc5v0_otg0>;
+        status = "okay";
+};
+
+&u2phy_otg1 {
+        phy-supply = <&vcc5v0_otg1>;
+        status = "okay";
+};
+
+&uart5 {
+	status = "disabled";
+};
