@@ -160,6 +160,7 @@ cd ${KERNEL_SRC_TMP_PATH}
 mkdir -p ${OUT_PKG_DIR}
 
 cp ${KERNEL_SRC_TMP_PATH}/boot_linux.img ${OUT_PKG_DIR}
+cp ${KBUILD_OUTPUT}/zboot.img ${OUT_PKG_DIR}/zboot.img
 cp ${KBUILD_OUTPUT}/resource.img ${OUT_PKG_DIR}/resource.img
 cp ${DEVICE_DIR}/loader/parameter.txt ${OUT_PKG_DIR}/parameter.txt
 cp ${DEVICE_DIR}/loader/MiniLoaderAll.bin ${OUT_PKG_DIR}/MiniLoaderAll.bin

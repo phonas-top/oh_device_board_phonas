@@ -74,6 +74,30 @@ function make_kernel_image()
 	return 0
 }
 
+function make_zboot_image()
+{
+	arch=$1
+	dtb=$2
+	obj_path=${OBJ_PATH%/}
+	if [ -z "${obj_path}" ]; then
+		obj_path=$(pwd)
+	fi
+
+	zboot_img_path=${obj_path}/zboot.img
+	if [ -f "${zboot_img_path}" ]; then
+		echo "  Image:  zboot.img is ready (${zboot_img_path})"
+		return 0
+	fi
+
+	ARCH=${arch} srctree=$(pwd) objtree=${obj_path} ./scripts/mkimg --dtb ${dtb}.dtb
+	if [ ! -f "${zboot_img_path}" ]; then
+		echo "FAIL: ./scripts/mkimg --dtb ${dtb}.dtb"
+		return 1
+	fi
+
+	return 0
+}
+
 function make_ext2_image()
 {
 	blocks=${IMAGE_BLOCKS}
@@ -108,6 +132,10 @@ function make_boot_linux()
 	if [ $? -ne 0 ]; then
 		exit 1
 	fi
+	make_zboot_image ${arch} ${dtb}
+	if [ $? -ne 0 ]; then
+		exit 1
+	fi
 	make_extlinux_conf ${dtb_path} ${uart} ${image}
 	cp -f ${OBJ_PATH}arch/${arch}/boot/${image} ${EXTLINUX_PATH}/
 	cp -f ${OBJ_PATH}${dtb_path}/${dtb}.dtb ${EXTLINUX_PATH}/${TOYBRICK_DTB}
@@ -125,4 +153,3 @@ for i in "${model_list[@]}"; do
 		found=1
 	fi
 done
-
