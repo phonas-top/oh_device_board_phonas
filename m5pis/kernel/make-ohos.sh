@@ -3,7 +3,7 @@
 set -e
 
 export PATH=${ROOT_DIR}/prebuilts/clang/ohos/linux-x86_64/llvm/bin/:${ROOT_DIR}/prebuilts/gcc/linux-x86/arm/gcc-linaro-7.5.0-arm-linux-gnueabi/bin/:${ROOT_DIR}/prebuilts/develop_tools/pahole/bin/:$PATH
-IMAGE_SIZE=64  # 64M
+IMAGE_SIZE=10  # 64M
 IMAGE_BLOCKS=4096
 
 CPUs=`sed -n "N;/processor/p" /proc/cpuinfo|wc -l`
@@ -46,7 +46,7 @@ function make_extlinux_conf()
 	echo "label rockchip-kernel-5.10" > ${EXTLINUX_CONF}
 	echo "	kernel /extlinux/${image}" >> ${EXTLINUX_CONF}
 	echo "	fdt /extlinux/${TOYBRICK_DTB}" >> ${EXTLINUX_CONF}
-	cmdline="append earlycon=uart8250,mmio32,${uart} console=ttyFIQ0 root=PARTUUID=614e0000-0000 hardware=m5pis default_boot_device=fe2e0000.mmc rw rootwait ohos.boot.sn=/sys/block/mmcblk0/device/cid ohos.required_mount.system=/dev/block/platform/fe2e0000.mmc/by-name/system@/usr@ext4@ro,barrier=1@wait,required ohos.required_mount.vendor=/dev/block/platform/fe2e0000.mmc/by-name/vendor@/vendor@ext4@ro,barrier=1@wait,required ohos.required_mount.misc=/dev/block/platform/fe2e0000.mmc/by-name/misc@none@none@none@wait,required ohos.required_mount.bootctrl=/dev/block/platform/fe2e0000.mmc/by-name/bootctrl@none@none@none@wait,required"
+	cmdline="append earlycon=uart8250,mmio32,${uart} console=ttyFIQ0 root=PARTUUID=614e0000-0000 hardware=m5pis "
 	echo "  ${cmdline}" >> ${EXTLINUX_CONF}
 }
 

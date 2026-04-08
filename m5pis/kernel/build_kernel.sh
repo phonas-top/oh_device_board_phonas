@@ -129,7 +129,7 @@ function copy_and_patch_kernel_source()
 
     cp -rf ${DEVICE_DIR}/kernel/dts/* ${KERNEL_SRC_TMP_PATH}/arch/arm/boot/dts/rockchip
 
-    # cp -rf ${DEVICE_DIR}/kernel/drivers ${KERNEL_SRC_TMP_PATH}/
+    cp -rf ${DEVICE_DIR}/kernel/drivers ${KERNEL_SRC_TMP_PATH}/
 
     #enable lcd
     # patch -p1 < ${KERNEL_PATCH_PATH}/0001-enable-lcd.patch
