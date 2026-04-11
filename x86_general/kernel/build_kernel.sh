@@ -75,6 +75,7 @@ function copy_and_patch_kernel_source()
         patch -p1 < ${KERNEL_PATCH_PATH}/0002-fix-watchdog.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-scripts.patch
         patch -p1 < ${KERNEL_PATCH_PATH}/0001-ashmem.patch
+        patch -p1 < ${KERNEL_PATCH_PATH}/0001-fix-6.1.patch
     fi
 
     patch -p1 < ${KERNEL_PATCH_PATH}/0002-OHPC-sharefs.patch
@@ -138,7 +139,7 @@ function copy_and_patch_kernel_source()
 
 set +e
 is_kernel_change ${ROOT_DIR}
-KERNEL_SOURCE_CHANGED=$?
+KERNEL_SOURCE_CHANGED=1
 set -e
 if [ ${KERNEL_SOURCE_CHANGED}  -ne 0 ]; then
     echo "kernel or it's deps changed, start source update."
