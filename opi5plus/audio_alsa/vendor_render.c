@@ -155,8 +155,8 @@ static int32_t RenderStartImpl(struct AlsaRender *renderIns)
 
     switch (renderIns->descPins) {
         case PIN_OUT_SPEAKER:
-            elem.numid = SND_NUMID_SPEAKER_SWITCH;
-            elem.name = SND_ELEM_SPEAKER_SWITCH;
+            elem.numid = SND_NUMID_OUT2_SWITCH;
+            elem.name = SND_ELEM_OUT2_SWITCH;
             elem.value = SND_CARD_ON;
             break;
         case PIN_OUT_HEADSET:
@@ -189,8 +189,8 @@ static int32_t RenderStopImpl(struct AlsaRender *renderIns)
     CHECK_NULL_PTR_RETURN_DEFAULT(&renderIns->soundCard);
 
     SndElementItemInit(&elem);
-    elem.numid = SND_NUMID_SPEAKER_SWITCH;
-    elem.name = SND_ELEM_SPEAKER_SWITCH;
+    elem.numid = SND_NUMID_OUT2_SWITCH;
+    elem.name = SND_ELEM_OUT2_SWITCH;
     elem.value = SND_CARD_OFF;
     ret = SndElementWrite(cardIns, &elem);
     if (ret != HDF_SUCCESS) {

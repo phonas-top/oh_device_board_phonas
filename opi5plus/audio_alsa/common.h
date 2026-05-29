@@ -49,4 +49,9 @@
 #define     SND_ELEM_LEFT_PGA_MUX       "Left PGA Mux"
 #define     SND_LEFT_PGA_MUX_MAIN_MIC    "1" /* Line 2L */
 
+/* OUT2 Switch  */
+#define     SND_NUMID_OUT2_SWITCH      56
+#define     SND_ELEM_OUT2_SWITCH       "OUT2 Switch"
+
+
 #endif /* ALSA_SND_COMMON_H */

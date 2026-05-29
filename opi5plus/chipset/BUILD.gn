@@ -15,6 +15,7 @@ import("//build/ohos.gni")
 
 group("drivers_group") {
   deps = [
-    # "bluetooth:libbt_vendor",
+    "bluetooth:libbt_vendor",
+    "bluetooth:rtkcmd",
   ]
 }

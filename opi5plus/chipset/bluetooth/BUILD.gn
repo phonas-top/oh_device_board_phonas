@@ -3,10 +3,74 @@
 import("//build/ohos.gni")
 import("//build/ohos/ndk/ndk.gni")
 
+rtkbt_firmware_files = [
+  "rtl8852as_config",
+  "rtl8852as_config_vendor",
+  "rtl8852as_fw",
+  "rtl8852au_config",
+  "rtl8852au_config_vendor",
+  "rtl8852au_fw",
+  "rtl8852bs_config",
+  "rtl8852bs_fw",
+  "rtl8852bu_config",
+  "rtl8852bu_fw",
+  "rtl8852cs_config",
+  "rtl8852cs_fw",
+  "rtl8852cu_config",
+  "rtl8852cu_fw",
+]
+
+rtkbt_firmware_deps = []
+linux_rtl_bt_firmware_deps = []
+
+linux_rtl_bt_firmware_files = [
+  {
+    source = "rtl8852bu_config"
+    output = "rtl8852bu_config.bin"
+  },
+  {
+    source = "rtl8852bu_fw"
+    output = "rtl8852bu_fw.bin"
+  },
+]
+
+foreach(firmware_file, rtkbt_firmware_files) {
+  ohos_prebuilt_etc("rtkbt_${firmware_file}") {
+    source = "../rtkbt/vendor/firmware_box/${firmware_file}"
+    part_name = "device_opi5plus"
+    install_images = [ vendor_base_dir ]
+    module_install_dir = "etc/firmware"
+    install_enable = true
+  }
+  rtkbt_firmware_deps += [ ":rtkbt_${firmware_file}" ]
+}
+
+foreach(firmware_file, linux_rtl_bt_firmware_files) {
+  ohos_prebuilt_etc("linux_${firmware_file.output}") {
+    source = "../rtkbt/vendor/firmware_box/${firmware_file.source}"
+    output = firmware_file.output
+    part_name = "device_opi5plus"
+    install_images = [
+      ramdisk_base_dir,
+      system_base_dir,
+    ]
+    module_install_dir = "lib/firmware/rtl_bt"
+    install_enable = true
+  }
+  linux_rtl_bt_firmware_deps += [ ":linux_${firmware_file.output}" ]
+}
+
+ohos_prebuilt_etc("rtkbt_conf") {
+  source = "../rtkbt/vendor/etc/bluetooth/rtkbt.conf"
+  part_name = "device_opi5plus"
+  install_images = [ vendor_base_dir ]
+  module_install_dir = "etc/bluetooth"
+  install_enable = true
+}
+
 config("bt_warnings") {
   cflags = [
     "-Wall",
-    "-Werror",
     "-Wno-switch",
     "-Wno-unused-function",
     "-Wno-unused-parameter",
@@ -20,15 +84,32 @@ config("bt_warnings") {
 ohos_shared_library("libbt_vendor") {
   output_name = "libbt_vendor"
   sources = [
-    "src/bt_vendor_brcm.c",
-    "src/conf.c",
-    "src/hardware.c",
-    "src/upio.c",
-    "src/userial_vendor.c",
+    "libbt-vendor/src/rtk_socket.c",
+    "libbt-vendor/src/bt_vendor_rtk.c",
+    "libbt-vendor/src/hardware.c",
+    "libbt-vendor/src/userial_vendor.c",
+    "libbt-vendor/src/upio.c",
+    "libbt-vendor/src/bt_list.c",
+    "libbt-vendor/src/bt_skbuff.c",
+    "libbt-vendor/src/hci_h5.c",
+    "libbt-vendor/src/rtk_parse.c",
+    "libbt-vendor/src/rtk_btservice.c",
+    "libbt-vendor/src/hardware_uart.c",
+    "libbt-vendor/src/hardware_usb.c",
+    "libbt-vendor/src/rtk_heartbeat.c",
+    "libbt-vendor/src/rtk_poll.c",
+    "libbt-vendor/src/rtk_btsnoop_net.c",
+    "libbt-vendor/codec/plc/sbcplc.c",
+    "libbt-vendor/codec/sbc/sbc.c",
+    "libbt-vendor/codec/sbc/sbc_primitives.c",
+    "libbt-vendor/codec/sbc/sbc_primitives_mmx.c",
+    "libbt-vendor/codec/sbc/sbc_primitives_neon.c",
   ]
 
   include_dirs = [
-    "include",
+    "libbt-vendor/include",
+    "libbt-vendor/codec/sbc",
+    "libbt-vendor/codec/plc",
     "//base/hiviewdfx/hilog/interfaces/native/innerkits/include",
     "//foundation/communication/bluetooth/services/bluetooth/hardware/include",
   ]
@@ -51,6 +132,9 @@ ohos_shared_library("libbt_vendor") {
 
   configs = [ ":bt_warnings" ]
 
+  deps = [ ":rtkbt_conf" ] + rtkbt_firmware_deps +
+         linux_rtl_bt_firmware_deps
+
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
@@ -60,4 +144,15 @@ ohos_shared_library("libbt_vendor") {
   install_images = [ chipset_base_dir ]
 
   part_name = "device_opi5plus"
+}
+
+ohos_executable("rtkcmd") {
+
+  sources = [
+    "rtkcmd/rtkcmd.c",
+  ]
+
+  part_name = "device_opi5plus"
+  install_images = [ system_base_dir ]
+  install_enable = true
 }
