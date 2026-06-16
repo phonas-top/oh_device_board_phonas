@@ -49,81 +49,81 @@
         {
             "type": "UIImageView",
             "id": "OHOSIcon_Image",
-            "x": 120,
-            "y": 426,
-            "w": 480,
-            "h": 60,
+            "x": 180,
+            "y": 639,
+            "w": 720,
+            "h": 90,
             "resPath": "/resources/images/icon/lightOUCOHlogo.png"
         },
         {
             "type": "UILabelButton",
             "id": "SdUpdate_Button",
             "text": "[LABEL_UPDATE_FROM_SDCARD]",
-            "x": 48,
-            "y": 800,
-            "w": 624,
-            "h": 80,
-            "fontSize": 32
+            "x": 72,
+            "y": 1200,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
         },
         {
             "type": "UILabelButton",
             "id": "RebootDevice_Button",
             "text": "[LABEL_REBOOT_DEVICE]",
-            "x": 48,
-            "y": 1130,
-            "w": 624,
-            "h": 60,
-            "fontSize": 32
+            "x": 72,
+            "y": 1695,
+            "w": 936,
+            "h": 90,
+            "fontSize": 48
         },
         {
             "type": "UILabelButton",
             "id": "FactoryRstNormal_Button",
             "text": "[LABEL_USER_DATA_RESET]",
-            "x": 48,
-            "y": 910,
-            "w": 624,
-            "h": 80,
-            "fontSize": 32
+            "x": 72,
+            "y": 1365,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
         },
         {
             "type": "UILabelButton",
             "id": "FactoryRst_Button",
             "text": "[LABEL_USER_DATA_RESET]",
-            "x": 48,
-            "y": 910,
-            "w": 624,
-            "h": 80,
-            "fontSize": 32
+            "x": 72,
+            "y": 1365,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
         },
         {
             "type": "UILabelButton",
             "id": "Reboot_Button",
             "text": "[LABEL_REBOOT]",
-            "x": 48,
-            "y": 1020,
-            "w": 624,
-            "h": 80,
-            "fontSize": 32
+            "x": 72,
+            "y": 1530,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
         },
         {
             "type": "UILabelButton",
             "id": "Shutdown_Button",
             "text": "[LABEL_SHUTDOWN]",
-            "x": 48,
-            "y": 1130,
-            "w": 624,
-            "h": 80,
-            "fontSize": 32
+            "x": 72,
+            "y": 1695,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
         },
         {
             "type": "UILabel",
             "id": "Usage_Label",
             "text": "[LABEL_MENU_USAGE]",
-            "x": 62,
-            "y": 548,
-            "w": 596,
-            "h": 38,
-            "fontSize": 28,
+            "x": 93,
+            "y": 822,
+            "w": 894,
+            "h": 57,
+            "fontSize": 42,
             "fontColor": "#00000099"
         }
     ]
