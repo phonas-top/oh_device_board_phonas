@@ -49,6 +49,13 @@ ohos_prebuilt_etc("fstab.updater") {
   part_name = "device_opi5plus"
 }
 
+ohos_prebuilt_etc("update_service_cert") {
+  source = "config/update_service_cert.pem"
+  relative_install_dir = "ssl/certs"
+  install_images = [ "system" ]
+  part_name = "device_opi5plus"
+}
+
 ohos_prebuilt_etc("updater_resources_images") {
   source = "resources/images"
   module_install_dir = "resources"
@@ -74,6 +81,7 @@ group("updater_files") {
   deps = [
     ":fstab.updater",
     ":signing_cert.crt",
+    ":update_service_cert",
     ":updater_init.cfg",
     ":updater_init_opi5p_usb.cfg",
     ":updater_ueventd.cfg",
