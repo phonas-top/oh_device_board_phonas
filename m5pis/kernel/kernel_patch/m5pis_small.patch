@@ -10,3 +10,139 @@ index ec84ad106568..9d7b05055726 100644
  
  enum {
  	BINDER_TYPE_BINDER	= B_PACK_CHARS('s', 'b', '*', B_TYPE_LARGE),
+diff --git a/drivers/staging/hilog/hilog.c b/drivers/staging/hilog/hilog.c
+index 0b26c9736d9b..a749651efb59 100644
+--- a/drivers/staging/hilog/hilog.c
++++ b/drivers/staging/hilog/hilog.c
+@@ -20,6 +20,8 @@
+ #include <linux/fs.h>
+ #include <linux/slab.h>
+ #include <linux/cdev.h>
++#include <linux/device.h>
++#include <linux/err.h>
+ #include <linux/sched.h>
+ #include <linux/time.h>
+ #include <linux/timex.h>
+@@ -27,7 +29,7 @@
+ #include <linux/version.h>
+ 
+ #ifndef HILOGDEV_MAJOR
+-#define HILOGDEV_MAJOR 245
++#define HILOGDEV_MAJOR 0
+ #endif
+ 
+ #ifndef HILOG_NR_DEVS
+@@ -43,6 +45,8 @@ static int hilog_major = HILOGDEV_MAJOR;
+ module_param(hilog_major, int, 0444);
+ 
+ struct cdev g_hilog_cdev;
++static struct class *hilog_class;
++static struct device *hilog_device;
+ 
+ #define HILOG_BUFFER ((size_t)CONFIG_HILOG_BUFFER_SIZE)
+ #define HILOG_DRIVER "/dev/hilog"
+@@ -350,11 +354,11 @@ static ssize_t hilog_write(struct file *file,
+ 	return hilog_write_internal(user_buf, count);
+ }
+ 
+-static void hilog_device_init(void)
++static int hilog_device_init(void)
+ {
+ 	hilog_dev.buffer = kmalloc(HILOG_BUFFER, GFP_KERNEL);
+ 	if (!hilog_dev.buffer)
+-		return;
++		return -ENOMEM;
+ 
+ 	init_waitqueue_head(&hilog_dev.wq);
+ 	mutex_init(&hilog_dev.mtx);
+@@ -362,14 +366,22 @@ static void hilog_device_init(void)
+ 	hilog_dev.hdr_off = 0;
+ 	hilog_dev.size = 0;
+ 	hilog_dev.count = 0;
++
++	return 0;
+ }
+ 
+ static int __init hilogdev_init(void)
+ {
+ 	int result;
+-	dev_t devno = MKDEV(hilog_major, 0);
++	dev_t devno;
+ 
+-	result = register_chrdev_region(devno, 2, "hilog");
++	if (hilog_major) {
++		devno = MKDEV(hilog_major, 0);
++		result = register_chrdev_region(devno, HILOG_NR_DEVS, "hilog");
++	} else {
++		result = alloc_chrdev_region(&devno, 0, HILOG_NR_DEVS, "hilog");
++		hilog_major = MAJOR(devno);
++	}
+ 	if (result < 0) {
+ 		pr_emerg("\t register hilog error %d\n", result);
+ 		return result;
+@@ -379,14 +391,54 @@ static int __init hilogdev_init(void)
+ 	g_hilog_cdev.owner = THIS_MODULE;
+ 	g_hilog_cdev.ops = &hilog_fops;
+ 
+-	cdev_add(&g_hilog_cdev, MKDEV(hilog_major, 0), HILOG_NR_DEVS);
++	result = cdev_add(&g_hilog_cdev, MKDEV(hilog_major, 0), HILOG_NR_DEVS);
++	if (result < 0)
++		goto unregister_chrdev;
++
++	hilog_class = class_create("hilog");
++	if (IS_ERR(hilog_class)) {
++		result = PTR_ERR(hilog_class);
++		hilog_class = NULL;
++		goto del_cdev;
++	}
++
++	hilog_device = device_create(hilog_class, NULL, MKDEV(hilog_major, 1),
++				     NULL, "hilog");
++	if (IS_ERR(hilog_device)) {
++		result = PTR_ERR(hilog_device);
++		hilog_device = NULL;
++		goto destroy_class;
++	}
++
++	result = hilog_device_init();
++	if (result < 0)
++		goto destroy_device;
++
++	pr_info("\t hilog registered major=%d minor=1\n", hilog_major);
+ 
+-	hilog_device_init();
+ 	return 0;
++
++destroy_device:
++	device_destroy(hilog_class, MKDEV(hilog_major, 1));
++destroy_class:
++	class_destroy(hilog_class);
++	hilog_class = NULL;
++del_cdev:
++	cdev_del(&g_hilog_cdev);
++unregister_chrdev:
++	unregister_chrdev_region(MKDEV(hilog_major, 0), HILOG_NR_DEVS);
++	return result;
+ }
+ 
+ static void __exit hilog_exit_module(void)
+ {
++	kfree(hilog_dev.buffer);
++	hilog_dev.buffer = NULL;
++	if (hilog_class) {
++		device_destroy(hilog_class, MKDEV(hilog_major, 1));
++		class_destroy(hilog_class);
++		hilog_class = NULL;
++	}
+ 	cdev_del(&g_hilog_cdev);
+ 	unregister_chrdev_region(MKDEV(hilog_major, 0), HILOG_NR_DEVS);
+ }
+@@ -396,7 +448,7 @@ static int __init hilog_init_module(void)
+ 	int state = hilogdev_init();
+ 
+ 	pr_info("\t hilog_init Start%d\n", state);
+-	return 0;
++	return state;
+ }
+ 
+ module_init(hilog_init_module);
