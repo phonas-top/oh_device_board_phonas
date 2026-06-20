@@ -7,7 +7,7 @@ IMAGE_SIZE=10  # 64M
 IMAGE_BLOCKS=4096
 
 CPUs=`sed -n "N;/processor/p" /proc/cpuinfo|wc -l`
-MAKE="make CROSS_COMPILE=arm-linux-gnueabi- "
+MAKE="make CROSS_COMPILE=arm-linux-gnueabi- LLVM=1 LLVM_IAS=1"
 BUILD_PATH=boot_linux
 EXTLINUX_PATH=${BUILD_PATH}/extlinux
 EXTLINUX_CONF=${EXTLINUX_PATH}/extlinux.conf
