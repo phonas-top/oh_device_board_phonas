@@ -71,10 +71,8 @@ static int32_t RenderInitImpl(struct AlsaRender *renderIns)
     return HDF_SUCCESS;
 }
 
-static int32_t RenderSelectSceneImpl(struct AlsaRender *renderIns, enum AudioPortPin descPins,
-    const struct PathDeviceInfo *deviceInfo)
+static int32_t RenderSelectSceneImpl(struct AlsaRender *renderIns, const struct AudioHwRenderParam *param)
 {
-    renderIns->descPins = descPins;
     return HDF_SUCCESS;
 }
 
@@ -166,7 +164,7 @@ static int32_t RenderSetMuteImpl(struct AlsaRender *renderIns, bool muteFlag)
     return HDF_SUCCESS;
 }
 
-static int32_t RenderStartImpl(struct AlsaRender *renderIns)
+static int32_t RenderStartImpl(struct AlsaRender *renderIns, const struct AudioHwRenderParam *param)
 {
     int32_t ret;
     struct AlsaMixerCtlElement elem;
@@ -271,4 +269,16 @@ int32_t RenderOverrideFunc(struct AlsaRender *renderIns)
     }
 
     return HDF_SUCCESS;
+}
+
+int32_t RenderGetSceneDev(enum AudioCategory scene)
+{
+    if (scene < AUDIO_IN_MEDIA || scene > AUDIO_MMAP_NOIRQ) {
+        scene = AUDIO_IN_MEDIA;
+    }
+    if (scene == AUDIO_IN_CALL) {
+        return 4;
+    } else {
+        return -1;
+    }
 }

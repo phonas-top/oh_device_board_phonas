@@ -60,10 +60,8 @@ static int32_t CaptureInitImpl(struct AlsaCapture* captureIns)
     return HDF_SUCCESS;
 }
 
-static int32_t CaptureSelectSceneImpl(struct AlsaCapture *captureIns, enum AudioPortPin descPins,
-    const struct PathDeviceInfo *deviceInfo)
+static int32_t CaptureSelectSceneImpl(struct AlsaCapture *captureIns, const struct AudioHwCaptureParam *param)
 {
-    captureIns->descPins = descPins;
     return HDF_SUCCESS;
 }
 
@@ -146,7 +144,7 @@ static int32_t CaptureSetMuteImpl(struct AlsaCapture *captureIns, bool muteFlag)
     return HDF_SUCCESS;
 }
 
-static int32_t CaptureStartImpl(struct AlsaCapture *captureIns)
+static int32_t CaptureStartImpl(struct AlsaCapture *captureIns, const struct AudioHwCaptureParam *param)
 {
     struct AlsaMixerCtlElement mixerItem;
     CHECK_NULL_PTR_RETURN_DEFAULT(captureIns);
@@ -222,4 +220,16 @@ int32_t CaptureOverrideFunc(struct AlsaCapture *captureIns)
     }
     
     return HDF_SUCCESS;
+}
+
+int32_t CaptureGetSceneDev(enum AudioCategory scene)
+{
+    if (scene < AUDIO_IN_MEDIA || scene > AUDIO_MMAP_NOIRQ) {
+        scene = AUDIO_IN_MEDIA;
+    }
+    if (scene == AUDIO_IN_CALL) {
+        return 4;
+    } else {
+        return -1;
+    }
 }
