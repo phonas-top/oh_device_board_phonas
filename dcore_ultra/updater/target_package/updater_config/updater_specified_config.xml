@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package>
+    <head name="Component header information">
+        <info fileVersion="03" prdID="opc" softVersion="OpenHarmony 6.1.0.32" date="2026-6-18" time="12:30">head info</info>
+    </head>
+    <group name = "Component information">
+	<component compAddr="system" compId="1" resType="5" compType="0" compVer="1.0">/home/diemit/ohos_61_lts/out/dcore_ultra/packages/phone/images/system.img</component>
+	<component compAddr="vendor" compId="2" resType="5" compType="0" compVer="1.0">/home/diemit/ohos_61_lts/out/dcore_ultra/packages/phone/images/vendor.img</component>
+    <component compAddr="updater" compId="3" resType="5" compType="0" compVer="1.0">/home/diemit/ohos_61_lts/out/dcore_ultra/packages/phone/images/updater.img</component>
+    </group>
+</package>

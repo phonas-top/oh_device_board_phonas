@@ -1,0 +1,130 @@
+{
+    "id": "menu",
+    "bgColor" : "#000000ff",
+    "subpages" : [
+        {
+            "id":"normal",
+            "coms":[
+                "OHOSIcon_Image",
+                "SdUpdate_Button",
+                "FactoryRstNormal_Button",
+                "Reboot_Button",
+                "Shutdown_Button",
+                "Usage_Label"
+            ],
+            "bgColor" : "#f1f3f5ff"
+        }
+    ],
+    "default": {
+        "Common": {
+            "visible": false
+        },
+        "UILabel": {
+            "bgColor": "#f1f3f5ff",
+            "fontColor": "#000000e6",
+            "align" : "center",
+            "style": "normal",
+            "focusInfo": {
+                "focusedBgColor": "#f1f3f5ff",
+                "focusedFontColor": "#000000e6",
+                "focusable": false
+            },
+            "touchable": false,
+            "lineBreakMode" : "ellipsis"
+        },
+        "UIImageView": {
+            "imgCnt" : 1,
+            "updInterval": 0,
+            "filePrefix" : ""
+        },
+        "UILabelButton": {
+            "bgColor": "#e5e7e9ff",
+            "txtColor": "#007dffff",
+            "focusedBgColor": "#007dffff",
+            "focusedTxtColor": "#ffffffff",
+            "focusable" : true
+        }
+    },
+    "coms": [
+        {
+            "type": "UIImageView",
+            "id": "OHOSIcon_Image",
+            "x": 180,
+            "y": 639,
+            "w": 720,
+            "h": 90,
+            "resPath": "/resources/images/icon/lightOUCOHlogo.png"
+        },
+        {
+            "type": "UILabelButton",
+            "id": "SdUpdate_Button",
+            "text": "[LABEL_UPDATE_FROM_SDCARD]",
+            "x": 72,
+            "y": 1200,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabelButton",
+            "id": "RebootDevice_Button",
+            "text": "[LABEL_REBOOT_DEVICE]",
+            "x": 72,
+            "y": 1695,
+            "w": 936,
+            "h": 90,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabelButton",
+            "id": "FactoryRstNormal_Button",
+            "text": "[LABEL_USER_DATA_RESET]",
+            "x": 72,
+            "y": 1365,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabelButton",
+            "id": "FactoryRst_Button",
+            "text": "[LABEL_USER_DATA_RESET]",
+            "x": 72,
+            "y": 1365,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabelButton",
+            "id": "Reboot_Button",
+            "text": "[LABEL_REBOOT]",
+            "x": 72,
+            "y": 1530,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabelButton",
+            "id": "Shutdown_Button",
+            "text": "[LABEL_SHUTDOWN]",
+            "x": 72,
+            "y": 1695,
+            "w": 936,
+            "h": 120,
+            "fontSize": 48
+        },
+        {
+            "type": "UILabel",
+            "id": "Usage_Label",
+            "text": "[LABEL_MENU_USAGE]",
+            "x": 93,
+            "y": 822,
+            "w": 894,
+            "h": 57,
+            "fontSize": 42,
+            "fontColor": "#00000099"
+        }
+    ]
+}

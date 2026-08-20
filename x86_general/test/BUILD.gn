@@ -58,6 +58,7 @@ group("test") {
     # ":gl_test",
     "glmark2:glmark2_group",
     "vulkan_triangle:vulkan_triangle_group",
+    "vkmark/:vkmark_group",
   ]
 
 }
