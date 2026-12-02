@@ -6,9 +6,9 @@ index 8cbaee1..5adf8ea 100644
      "path": "base/tee",
      "name": "tee"
    },
-+  "opc_soc_products": {
-+    "path": "device/soc/opc",
-+    "name": "opc_soc_products"
++  "phonas_soc_products": {
++    "path": "device/soc/phonas",
++    "name": "phonas_soc_products"
 +  },
    "llvmproject": {
      "path": "toolchain/llvm-project",

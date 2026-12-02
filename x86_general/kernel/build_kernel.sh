@@ -18,7 +18,7 @@ ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
 KERNEL_VERSION=linux-6.6
 DEFCONFIG_FILE=pocket2_oh_defconfig
 export DEVICE_NAME=x86_general
-export PRODUCT_COMPANY=opc
+export PRODUCT_COMPANY=phonas
 export PRODUCT_PATH=vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
 OUT_PKG_DIR=${ROOT_DIR}/out/${DEVICE_NAME}/packages/phone/images
 

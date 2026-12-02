@@ -3,7 +3,7 @@
 
 **1、通用补丁**
 
-device/board/opc/common/patches
+device/board/phonas/common/patches
 
 添加soc仓子系统补丁：
 001-build.diff -> build

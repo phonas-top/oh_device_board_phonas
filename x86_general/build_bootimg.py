@@ -21,7 +21,7 @@ import multiprocessing
 import shutil
 
 root=sys.argv[1]
-# root="/home/dy/opc6.0"
+# root="/home/openharmony/OHOS/OH_6.1_LTS"
 def remove_file(name):
     try:
         os.unlink(name)
@@ -37,7 +37,7 @@ def remove_directory(name):
 def make_boot_img():
 
     output_dir=root+"/out/x86_general/packages/phone/images"
-    input_dir=root+"/device/board/opc/x86_general/loader"
+    input_dir=root+"/device/board/phonas/x86_general/loader"
     oldpwd = os.getcwd()
     os.chdir(output_dir)
 

@@ -11,7 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-soc_company = "opc"
+soc_company = "phonas"
 soc_name = "x86_general"
 
 import("//build/ohos.gni")
