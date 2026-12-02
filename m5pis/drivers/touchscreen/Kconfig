@@ -1,7 +1,0 @@
-config DRIVERS_HDF_TP_A33_GT911
-    bool "Enable HDF TOUCHSCREEN for A33 GT911 driver"
-    default n
-    depends on DRIVERS_HDF_INPUT
-    help
-      Answer Y to enable HDF GT911 TP driver.
-

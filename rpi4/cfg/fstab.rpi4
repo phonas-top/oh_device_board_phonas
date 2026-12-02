@@ -1,4 +1,0 @@
-# fstab file.
-#<src>                                                  <mnt_point> <type>    <mnt_flags and options>                              <fs_mgr_flags>
-#/dev/block/mmcblk0p4               /data       ext4     discard,noatime,nosuid,nodev,usrquota  wait,check,fileencryption=software,quota
-/dev/block/sda4               /data       ext4     discard,noatime,nosuid,nodev,usrquota  wait,check,fileencryption=software,quota
