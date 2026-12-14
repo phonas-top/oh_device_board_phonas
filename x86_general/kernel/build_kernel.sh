@@ -16,7 +16,7 @@ set -e
 
 ROOT_DIR=$(cd $(dirname $0);cd ../../../../../; pwd)
 KERNEL_VERSION=linux-6.6
-DEFCONFIG_FILE=pocket2_oh_defconfig
+DEFCONFIG_FILE=x86_general_oh_defconfig
 export DEVICE_NAME=x86_general
 export PRODUCT_COMPANY=phonas
 export PRODUCT_PATH=vendor/${PRODUCT_COMPANY}/${DEVICE_NAME}
@@ -42,7 +42,7 @@ DEC_PATCH_FILE=${ROOT_DIR}/kernel/linux/common_modules/dec/apply_dec.sh
 KERNEL_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/${DEFCONFIG_FILE}
 #编译ko模式（未启用）
 OH_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/oh_defconfig
-DEVICE_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/pocket2_defconfig
+DEVICE_CONFIG_FILE=${ROOT_DIR}/device/board/${PRODUCT_COMPANY}/${DEVICE_NAME}/kernel/configs/x86_general_defconfig
 
 export KBUILD_OUTPUT=${KERNEL_OBJ_TMP_PATH}
 export INSTALL_MOD_PATH=${OUT_PKG_DIR}/../../../driver_modules
